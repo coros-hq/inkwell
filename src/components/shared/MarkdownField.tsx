@@ -13,8 +13,8 @@ import {
   autocompleteTheme,
 } from '../../lib/editorExtensions'
 import { applyInlineFormat, applyFormatAction, FORMAT_TOOLBAR_ITEMS } from '../../lib/editorFormatting'
-import { saveClipboardImage } from '../../lib/images'
-import { pickAndCopyAttachment, makeAttachmentMarkdown, deleteAttachmentFile } from '../../lib/attachments'
+import { saveClipboardImages } from '../../lib/images'
+import { pickAndCopyAttachments, makeAttachmentMarkdown, deleteAttachmentFile } from '../../lib/attachments'
 import { cn } from '../../lib/utils'
 import type { Attachment } from '../../types'
 
@@ -114,13 +114,13 @@ export function MarkdownField({ value, onChange, placeholder, minHeight = '100px
           },
           paste: (event, view) => {
             const files = event.clipboardData?.files
-            const imageFile = files && Array.from(files).find(f => f.type.startsWith('image/'))
-            if (!imageFile || !vaultPath) return false
+            const images = Array.from(files ?? []).filter(f => f.type.startsWith('image/'))
+            if (!images.length || !vaultPath) return false
             event.preventDefault()
             const { from, to } = view.state.selection.main
-            saveClipboardImage(vaultPath, imageFile).then(attachment => {
-              if (!attachment) return
-              const snippet = makeAttachmentMarkdown(attachment)
+            saveClipboardImages(vaultPath, images).then(attachments => {
+              if (!attachments.length) return
+              const snippet = attachments.map(makeAttachmentMarkdown).join('\n')
               view.dispatch({
                 changes: { from, to, insert: snippet },
                 selection: { anchor: from + snippet.length },
@@ -183,14 +183,14 @@ export function MarkdownField({ value, onChange, placeholder, minHeight = '100px
 
   const handleUploadImage = async () => {
     if (!vaultPath) return
-    const attachment = await pickAndCopyAttachment(vaultPath)
-    if (attachment) insertEmbed(attachment)
+    // One at a time, each insert moving the cursor past the previous embed.
+    ;(await pickAndCopyAttachments(vaultPath)).forEach(insertEmbed)
   }
 
   const handleAttachFile = async () => {
     if (!vaultPath) return
-    const attachment = await pickAndCopyAttachment(vaultPath)
-    if (attachment) insertEmbed(attachment)
+    // One at a time, each insert moving the cursor past the previous embed.
+    ;(await pickAndCopyAttachments(vaultPath)).forEach(insertEmbed)
   }
 
   return (

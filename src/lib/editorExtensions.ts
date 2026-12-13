@@ -1,3 +1,4 @@
+import { MARKDOWN_IMAGE_RE, imageRef, loadNoteImage } from './noteImages'
 import { HighlightStyle, syntaxHighlighting, syntaxTree } from '@codemirror/language'
 import { tags } from '@lezer/highlight'
 import { autocompletion, startCompletion } from '@codemirror/autocomplete'
@@ -10,6 +11,7 @@ import katex from 'katex'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import {
+  LayoutTemplate, Tag,
   Bold, ChartColumn, Info, MessageSquareWarning, OctagonAlert, TriangleAlert, CircleCheck, Code, Heading1, Heading2, Heading3, Highlighter, Italic, Lightbulb,
   List, ListOrdered, Minus, PanelTop, Play, Quote, SquareCheck, SquareKanban, Table, Table2, type LucideIcon,
 } from 'lucide-react'
@@ -215,7 +217,7 @@ const ICON_COMPONENTS: Record<string, LucideIcon> = {
   ikcode: Code, iktable: Table2, ikmdtable: Table, iktabs: PanelTop,
   ikhighlight: Highlighter, ikdivider: Minus, ikbold: Bold, ikitalic: Italic,
   ikvideo: Play, ikboard: SquareKanban, iktask: CircleCheck, ikbrainstorm: Lightbulb,
-  ikchart: ChartColumn,
+  ikchart: ChartColumn, iktemplate: LayoutTemplate, ikbadge: Tag,
   ikalertnote: Info, ikalerttip: Lightbulb, ikalertimportant: MessageSquareWarning,
   ikalertwarning: TriangleAlert, ikalertcaution: OctagonAlert,
 }
@@ -316,6 +318,7 @@ export const autocompleteTheme = EditorView.theme({
 // ─── Slash Command Autocomplete ───────────────────────────────────────────────
 
 const SLASH_COMMANDS = [
+  { label: '/badge', displayLabel: 'Badge  ›', detail: 'Colored label or status pill', apply: '__BADGE_MENU__', type: 'ikbadge' },
   { label: '/heading1', displayLabel: 'Heading 1', detail: '# Large heading', apply: '# ', type: 'ikheading1' },
   { label: '/heading2', displayLabel: 'Heading 2', detail: '## Medium heading', apply: '## ', type: 'ikheading2' },
   { label: '/heading3', displayLabel: 'Heading 3', detail: '### Small heading', apply: '### ', type: 'ikheading3' },
@@ -336,6 +339,7 @@ const SLASH_COMMANDS = [
   { label: '/board', displayLabel: 'Board', detail: 'Embed a kanban board from the Board view', apply: '__BOARD_REF__', type: 'ikboard' },
   { label: '/task', displayLabel: 'Task', detail: 'Link a task from a board', apply: '__TASK_REF__', type: 'iktask' },
   { label: '/brainstorm', displayLabel: 'Brainstorm', detail: 'Embed one of your private brainstorm outlines', apply: '__BRAINSTORM_REF__', type: 'ikbrainstorm' },
+  { label: '/template', displayLabel: 'Template', detail: 'Meeting notes, to-do list, daily note or your own', apply: '__TEMPLATE__', type: 'iktemplate' },
   { label: '/chart', displayLabel: 'Chart', detail: 'Bar, line, pie & more — pick a type and fill in data', apply: '__CHART_DIALOG__', type: 'ikchart' },
 ]
 
@@ -347,6 +351,29 @@ const SLASH_COMMANDS = [
 // turns "/alert" into "/alert/" and reopens completion on it. Backspacing the
 // trailing "/" lands back in the main menu.
 const ALERT_SUBMENU_PREFIX = '/alert/'
+
+const BADGE_COLORS = ['gray', 'blue', 'green', 'yellow', 'red', 'purple'] as const
+
+function badgeSubmenu(from: number): CompletionResult {
+  return {
+    from,
+    validFor: /^\/badge\/\w*$/,
+    options: BADGE_COLORS.map((color, i) => ({
+      label: `/badge/${color}`,
+      displayLabel: `${color[0].toUpperCase()}${color.slice(1)}`,
+      detail: 'Badge with an editable label',
+      type: 'ikbadge',
+      boost: -i,
+      apply: (view: EditorView, _c: unknown, a: number, b: number) => {
+        const prefix = `<span class="badge-${color}">`
+        view.dispatch({
+          changes: { from: a, to: b, insert: `${prefix}Badge</span> ` },
+          selection: { anchor: a + prefix.length, head: a + prefix.length + 5 },
+        })
+      },
+    })),
+  }
+}
 
 function alertSubmenu(from: number): CompletionResult {
   return {
@@ -372,16 +399,20 @@ function slashCompletion(context: CompletionContext, allowChart: boolean): Compl
   const line = context.state.doc.lineAt(context.pos)
   const before = context.state.sliceDoc(line.from, context.pos)
 
-  const sub = before.match(/^(\s*)\/alert\/\w*$/)
-  if (sub) return alertSubmenu(line.from + sub[1].length)
+  const badge = before.match(/\/badge\/\w*$/)
+  if (badge) return badgeSubmenu(context.pos - badge[0].length)
 
-  const match = before.match(/^(\s*)(\/\w*)$/)
+  const sub = before.match(/\/alert\/\w*$/)
+  if (sub) return alertSubmenu(context.pos - sub[0].length)
+
+  // Match at the cursor, regardless of the text preceding the command.
+  const match = before.match(/\/\w*$/)
   if (!match) return null
 
-  const from = line.from + match[1].length
+  const from = context.pos - match[0].length
   const brainstormOn = useAppStore.getState().brainstormEnabled
   const base = brainstormOn ? SLASH_COMMANDS : SLASH_COMMANDS.filter(cmd => cmd.apply !== '__BRAINSTORM_REF__')
-  const commands = allowChart ? base : base.filter(cmd => !['__CHART_DIALOG__', '__TABS__', '__BOARD_REF__', '__TASK_REF__', '__BRAINSTORM_REF__'].includes(cmd.apply))
+  const commands = allowChart ? base : base.filter(cmd => !['__CHART_DIALOG__', '__TEMPLATE__', '__TABS__', '__BOARD_REF__', '__TASK_REF__', '__BRAINSTORM_REF__'].includes(cmd.apply))
 
   return {
     from,
@@ -393,12 +424,25 @@ function slashCompletion(context: CompletionContext, allowChart: boolean): Compl
       boost: (cmd as any).boost,
       type: cmd.type,
       apply: (view: EditorView, _completion: unknown, slashFrom: number, slashTo: number) => {
+        if (cmd.apply === '__BADGE_MENU__') {
+          view.dispatch({
+            changes: { from: slashFrom, to: slashTo, insert: '/badge/' },
+            selection: { anchor: slashFrom + 7 },
+          })
+          startCompletion(view)
+          return
+        }
         if (cmd.apply === '__ALERT_MENU__') {
           view.dispatch({
             changes: { from: slashFrom, to: slashTo, insert: ALERT_SUBMENU_PREFIX },
             selection: { anchor: slashFrom + ALERT_SUBMENU_PREFIX.length },
           })
           startCompletion(view)
+          return
+        }
+        if (cmd.apply === '__TEMPLATE__') {
+          view.dispatch({ changes: { from: slashFrom, to: slashTo, insert: '' }, selection: { anchor: slashFrom } })
+          useAppStore.getState().setTemplatePickerOpen(true)
           return
         }
         if (cmd.apply === '__CHART_DIALOG__') {
@@ -495,8 +539,8 @@ function noteMentionCompletion(context: CompletionContext): CompletionResult | n
       type: 'iknote',
       apply: (view, _completion, from, to) => {
         view.dispatch({ changes: { from, to, insert: `[@${note.title}](note://${note.id})` } })
-        const { selectedNoteIds, addNoteLink } = useAppStore.getState()
-        const currentId = selectedNoteIds[0]
+        const { addNoteLink } = useAppStore.getState()
+        const currentId = view.dom.closest<HTMLElement>('[data-note-editor]')?.dataset.noteEditor
         if (currentId && currentId !== note.id) {
           addNoteLink(currentId, { type: 'note', id: note.id })
         }
@@ -1333,7 +1377,7 @@ export const highlightMarkPlugin = ViewPlugin.fromClass(
   { decorations: v => v.decorations }
 )
 
-const COLOR_TAG_RE = /(<(mark|span) class="((?:hl|tc)-[a-z]+)">)[^<\n]*(<\/\2>)/g
+const COLOR_TAG_RE = /(<(mark|span) class="((?:hl|tc)-[a-z]+|badge-(?:gray|blue|green|yellow|red|purple))">)[^<\n]*(<\/\2>)/g
 
 function buildHighlightDecorations(view: EditorView): DecorationSet {
   const marks: Range<Decoration>[] = []
@@ -1354,6 +1398,13 @@ function buildHighlightDecorations(view: EditorView): DecorationSet {
     COLOR_TAG_RE.lastIndex = 0
     while ((match = COLOR_TAG_RE.exec(text)) !== null) {
       const start = from + match.index
+      if (match[3].startsWith('badge-')) {
+        let inCode = false
+        for (let n = syntaxTree(view.state).resolveInner(start, 1) as SyntaxNodeLike | null; n; n = n.parent) {
+          if (['FencedCode', 'InlineCode', 'CodeBlock'].includes(n.name)) { inCode = true; break }
+        }
+        if (inCode) continue
+      }
       const openEnd = start + match[1].length
       const closeStart = start + match[0].length - match[4].length
       if (closeStart > openEnd) marks.push(Decoration.mark({ class: match[3] }).range(openEnd, closeStart))
@@ -2014,6 +2065,14 @@ function uint8ToBase64(bytes: Uint8Array): string {
 // Matches ![[path|name|size]]  (name and size are optional parts after |)
 const FILE_EMBED_RE = /!\[\[([^\]|]+?)(?:\|([^\]|]*))?(?:\|(\d+))?\]\]/g
 
+/** Marks an <img> as openable in the image viewer (EditorPane handles the click). */
+function openableImage(img: HTMLImageElement, ref: string) {
+  img.dataset.noteImage = ref
+  img.style.cursor = 'zoom-in'
+  // Keep CodeMirror from moving the cursor onto the image on the way to the click.
+  img.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation() })
+}
+
 class FileEmbedWidget extends WidgetType {
   private expanded = false
   private previewEl: HTMLElement | null = null
@@ -2083,6 +2142,7 @@ class FileEmbedWidget extends WidgetType {
 
     const img = document.createElement('img')
     img.alt = this.displayName
+    openableImage(img, this.relativePath)
     img.style.cssText = [
       'display:block',
       'max-width:100%',
@@ -2507,6 +2567,77 @@ export function createFileEmbedPlugin(
       update(update: ViewUpdate) {
         if (update.docChanged || update.viewportChanged) {
           this.decorations = buildFileEmbedDecorations(update.view, vaultPath, onRemove, searchRoot)
+        }
+      }
+    },
+    { decorations: v => v.decorations }
+  )
+}
+
+// ─── Markdown images ──────────────────────────────────────────────────────────
+// ![alt](src) renders as the picture; moving the cursor into it shows the source.
+
+class MarkdownImageWidget extends WidgetType {
+  constructor(
+    readonly ref: string,
+    readonly alt: string,
+    readonly vaultPath: string,
+    readonly searchRoot?: string,
+  ) { super() }
+
+  eq(other: MarkdownImageWidget) {
+    return other.ref === this.ref && other.alt === this.alt && other.vaultPath === this.vaultPath
+  }
+
+  toDOM(view: EditorView) {
+    const img = document.createElement('img')
+    img.alt = this.alt
+    openableImage(img, this.ref)
+    img.style.cssText += ';display:inline-block;max-width:100%;vertical-align:top;border-radius:8px;margin:6px 0'
+    img.onload = () => view.requestMeasure()
+    const showNotFound = () => {
+      const missing = document.createElement('span')
+      missing.textContent = `Image not found: ${this.alt || this.ref}`
+      missing.style.cssText = 'font-size:12px;color:hsl(var(--muted-foreground))'
+      img.replaceWith(missing)
+      view.requestMeasure()
+    }
+    img.onerror = showNotFound
+    loadNoteImage(this.ref, this.vaultPath || null, this.searchRoot)
+      .then(url => { img.src = url })
+      .catch(showNotFound)
+    return img
+  }
+}
+
+export function createMarkdownImagePlugin(vaultPath: string, searchRoot?: string) {
+  const build = (view: EditorView): DecorationSet => {
+    const widgets: Range<Decoration>[] = []
+    for (const { from, to } of view.visibleRanges) {
+      for (const m of view.state.doc.sliceString(from, to).matchAll(MARKDOWN_IMAGE_RE)) {
+        const start = from + (m.index ?? 0)
+        const end = start + m[0].length
+        if (view.state.selection.ranges.some(r => r.from <= end && r.to >= start)) continue
+        if (/Code/.test(syntaxTree(view.state).resolveInner(start, 1).name)) continue
+        widgets.push(
+          Decoration.replace({
+            widget: new MarkdownImageWidget(imageRef(m[2]), m[1], vaultPath, searchRoot),
+          }).range(start, end)
+        )
+      }
+    }
+    return Decoration.set(widgets, true)
+  }
+
+  return ViewPlugin.fromClass(
+    class {
+      decorations: DecorationSet
+      constructor(view: EditorView) {
+        this.decorations = build(view)
+      }
+      update(update: ViewUpdate) {
+        if (update.docChanged || update.viewportChanged || update.selectionSet) {
+          this.decorations = build(update.view)
         }
       }
     },

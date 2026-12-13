@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Image, Upload, Paperclip, Highlighter, Baseline, List, Ban, KanbanSquare, MoreHorizontal, MoreVertical, EyeOff, PanelBottom, PanelTop, PanelLeft, PanelRight } from 'lucide-react'
-import { useEditorViewRef } from './EditorViewContext'
+import { useEditorViewRef, useEditorIdentity } from './EditorViewContext'
 import { useAppStore, type ToolbarPosition } from '../../store/useAppStore'
 import { formatCombo } from '../../lib/shortcuts'
 import { cn } from '../../lib/utils'
-import { pickAndCopyAttachment, makeAttachmentMarkdown } from '../../lib/attachments'
+import { pickAndCopyAttachments, makeAttachmentMarkdown } from '../../lib/attachments'
 import { insertAtCursor, applyFormatAction, applyColorFormat, applyBulletColorFormat, FORMAT_TOOLBAR_ITEMS, type FormatAction, type ColorKind } from '../../lib/editorFormatting'
 import { PALETTE } from '../../lib/palette'
 
@@ -166,7 +166,8 @@ const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
 export function EditorToolbar() {
   const viewRef = useEditorViewRef()
-  const { vaultPath, openPrompt, addAttachment, lastSelectedNoteId, openBoardRefDialog, toolbarVisible, toolbarPosition } = useAppStore()
+  const { noteId } = useEditorIdentity()
+  const { vaultPath, openPrompt, addAttachment, openBoardRefDialog, toolbarVisible, toolbarPosition } = useAppStore()
   const vertical = toolbarPosition === 'left' || toolbarPosition === 'right'
   const sep = vertical ? 'h-px w-4 bg-border my-1' : 'w-px h-4 bg-border mx-1'
   const [lastColor, setLastColor] = useState<Record<ColorKind, string | undefined>>({ highlight: undefined, text: undefined })
@@ -185,14 +186,15 @@ export function EditorToolbar() {
   }
 
   const handleImageUrl = () => {
+    const targetView = viewRef.current
     openPrompt({
       title: 'Insert Image from URL',
       description: 'Paste any image URL. It must point directly to an image, not a webpage.',
       placeholder: 'https://example.com/photo.jpg',
       confirmLabel: 'Insert',
       onConfirm: (url) => {
-        const view = viewRef.current
-        if (!view || !url.trim()) return
+        const view = targetView
+        if (!view || view !== viewRef.current || !url.trim()) return
         insertAtCursor(view, `![image](${url.trim()})`)
       },
     })
@@ -204,16 +206,17 @@ export function EditorToolbar() {
   // actually renders inline (a plain `![image](url)` snippet does not).
   const handleAttachmentUpload = async () => {
     if (!vaultPath) return
-    const attachment = await pickAndCopyAttachment(vaultPath)
-    if (!attachment) return
-    if (lastSelectedNoteId) addAttachment(lastSelectedNoteId, attachment)
-    const view = viewRef.current
-    if (!view) return
+    const targetView = viewRef.current
+    const attachments = await pickAndCopyAttachments(vaultPath)
+    if (!attachments.length) return
+    attachments.forEach(a => addAttachment(noteId, a))
+    const view = targetView
+    if (!view || view !== viewRef.current) return
     const cursor = view.state.selection.main.head
     const line = view.state.doc.lineAt(cursor)
-    // Ensure the embed is on its own line
+    // Ensure each embed is on its own line
     const needsLeading = cursor !== line.from || line.text.trim().length > 0
-    const snippet = (needsLeading ? '\n' : '') + makeAttachmentMarkdown(attachment) + '\n'
+    const snippet = (needsLeading ? '\n' : '') + attachments.map(makeAttachmentMarkdown).join('\n') + '\n'
     insertAtCursor(view, snippet)
   }
 

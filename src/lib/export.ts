@@ -5,6 +5,7 @@ import { writeTextFile } from '@tauri-apps/plugin-fs'
 // resolve in a standalone file — KaTeX's MathML fallback keeps math legible.
 import katexCss from 'katex/dist/katex.min.css?inline'
 import { ALERT_CSS } from './alerts'
+import badgeCss from '../styles/badges.css?inline'
 
 // ─── Theme vars ───────────────────────────────────────────────────────────────
 
@@ -123,6 +124,7 @@ ${katexCss}
 
   /* ── Alerts (> [!NOTE] …) ───────────────────────────────────── */
   ${ALERT_CSS}
+  ${badgeCss}
 
   /* ── Lists ──────────────────────────────────────────────────── */
   ul, ol { margin: 0 0 1rem; padding-left: 1.5rem; }

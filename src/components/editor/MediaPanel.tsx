@@ -4,7 +4,7 @@ import { useAppStore } from '../../store/useAppStore'
 import type { Attachment } from '../../types'
 import {
   formatFileSize,
-  pickAndCopyAttachment,
+  pickAndCopyAttachments,
   openAttachment,
   deleteAttachmentFile,
   makeAttachmentMarkdown,
@@ -158,14 +158,14 @@ export function MediaPanel({ noteId, onClose }: MediaPanelProps) {
     if (!vaultPath || adding) return
     setAdding(true)
     try {
-      const att = await pickAndCopyAttachment(vaultPath)
-      if (att) {
-        addAttachment(noteId, att)
+      const added = await pickAndCopyAttachments(vaultPath)
+      if (added.length) {
+        added.forEach(a => addAttachment(noteId, a))
         // Also insert the embed syntax at the end of the note content
         const currentNote = useAppStore.getState().notes.find(n => n.id === noteId)
         if (currentNote) {
-          const embed = makeAttachmentMarkdown(att)
-          const newContent = currentNote.content.trimEnd() + '\n\n' + embed + '\n'
+          const embeds = added.map(makeAttachmentMarkdown).join('\n')
+          const newContent = currentNote.content.trimEnd() + '\n\n' + embeds + '\n'
           updateNote(noteId, newContent)
         }
       }
@@ -204,7 +204,7 @@ export function MediaPanel({ noteId, onClose }: MediaPanelProps) {
           )}
         >
           <Paperclip className="w-3 h-3" />
-          {adding ? 'Picking file…' : 'Add file or document'}
+          {adding ? 'Adding files…' : 'Add files or documents'}
         </button>
       </div>
 

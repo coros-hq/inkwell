@@ -106,6 +106,7 @@ export function CanvasCategoryPanel({ category, onAdd, onClose }: Props) {
             </span>
             <button
               onClick={onClose}
+              aria-label="Close elements"
               className="w-5 h-5 flex items-center justify-center rounded-md text-tertiary hover:text-muted-foreground hover:bg-muted transition-colors"
             >
               <X className="w-3 h-3" />

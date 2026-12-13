@@ -6,16 +6,13 @@
  */
 
 import { isSelfWrite } from './selfWriteRegistry'
+import { isFileChange } from './fsWatchEvents'
+import type { WatchEvent } from '@tauri-apps/plugin-fs'
 
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
 export interface VaultWatcherHandle {
   stop: () => void
-}
-
-interface FsWatchEvent {
-  paths?: string[]
-  type?: unknown
 }
 
 const NOOP_HANDLE: VaultWatcherHandle = { stop: () => {} }
@@ -33,8 +30,8 @@ export async function startVaultWatcher(
     const { watch } = await import('@tauri-apps/plugin-fs')
     unwatch = await watch(
       vaultPath,
-      (event: FsWatchEvent) => {
-        if (stopped) return
+      (event: WatchEvent) => {
+        if (stopped || !isFileChange(event)) return
         const paths = event?.paths ?? []
         const external = paths.filter(
           (p) =>

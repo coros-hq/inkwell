@@ -392,7 +392,7 @@ function PreviewFileEmbed({
     return (
       <div className="group/embed relative my-3 not-prose inline-block max-w-full">
         {imgUrl
-          ? <img src={imgUrl} alt={displayName} className="max-w-full rounded-lg border border-border/40 block" />
+          ? <img src={imgUrl} alt={displayName} data-note-image={relativePath} className="max-w-full rounded-lg border border-border/40 block cursor-zoom-in" />
           : <div className="h-32 w-full min-w-[200px] flex items-center justify-center text-sm text-muted-foreground border border-border/40 rounded-lg">
               {notFound ? `Image not found: ${displayName}` : 'Loading…'}
             </div>
@@ -521,7 +521,8 @@ function ExternalImage({ src, alt }: { src: string; alt: string }) {
     <img
       src={src}
       alt={alt}
-      className="max-w-full rounded-lg my-4 border border-border/40"
+      data-note-image={src}
+      className="max-w-full rounded-lg my-4 border border-border/40 cursor-zoom-in"
       loading="lazy"
       onError={() => setFailed(true)}
     />
@@ -529,7 +530,7 @@ function ExternalImage({ src, alt }: { src: string; alt: string }) {
 }
 
 /** Renders a local image by reading it via plugin-fs and converting to a data URL. */
-function LocalImage({ absPath, alt, vaultPath, searchRoot }: { absPath: string; alt: string; vaultPath: string | null; searchRoot?: string }) {
+function LocalImage({ noteRef, absPath, alt, vaultPath, searchRoot }: { noteRef: string; absPath: string; alt: string; vaultPath: string | null; searchRoot?: string }) {
   const preloads = React.useContext(PreloadContext)
   // Prefer preloaded data (synchronous, from ShareDialog), then module cache, then empty
   const [dataSrc, setDataSrc] = useState(
@@ -587,7 +588,8 @@ function LocalImage({ absPath, alt, vaultPath, searchRoot }: { absPath: string; 
     <img
       src={dataSrc}
       alt={alt}
-      className="max-w-full rounded-lg my-4 border border-border/40"
+      data-note-image={noteRef}
+      className="max-w-full rounded-lg my-4 border border-border/40 cursor-zoom-in"
     />
   )
 }
@@ -945,7 +947,7 @@ export function RichPreview({ content, noteId, searchQuery = '', searchMatchInde
       const isExternal = !decoded || /^(https?:|data:|blob:)/.test(decoded)
       if (isExternal) return <ExternalImage src={decoded} alt={alt ?? ''} />
       const absPath = vaultPath ? (decoded.startsWith('/') ? decoded : `${vaultPath}/${decoded}`) : decoded
-      return <LocalImage absPath={absPath} alt={alt ?? ''} vaultPath={vaultPath ?? null} searchRoot={searchRoot} />
+      return <LocalImage noteRef={decoded} absPath={absPath} alt={alt ?? ''} vaultPath={vaultPath ?? null} searchRoot={searchRoot} />
     },
 
     'inkwell-chart': ({ spec }: any) => <MarkdownChart spec={spec} />,
@@ -993,7 +995,9 @@ export function RichPreview({ content, noteId, searchQuery = '', searchMatchInde
                 [rehypeKatex, { throwOnError: false, output: 'htmlAndMathml', errorColor: 'var(--katex-error, #cc0000)' }],
               ]}
               components={mdComponents}
-              urlTransform={(url) => {
+              urlTransform={(url, key, node) => {
+                // Images may also point at a file in the vault (no scheme) or inline data.
+                if (key === 'src' && node.tagName === 'img' && (!/^[a-z][a-z0-9+.-]*:/i.test(url) || /^(data:image\/|blob:)/.test(url))) return url
                 if (/^(note|board|task|wikilink):\/\//.test(url)) return url
                 if (/^(https?:|mailto:|#|\/)/.test(url)) return url
                 return undefined

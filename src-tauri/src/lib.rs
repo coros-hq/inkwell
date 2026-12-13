@@ -11,7 +11,6 @@ use tauri::{Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 const MAIN_LABEL: &str = "main";
 const QUICK_NOTE_LABEL: &str = "quick-note";
-const SETTINGS_LABEL: &str = "settings";
 const WIDGET_LABEL: &str = "widget";
 /// Side of the (transparent, square) widget window in logical pixels; the visible
 /// disc is drawn inside it by src/components/widget/QuickWidget.tsx.
@@ -145,9 +144,8 @@ fn set_vibrancy(window: tauri::WebviewWindow, enabled: bool, dark: bool) {
             }
             if let Err(e) = apply_vibrancy(
                 &window,
-                // Sidebar is the material Finder itself uses: a light, even blur that
-                // follows the window appearance, so light and dark both read as
-                // native glass. (HudWindow was far too dark/opaque.)
+                // Use the same translucent material in both appearances. The CSS
+                // pane tints control readability and the user's glass intensity.
                 NSVisualEffectMaterial::Sidebar,
                 // Stay blurred when the window loses focus instead of flattening.
                 Some(NSVisualEffectState::Active),
@@ -384,51 +382,6 @@ fn show_quick_note_window(app: &tauri::AppHandle) {
     }
 }
 
-/// Open Settings in its own native window (like an IDE's preferences), or bring
-/// the existing one to the front. The window loads the same frontend with
-/// `?settings=1`; it mirrors the main window's state over events (see
-/// src/lib/settingsSync.ts), so there is only ever one source of truth.
-///
-/// Must stay `async`: building a window from a sync command deadlocks on Windows
-/// (blank white Settings window that never loads or closes; tauri/wry#583).
-#[tauri::command]
-async fn open_settings_window(app: tauri::AppHandle) {
-    if let Some(win) = app.get_webview_window(SETTINGS_LABEL) {
-        let _ = win.show();
-        let _ = win.unminimize();
-        let _ = win.set_focus();
-        return;
-    }
-
-    let builder = with_data_dir(WebviewWindowBuilder::new(
-        &app,
-        SETTINGS_LABEL,
-        WebviewUrl::App("index.html?settings=1".into()),
-    ))
-    .title("Settings")
-    .inner_size(860.0, 640.0)
-    .min_inner_size(640.0, 460.0)
-    .resizable(true)
-    .center()
-    .visible(true);
-
-    #[cfg(target_os = "macos")]
-    let builder = builder
-        .title_bar_style(tauri::TitleBarStyle::Overlay)
-        .hidden_title(true);
-
-    // Windows draws its own titlebar (see TitleBar.tsx), like the main window.
-    #[cfg(windows)]
-    let builder = builder.decorations(false);
-
-    match builder.build() {
-        Ok(win) => {
-            let _ = win.set_focus();
-        }
-        Err(e) => eprintln!("[inkwell] failed to create settings window: {e}"),
-    }
-}
-
 /// Show and focus the main window (used by the tray "Open inkwell" item).
 fn show_main_window(app: &tauri::AppHandle) {
     if let Some(win) = app.get_webview_window(MAIN_LABEL) {
@@ -478,7 +431,7 @@ pub fn run() {
     }
 
     builder
-        .invoke_handler(tauri::generate_handler![open_settings_window, open_quick_note, set_widget_shortcut, data_root_path, set_vibrancy, list_system_fonts, is_portable, claude_mcp_status, claude_mcp_set_enabled, chatgpt_mcp_status, chatgpt_mcp_set_enabled, chatgpt_mcp_regenerate_token, mac_calendar::mac_calendar_status, mac_calendar::mac_calendar_request_access, mac_calendar::mac_calendar_list, mac_calendar::mac_calendar_ensure_inkwell, mac_calendar::mac_calendar_fetch, mac_calendar::mac_calendar_upsert, mac_calendar::mac_calendar_delete])
+        .invoke_handler(tauri::generate_handler![open_quick_note, set_widget_shortcut, data_root_path, set_vibrancy, list_system_fonts, is_portable, claude_mcp_status, claude_mcp_set_enabled, chatgpt_mcp_status, chatgpt_mcp_set_enabled, chatgpt_mcp_regenerate_token, mac_calendar::mac_calendar_status, mac_calendar::mac_calendar_request_access, mac_calendar::mac_calendar_list, mac_calendar::mac_calendar_ensure_inkwell, mac_calendar::mac_calendar_fetch, mac_calendar::mac_calendar_upsert, mac_calendar::mac_calendar_delete])
         .setup(|app| {
             // A portable copy must not write into Claude Desktop's config (outside its folder)
             // unprompted; the Claude settings toggle still works if the user wants it.

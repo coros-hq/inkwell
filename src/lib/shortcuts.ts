@@ -26,6 +26,7 @@ export const SHORTCUT_DEFS: ShortcutDef[] = [
   // Not "mod+n" — that combo is already claimed globally (even when the app is
   // unfocused) for the quick-note capture popup, see src-tauri/src/lib.rs.
   { id: 'newNote', label: 'New Note', description: 'Create a note at the library root', defaultCombo: 'mod+shift+n' },
+  { id: 'templates', label: 'Templates', description: 'Insert a template, start a note from one, or save the open note as one', defaultCombo: 'mod+shift+m' },
   { id: 'newFolder', label: 'New Folder', description: 'Create a folder inside the selected folder', defaultCombo: 'mod+shift+f' },
 ]
 

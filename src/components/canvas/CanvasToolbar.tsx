@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MousePointer2, Pencil, Square, Circle, Minus, MoveRight, Type, StickyNote, Frame, Undo2, Redo2, ZoomIn, ZoomOut, LayoutTemplate, ImagePlus, Waves, FileText, Maximize2, Grid3x3, PanelLeft, Download, AlignLeft, AlignCenter, AlignRight, ChevronDown, Check, Ellipsis, Scan, Map as MapIcon } from 'lucide-react'
 import { cn } from '../../lib/utils'
+import { Shapes } from 'lucide-react'
 import type { Tool, TextAlign } from './canvasTypes'
 
 // ── Config ─────────────────────────────────────────────────────────────────────
@@ -108,6 +109,8 @@ interface Props {
   onZoomFit:    () => void
   onZoomReset:  () => void
   onTemplates:  () => void
+  onElements: () => void
+  showElements: boolean
   onImage:      () => void
   showTemplates: boolean
   onSketchy:    () => void
@@ -377,6 +380,9 @@ export function CanvasToolbar(p: Props) {
         </Btn>
         <Btn active={p.showTemplates} onClick={p.onTemplates} title="Templates" className={iconBtn}>
           <LayoutTemplate size={14} />
+        </Btn>
+        <Btn active={p.showElements} onClick={p.onElements} title="Elements" className={iconBtn}>
+          <Shapes size={14} />
         </Btn>
 
         {/* View & file options */}

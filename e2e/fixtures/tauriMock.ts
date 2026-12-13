@@ -164,6 +164,7 @@ export function installTauriMock({ vaultPath, files, platform, portableRoot, ope
       return null
     },
     'plugin:path|resolve_directory': () => '/home/e2e/Documents',
+    'plugin:path|basename': ({ path }) => String(path).split('/').pop(),
     'plugin:path|join': ({ paths }) => (paths as string[]).join('/').replace(/\/+/g, '/'),
     'plugin:path|resolve': ({ paths }) => (paths as string[]).join('/').replace(/\/+/g, '/'),
     'plugin:window|is_maximized': () => maximized,
@@ -234,6 +235,7 @@ export function installTauriMock({ vaultPath, files, platform, portableRoot, ope
   try {
     if (openVault) localStorage.setItem('inkwell-last-vault', vaultPath)
     localStorage.setItem('inkwell-updates-disabled', 'true')
+    localStorage.setItem('inkwell-onboarded', 'true')
   } catch { /* storage unavailable */ }
 
   ;(window as any).__e2e = {

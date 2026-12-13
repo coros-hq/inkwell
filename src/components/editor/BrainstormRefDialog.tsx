@@ -3,12 +3,12 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { Lightbulb, X, Search } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
 import { countNodes } from '../../lib/brainstorm'
-import { useEditorViewRef } from './EditorViewContext'
+import { useEditorViewRef, useOwnEditorRequest } from './EditorViewContext'
 
 // Picker for "/brainstorm": inserts a live ```brainstorm embed at the slash position.
 
 export function BrainstormRefDialog() {
-  const request = useAppStore(s => s.brainstormRefRequest)
+  const request = useOwnEditorRequest(useAppStore(s => s.brainstormRefRequest))
   const close = useAppStore(s => s.closeBrainstormRefDialog)
   const brainstorms = useAppStore(s => s.brainstorms)
   const viewRef = useEditorViewRef()

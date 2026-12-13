@@ -3,7 +3,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { BarChart3, X, Plus, Trash2 } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { useAppStore } from '../../store/useAppStore'
-import { useEditorViewRef } from './EditorViewContext'
+import { useEditorViewRef, useOwnEditorRequest } from './EditorViewContext'
 import { parseSpec, type ChartType } from './MarkdownChart'
 
 const TYPE_OPTIONS: { value: ChartType; label: string }[] = [
@@ -44,7 +44,7 @@ function stateFromSpec(spec: ReturnType<typeof parseSpec>) {
 }
 
 export function ChartInsertDialog() {
-  const chartInsertRequest = useAppStore(s => s.chartInsertRequest)
+  const chartInsertRequest = useOwnEditorRequest(useAppStore(s => s.chartInsertRequest))
   const closeChartInsertDialog = useAppStore(s => s.closeChartInsertDialog)
   const viewRef = useEditorViewRef()
   const open = chartInsertRequest !== null

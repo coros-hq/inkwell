@@ -1,3 +1,5 @@
+@import './badges.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -12,44 +14,24 @@ html, body, #root {
   background: transparent !important;
 }
 
-/* ── Glass polish ───────────────────────────────────────────────────────────
-   Sidebar and note list sit directly on the native macOS blur: hairline
-   translucent dividers, soft translucent hover/selected pills and a faint top
-   sheen. The editor floats above them as a rounded card. The tokens are
-   overridden only inside .glass-pane, so editor content keeps the real theme. */
+/* ── Glass ──────────────────────────────────────────────────────────────────
+   The panes are a flat tint over the native macOS blur (see set_vibrancy). No
+   CSS blur or gradient on top: layering them over the native one looks muddy.
+   The tokens are overridden only inside .glass-pane, so editor content keeps
+   the real theme. */
 .glass-pane {
-  --border:        0 0% 0% / 0.06;
-  --border-strong: 0 0% 0% / 0.08;
+  --border:        0 0% 0% / 0.08;
+  --border-strong: 0 0% 0% / 0.12;
   --surface:       0 0% 0% / 0.05;
   --muted:         0 0% 100% / 0.6;
-  --active:        0 0% 100% / 0.85;
-  background-image: linear-gradient(to bottom, hsl(0 0% 100% / 0.10), transparent 35%);
+  --active:        0 0% 0% / 0.08;
 }
 .dark .glass-pane {
   --border:        0 0% 100% / 0.07;
-  --border-strong: 0 0% 100% / 0.09;
-  --surface:       0 0% 100% / 0.07;
-  --muted:         0 0% 100% / 0.08;
-  --active:        0 0% 100% / 0.14;
-  background-image: linear-gradient(to bottom, hsl(0 0% 100% / 0.05), transparent 35%);
-}
-.glass-pane .bg-active {
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.07), 0 0 0 0.5px rgb(0 0 0 / 0.05);
-}
-.dark .glass-pane .bg-active {
-  box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.08);
-}
-.glass-card {
-  margin: 8px;
-  border-radius: 12px;
-  border: 0.5px solid rgb(0 0 0 / 0.08);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 10px 30px rgb(0 0 0 / 0.08);
-  backdrop-filter: saturate(180%) blur(24px);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-}
-.dark .glass-card {
-  border-color: rgb(255 255 255 / 0.09);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.35);
+  --border-strong: 0 0% 100% / 0.11;
+  --surface:       0 0% 100% / 0.05;
+  --muted:         0 0% 100% / 0.07;
+  --active:        0 0% 100% / 0.10;
 }
 
 /* Window drag regions — WebKit native approach, works without IPC permissions */
@@ -1009,3 +991,154 @@ li:has(> i.bc-pink)::marker { color: #d6409f; }
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Hover label under icon-only buttons: <button data-tip="Pin"> */
+[data-tip] {
+  position: relative;
+}
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 4px 8px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 6px;
+  background: hsl(var(--surface));
+  color: hsl(var(--foreground));
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s, visibility 0.12s;
+}
+[data-tip]:hover::after,
+[data-tip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0.15s;
+}
+/* The last buttons sit at the window edge, so their label opens leftwards. */
+[data-tip]:nth-last-child(-n + 2)::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+/* ── Interface customizer (Settings → Interface) ─────────────────────────── */
+.ui-sidebar-right > .ui-sidebar-slot {
+  order: 1;
+}
+
+.ui-floating {
+  gap: var(--ui-gap);
+  padding: var(--ui-gap);
+  --ui-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 20px rgb(0 0 0 / 0.08);
+}
+.ui-floating[data-panel-shadow='none'] {
+  --ui-shadow: none;
+}
+.ui-floating[data-panel-shadow='strong'] {
+  --ui-shadow: 0 2px 6px rgb(0 0 0 / 0.14), 0 14px 40px rgb(0 0 0 / 0.22);
+}
+/* A soft wash of the theme's accent behind the panels */
+.ui-backdrop {
+  background-image: linear-gradient(155deg, hsl(var(--accent) / 0.34), hsl(var(--accent) / 0.08) 45%, hsl(var(--accent) / 0.24));
+}
+.ui-floating .ui-panel {
+  border: 1px solid hsl(var(--border-strong) / 0.6);
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow);
+  margin: 0;
+}
+.ui-floating .ui-panel.bg-sidebar {
+  background-color: hsl(var(--sidebar) / var(--ui-opacity));
+}
+/* The sidebar's slide wrapper clips its child, so the shadow goes on the wrapper. */
+.ui-floating > .ui-sidebar-slot {
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow);
+}
+
+/* Sidebar row density */
+.ui-sidebar[data-density='compact'] .ui-row {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  min-height: 0;
+  height: auto;
+}
+.ui-sidebar[data-density='comfortable'] .ui-row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  height: auto;
+}
+
+/* ── Columns: hairline dividers and quiet selection ──────────────────────── */
+:not(.ui-floating) > .ui-sidebar-slot .ui-sidebar,
+:not(.ui-floating) > .ui-note-list {
+  border-right: 1px solid hsl(var(--border));
+}
+.ui-sidebar-right:not(.ui-floating) > .ui-sidebar-slot .ui-sidebar {
+  border-right: 0;
+  border-left: 1px solid hsl(var(--border));
+}
+/* Selection is a neutral lift of the text colour, so it sits well in every theme
+   and leaves the accent for things you can act on. */
+.ui-sidebar .bg-active,
+.ui-note-list .bg-active {
+  background-color: hsl(var(--foreground) / 0.09);
+}
+.ui-sidebar .hover\:bg-surface:not(.bg-active):hover,
+.ui-note-list .hover\:bg-surface:not(.bg-active):hover {
+  background-color: hsl(var(--foreground) / 0.05);
+}
+
+/* ── Folder tree connector lines ─────────────────────────────────────────── */
+.tree-branch {
+  position: relative;
+  display: flow-root; /* keeps row margins inside, so the line has no breaks */
+  --tree-y: 15px; /* middle of the row */
+  --tree-line: 1px solid hsl(var(--foreground) / 0.18);
+}
+.ui-sidebar[data-density='compact'] .tree-branch {
+  --tree-y: 12px;
+}
+.ui-sidebar[data-density='comfortable'] .tree-branch {
+  --tree-y: 18px;
+}
+.tree-branch::before,
+.tree-branch::after {
+  content: '';
+  position: absolute;
+  left: var(--tree-x);
+  pointer-events: none;
+  z-index: 1;
+}
+/* the vertical guide, running past this item to the next one */
+.tree-branch::before {
+  top: 0;
+  bottom: 0;
+  border-left: var(--tree-line);
+}
+/* the tick across to this item */
+.tree-branch::after {
+  top: var(--tree-y);
+  width: var(--tree-w);
+  border-top: var(--tree-line);
+}
+/* the last item ends the guide with a rounded corner */
+.tree-branch:last-child::before {
+  bottom: auto;
+  height: calc(var(--tree-y) + 1px);
+  width: var(--tree-w);
+  border-bottom: var(--tree-line);
+  border-bottom-left-radius: 7px;
+}
+.tree-branch:last-child::after {
+  display: none;
+}

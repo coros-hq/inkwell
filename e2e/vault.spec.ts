@@ -52,7 +52,7 @@ test.describe('notes', () => {
 
   test('deleting a note moves it to trash and it can be restored', async ({ app, disk }) => {
     await app.getByText('Groceries', { exact: true }).first().click()
-    await app.getByTitle('Delete note').last().click()
+    await app.getByRole('button', { name: 'Delete note' }).last().click()
     await app.getByRole('button', { name: 'Delete', exact: true }).click()
 
     await expect.poll(() => disk.exists(`${VAULT}/Groceries.md`)).toBe(false)
@@ -66,7 +66,7 @@ test.describe('notes', () => {
 
   test('trash can be permanently purged', async ({ app, disk }) => {
     await app.getByText('Groceries', { exact: true }).first().click()
-    await app.getByTitle('Delete note').last().click()
+    await app.getByRole('button', { name: 'Delete note' }).last().click()
     await app.getByRole('button', { name: 'Delete', exact: true }).click()
     await app.getByText('Trash', { exact: true }).first().click()
     await app.getByTitle('Delete forever').first().click()

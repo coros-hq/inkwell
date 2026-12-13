@@ -3,14 +3,14 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { KanbanSquare, X, Search } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { useAppStore } from '../../store/useAppStore'
-import { useEditorViewRef } from './EditorViewContext'
+import { useEditorViewRef, useOwnEditorRequest } from './EditorViewContext'
 
 // Picker for "/board", "/task" and the toolbar button. Boards insert as a live
 // ```board embed (or a plain board:// link); tasks as a ```task card (or an
 // inline task:// link).
 
 export function BoardRefDialog() {
-  const request = useAppStore(s => s.boardRefRequest)
+  const request = useOwnEditorRequest(useAppStore(s => s.boardRefRequest))
   const close = useAppStore(s => s.closeBoardRefDialog)
   const boards = useAppStore(s => s.boards)
   const columns = useAppStore(s => s.boardColumns)

@@ -76,6 +76,10 @@ import { FolderIcon } from "../shared/FolderIcon";
 import { FolderIconPicker } from "../shared/FolderIconPicker";
 import type { Folder as FolderType, Note } from "../../types";
 import { cn, glassBg } from "../../lib/utils";
+import { useUiStore } from "../../store/useUiStore";
+import { RANGES, DEFAULT_UI } from "../../lib/uiSettings";
+import { formatCombo } from "../../lib/shortcuts";
+import { startColumnResize } from "../../lib/columnResize";
 import { handleListKeyNav } from "../../lib/listKeyNav";
 import {
   confirmDeleteFolderItem,
@@ -116,8 +120,22 @@ function notePadding(depth: number): number {
   return folderIconOffset(depth) + FOLDER_ICON_WIDTH + ITEM_GAP;
 }
 
+/** One item inside an open folder, joined to it by a connector line that drops
+ *  from the folder's chevron and reaches to where the item's content starts. */
+function TreeBranch({ depth, contentStart, children }: { depth: number; contentStart: number; children: React.ReactNode }) {
+  const x = folderPadding(depth) + CHEVRON_WIDTH / 2;
+  return (
+    <div
+      className="tree-branch"
+      style={{ "--tree-x": `${x}px`, "--tree-w": `${contentStart - x - 4}px` } as React.CSSProperties}
+    >
+      {children}
+    </div>
+  );
+}
+
 const treeRowClass = cn(
-  "flex items-center gap-1.5 h-[30px] pr-1.5 rounded-md transition-colors min-w-0 text-[13px] font-medium outline-none focus:bg-accent/25 focus:text-foreground",
+  "ui-row flex items-center gap-1.5 h-[30px] pr-1.5 rounded-md transition-colors min-w-0 text-[13px] font-medium outline-none focus-visible:bg-accent/25 focus-visible:text-foreground",
 );
 
 /** Drop insertion line — dot + rule, like Finder/VSCode. */
@@ -153,11 +171,11 @@ function QuickLink({
       className={cn(
         treeRowClass,
         "px-2.5 cursor-pointer",
-        active ? "bg-accent text-accent-foreground" : "text-foreground hover:bg-surface",
+        active ? "bg-active text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-surface",
       )}
       onClick={onClick}
     >
-      <Icon className={cn("w-3.5 h-3.5 shrink-0", !active && "text-muted-foreground")} />
+      <Icon className={cn("w-3.5 h-3.5 shrink-0", active && "text-accent")} />
       <span className="truncate">{label}</span>
     </div>
   );
@@ -278,7 +296,7 @@ function NoteRow({
           <span
             className={cn(
               "truncate flex-1",
-              isSelected ? "text-accent font-medium" : "text-foreground",
+              isSelected ? "text-foreground font-semibold" : "text-foreground",
             )}
           >
             {note.title}
@@ -462,8 +480,8 @@ function FolderRow({
           const isNoteSelected = selectedNoteIds.includes(note.id);
           const noteId = `note:${note.id}`;
           return (
+            <TreeBranch key={note.id} depth={depth} contentStart={notePadding(depth)}>
             <NoteRow
-              key={note.id}
               note={note}
               isSelected={isNoteSelected}
               orderedIds={noteOrderedIds}
@@ -487,12 +505,13 @@ function FolderRow({
               onCommitRename={onCommitRename}
               onCancelRename={onCancelRename}
             />
+            </TreeBranch>
           );
         };
 
   const renderChild = (child: FolderType) => (
+    <TreeBranch key={child.id} depth={depth} contentStart={folderPadding(depth + 1)}>
     <FolderRow
-                  key={child.id}
                   folder={child}
                   depth={depth + 1}
                   siblingFolderIds={childFolderIds}
@@ -504,6 +523,7 @@ function FolderRow({
                   onCommitRename={onCommitRename}
                   onCancelRename={onCancelRename}
                 />
+    </TreeBranch>
   );
 
   return (
@@ -656,6 +676,7 @@ function FolderRow({
                 const collapsed = collapsedTags.has(key);
                 return (
                   <div key={key}>
+                    <TreeBranch depth={depth} contentStart={notePadding(depth)}>
                     <button
                       className="w-full flex items-center gap-1 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
                       style={{ paddingLeft: notePadding(depth) }}
@@ -672,6 +693,7 @@ function FolderRow({
                       <span className="truncate">{g.tag ? `#${g.tag}` : "Untagged"}</span>
                       <span className="ml-1 opacity-60">{g.folders.length + g.notes.length}</span>
                     </button>
+                    </TreeBranch>
                     {!collapsed && g.folders.map(renderChild)}
                     {!collapsed && g.notes.map(renderNote)}
                   </div>
@@ -688,10 +710,6 @@ function FolderRow({
 }
 
 // ─── Sidebar ──────────────────────────────────────────────────────────────────
-
-const SIDEBAR_WIDTH_KEY = 'inkwell-sidebar-width'
-const SIDEBAR_MIN = 180
-const SIDEBAR_MAX = 480
 
 export function Sidebar() {
   const {
@@ -1166,8 +1184,10 @@ export function Sidebar() {
       x: e.clientX,
       y: e.clientY,
       items: [
+        { label: "Open to the right", onClick: () => useAppStore.getState().openNoteToRight(noteId) },
         { label: "Rename", onClick: () => startRename(noteId) },
         ...(external ? [] : noteTagMenuItems(noteId)),
+        { label: "Save as template", onClick: () => useAppStore.getState().saveAsTemplate(noteId) },
         external
           ? {
             label: "Remove from library",
@@ -1194,33 +1214,9 @@ export function Sidebar() {
   const rootNoteOrderedIds = rootNotes.map((n) => n.id);
   const externalOrderedIds = externalNotes.map((n) => n.id);
 
-  const [sidebarWidth, setSidebarWidth] = useState(() => {
-    try {
-      const v = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY))
-      return v >= SIDEBAR_MIN && v <= SIDEBAR_MAX ? v : 224
-    } catch { return 224 }
-  })
-  const startResize = (e: React.MouseEvent) => {
-    e.preventDefault()
-    const startX = e.clientX
-    const startW = sidebarWidth
-    let w = startW
-    const onMove = (ev: MouseEvent) => {
-      w = Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, startW + ev.clientX - startX))
-      setSidebarWidth(w)
-    }
-    const onUp = () => {
-      window.removeEventListener('mousemove', onMove)
-      window.removeEventListener('mouseup', onUp)
-      document.body.style.cursor = ''
-      document.body.style.userSelect = ''
-      try { localStorage.setItem(SIDEBAR_WIDTH_KEY, String(w)) } catch { /* ok */ }
-    }
-    document.body.style.cursor = 'col-resize'
-    document.body.style.userSelect = 'none'
-    window.addEventListener('mousemove', onMove)
-    window.addEventListener('mouseup', onUp)
-  }
+  const { sidebarWidth, sidebarSide, density, newNoteButton } = useUiStore((s) => s.ui);
+  const setUi = useUiStore((s) => s.setUi);
+  const newNoteShortcut = useAppStore((s) => s.shortcuts.newNote);
 
   return (
     <DndContext
@@ -1240,16 +1236,26 @@ export function Sidebar() {
     >
       <div
         className={cn(
-          "shrink-0 flex flex-col h-full overflow-hidden relative",
+          "ui-panel ui-sidebar shrink-0 flex flex-col h-full overflow-hidden relative",
           // glass = translucent tint over the native macOS blur (see set_vibrancy); no CSS blur
           sidebarGlass ? "glass-pane" : "bg-sidebar",
         )}
+        data-density={density}
         style={{ width: sidebarWidth, ...(sidebarGlass ? glassBg('sidebar', glassOpacity, theme) : {}) }}
       >
         <div
-          onMouseDown={startResize}
-          onDoubleClick={() => { setSidebarWidth(224); try { localStorage.setItem(SIDEBAR_WIDTH_KEY, '224') } catch { /* ok */ } }}
-          className="absolute top-0 right-0 h-full w-1.5 z-20 cursor-col-resize hover:bg-accent/40 active:bg-accent/60 transition-colors"
+          onMouseDown={(e) => startColumnResize(e, {
+            width: sidebarWidth,
+            ...RANGES.sidebarWidth,
+            // On the right, dragging leftwards makes the column wider.
+            direction: sidebarSide === "right" ? -1 : 1,
+            onResize: (width) => setUi({ sidebarWidth: width }),
+          })}
+          onDoubleClick={() => setUi({ sidebarWidth: DEFAULT_UI.sidebarWidth })}
+          className={cn(
+            "absolute top-0 h-full w-1.5 z-20 cursor-col-resize hover:bg-accent/40 active:bg-accent/60 transition-colors",
+            sidebarSide === "right" ? "left-0" : "right-0",
+          )}
         />
         {!isWindowsApp && <div className="h-8 shrink-0" data-tauri-drag-region />}
 
@@ -1289,6 +1295,20 @@ export function Sidebar() {
           </div>
         </div>
 
+        {newNoteButton && (
+          <div className="px-3 pb-2.5">
+            <button
+              className="w-full flex items-center gap-2 h-9 px-3.5 rounded-lg bg-foreground text-background text-[13px] font-semibold hover:opacity-90 transition-opacity dark:bg-surface dark:text-foreground dark:border dark:border-border-strong dark:hover:bg-active"
+              onClick={handleNewNote}
+              data-testid="large-new-note"
+            >
+              <PenLine className="w-3.5 h-3.5" strokeWidth={2.25} />
+              <span className="flex-1 text-left">New note</span>
+              {newNoteShortcut && <span className="text-[10px] opacity-60">{formatCombo(newNoteShortcut)}</span>}
+            </button>
+          </div>
+        )}
+
         <div className="px-3 pb-3.5">
           <button
             className="w-full flex items-center gap-2 h-8 px-2.5 bg-background border border-border-strong rounded-md text-[13px] font-medium text-muted-foreground hover:text-foreground hover:border-accent/40 transition-colors"
@@ -1323,7 +1343,7 @@ export function Sidebar() {
         <div className="flex-1 min-h-0 flex flex-col gap-5 px-2 overflow-hidden">
           <div className="shrink-0">
             <p className={sectionHeading}>Quick links</p>
-            <QuickLink icon={FileText} label="Notes" active={activeView === "notes"} onClick={() => { clearFolderSelection(); setActiveView("notes"); }} />
+            <QuickLink icon={FileText} label="Notes" active={activeView === "notes"} onClick={() => useAppStore.setState({ selectedFolderId: null, activeView: "notes" })} />
             <QuickLink icon={LayoutGrid} label="Board" active={activeView === "board"} onClick={() => setActiveView("board")} />
             {brainstormEnabled && (
               <QuickLink icon={Lightbulb} label="Brainstorm" active={activeView === "brainstorm"} onClick={() => setActiveView("brainstorm")} />

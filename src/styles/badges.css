@@ -1,0 +1,21 @@
+/* Shared by the editor, reading view, and standalone HTML exports. */
+.badge-gray { --badge-color: #7d8590; }
+.badge-blue { --badge-color: #4493f8; }
+.badge-green { --badge-color: #3fb950; }
+.badge-yellow { --badge-color: #d29922; }
+.badge-red { --badge-color: #f85149; }
+.badge-purple { --badge-color: #a371f7; }
+
+:is(.badge-gray, .badge-blue, .badge-green, .badge-yellow, .badge-red, .badge-purple) {
+  display: inline;
+  padding: 0.12em 0.6em;
+  border: 1px solid color-mix(in srgb, var(--badge-color) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--badge-color) 15%, transparent);
+  color: inherit;
+  font-size: 0.85em;
+  font-weight: 600;
+  line-height: 1.6;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}

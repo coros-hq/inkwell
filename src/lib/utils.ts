@@ -96,21 +96,36 @@ export function setContentTitle(content: string, title: string): string {
 // the CSS variables (--sidebar, --background, --panel, ...) are always raw "h s l"
 // triplets (see globals.css), so wrapping in hsl(var(--x) / alpha) is always valid.
 //
-// `intensityPercent` is the glass strength: 0 = solid panel, 100 = most see-through
-// (tint alpha stays within 0.1–0.9 so text stays readable).
-//
-// A light wallpaper's colours bleed straight through a light tint and wreck text
-// contrast, so on the light theme the tint never drops below a floor: panes keep
-// a milky 0.45, the editor card (where long text lives) a near-opaque 0.88.
+// `intensityPercent` is the glass strength: 0 = solid, 100 = most see-through.
+// The tint always keeps some of the theme's colour, and the editor card, where
+// long text lives, stays denser than the side panes.
+export function glassAlpha(intensityPercent: number, floor: number): number {
+  const strength = Math.min(100, Math.max(0, intensityPercent)) / 100
+  return Number((1 - strength * (1 - floor)).toFixed(3))
+}
+
+/**
+ * A see-through theme colour. The system blur underneath is grey and lets the
+ * wallpaper through, which washes the theme out, so the more transparent the
+ * tint, the harder it pushes back on dark themes. Light themes retain their
+ * original colour instead of adding a white veil. At alpha 1 it's the exact theme colour.
+ */
+export function glassTint(cssVar: string, alpha: number, theme: 'light' | 'dark'): string {
+  const seeThrough = 1 - alpha
+  const [saturation, lightness] =
+    theme === 'dark'
+      ? [`calc(s * ${(1 + seeThrough * 3).toFixed(3)})`, `calc(l * ${(1 - seeThrough * 0.35).toFixed(3)})`]
+      : ['s', 'l']
+  return `hsl(from hsl(var(--${cssVar})) h ${saturation} ${lightness} / ${alpha})`
+}
+
 export function glassBg(
   cssVar: string,
   intensityPercent: number,
   theme: 'light' | 'dark' = 'dark',
   role: 'pane' | 'card' = 'pane',
 ): { backgroundColor: string } {
-  // Maps 0..100 → 0.9..0.1 so even the strongest setting keeps text legible.
-  const raw = 0.9 - (Math.min(100, Math.max(0, intensityPercent)) / 100) * 0.8
-  const floor = theme === 'light' ? (role === 'card' ? 0.88 : 0.45) : role === 'card' ? 0.6 : 0
-  const alpha = Math.max(raw, floor)
-  return { backgroundColor: `hsl(var(--${cssVar}) / ${alpha})` }
+  const floor = role === 'card' ? (theme === 'light' ? 0.35 : 0.55) : theme === 'light' ? 0.2 : 0.4
+  const alpha = glassAlpha(intensityPercent, floor)
+  return { backgroundColor: glassTint(cssVar, alpha, theme) }
 }

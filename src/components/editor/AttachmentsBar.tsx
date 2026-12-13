@@ -5,7 +5,7 @@ import type { Attachment } from '../../types'
 import {
   formatFileSize,
   fileIcon,
-  pickAndCopyAttachment,
+  pickAndCopyAttachments,
   openAttachment,
   deleteAttachmentFile,
 } from '../../lib/attachments'
@@ -149,9 +149,9 @@ export function AttachmentsBar({ noteId }: AttachmentsBarProps) {
     if (!vaultPath || adding) return
     setAdding(true)
     try {
-      const att = await pickAndCopyAttachment(vaultPath)
-      if (att) {
-        addAttachment(noteId, att)
+      const added = await pickAndCopyAttachments(vaultPath)
+      if (added.length) {
+        added.forEach(a => addAttachment(noteId, a))
         setOpen(true)
       }
     } finally {

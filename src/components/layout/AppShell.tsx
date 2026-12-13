@@ -4,18 +4,20 @@ import { loadCustomThemes } from '../../lib/themes'
 import { applyThemeToDom, resolveSavedThemeName } from '../../lib/restoreTheme'
 import { Sidebar } from './Sidebar'
 import { NoteList } from './NoteList'
-import { EditorPane } from './EditorPane'
+import { NoteWorkspace } from './NoteWorkspace'
 import { BoardView } from '../board/BoardView'
 import { CanvasView } from '../canvas/CanvasView'
 import { BrainstormView } from '../brainstorm/BrainstormView'
 import { CalendarView } from '../calendar/CalendarView'
 import { TaskDrawer } from '../board/TaskDrawer'
 import { SearchOverlay } from '../shared/SearchOverlay'
+import { TemplatePicker } from '../shared/TemplatePicker'
 import { NamePromptDialog } from '../shared/NamePromptDialog'
 import { ConfirmDialog } from '../shared/ConfirmDialog'
 import { VaultPicker } from '../shared/VaultPicker'
+import { Onboarding, shouldShowOnboarding } from '../onboarding/Onboarding'
+import { SHOW_ONBOARDING_EVENT } from '../../lib/onboarding'
 import { useAppStore } from '../../store/useAppStore'
-import { cn } from '../../lib/utils'
 import { confirmDeleteNote, confirmDeleteSelectedNotes, confirmDeleteFolderById } from '../../lib/deleteActions'
 import { onWriteError } from '../../lib/safeFs'
 import { readVaultFS, writeAppData, readAppData, addRecentVault, getLastVaultPath } from '../../lib/vault'
@@ -29,14 +31,23 @@ import { TrashView } from '../trash/TrashView'
 import { ConflictBanner } from '../editor/ConflictBanner'
 import { CollabGlobals } from '../collab/CollabGlobals'
 import { maybeAutoBackup } from '../../lib/backup'
-import { startSettingsHost } from '../../lib/settingsSync'
+import { SettingsPage } from '../settings/SettingsPage'
+import { appActions } from '../../lib/appActions'
 import { startWidgetHost } from '../../lib/widgetSync'
-import { switchVault } from '../../lib/switchVault'
 import { ShareVaultDialog } from '../collab/ShareVaultDialog'
+import { UploadProgress } from '../shared/UploadProgress'
+import { useUiStore } from '../../store/useUiStore'
+import { uiRootProps } from '../../lib/uiRootProps'
 import { JoinVaultDialog } from '../settings/JoinVaultDialog'
 
 export function AppShell() {
-  const { activeView, setActiveView, setSearchOpen, vaultPath, openVault, toggleSidebar, sidebarOpen, focusMode, noteSidebarMode, sidebarGlass, bodyGlass, openExternalNote, createNote, createFolder, openPrompt, checkForUpdates } = useAppStore()
+  const { activeView, setActiveView, setSearchOpen, vaultPath, openVault, toggleSidebar, sidebarOpen, focusMode, noteSidebarMode, sidebarGlass, bodyGlass, openExternalNote, createNote, createFolder, openPrompt, checkForUpdates, settingsOpen } = useAppStore()
+  const [onboarding, setOnboarding] = useState(shouldShowOnboarding)
+  useEffect(() => {
+    const show = () => setOnboarding(true)
+    window.addEventListener(SHOW_ONBOARDING_EVENT, show)
+    return () => window.removeEventListener(SHOW_ONBOARDING_EVENT, show)
+  }, [])
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const autoCommitTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -193,23 +204,12 @@ export function AppShell() {
     }
   }, [vaultPath])
 
-  // Settings lives in its own window and mirrors this one's state. It can ask us to run
-  // actions, including the ones that need this window's vault session or dialogs.
+  // Dialogs owned by this component that Settings (a page now) can open.
   const [shareOpen, setShareOpen] = useState(false)
   const [joinOpen, setJoinOpen] = useState(false)
   useEffect(() => {
-    const focusMain = async () => {
-      const { getCurrentWindow } = await import('@tauri-apps/api/window')
-      const win = getCurrentWindow()
-      await win.show()
-      await win.unminimize()
-      await win.setFocus()
-    }
-    return startSettingsHost({
-      switchVault: (path: string, empty = false) => switchVault(path, empty),
-      openShareVault: async () => { await focusMain(); setShareOpen(true) },
-      openJoinVault: async () => { await focusMain(); setJoinOpen(true) },
-    })
+    appActions.openShareVault = () => setShareOpen(true)
+    appActions.openJoinVault = () => setJoinOpen(true)
   }, [])
 
   // The quick-actions widget (global shortcut) asks this window to add tasks / events / drawings.
@@ -270,7 +270,7 @@ export function AppShell() {
       if (comboMatches(e, shortcuts.toggleEditorMode)) {
         e.preventDefault()
         const s = useAppStore.getState()
-        const id = s.lastSelectedNoteId ?? s.selectedNoteIds[0]
+        const id = s.notePanes.find(p => p.id === s.activeNotePaneId)?.activeNoteId
         if (s.activeView === 'notes' && id) s.setNoteEditorMode(id, s.getEditorMode(id) === 'markdown' ? 'normal' : 'markdown')
         return
       }
@@ -283,7 +283,7 @@ export function AppShell() {
       if (comboMatches(e, shortcuts.toggleViewMode)) {
         e.preventDefault()
         const s = useAppStore.getState()
-        const id = s.lastSelectedNoteId ?? s.selectedNoteIds[0]
+        const id = s.notePanes.find(p => p.id === s.activeNotePaneId)?.activeNoteId
         if (s.activeView === 'notes' && id) s.toggleNoteViewMode(id)
         return
       }
@@ -326,6 +326,11 @@ export function AppShell() {
         // Always at the library root — creating inside a specific folder is done
         // via that folder's right-click context menu ("New note").
         createNote(null)
+        return
+      }
+      if (comboMatches(e, shortcuts.templates)) {
+        e.preventDefault()
+        useAppStore.getState().setTemplatePickerOpen(true)
         return
       }
       if (comboMatches(e, shortcuts.newFolder)) {
@@ -377,6 +382,20 @@ export function AppShell() {
     return () => window.removeEventListener('keydown', handler)
   }, [])
 
+  const ui = useUiStore((s) => s.ui)
+  const glassOpacity = useAppStore((s) => s.glassOpacity)
+  const theme = useAppStore((s) => s.theme)
+  const floating = ui.panelStyle === 'floating'
+  // Wraps the other views in a card when panels float; invisible otherwise.
+  const transparentView = bodyGlass && (activeView === 'board' || activeView === 'brainstorm')
+  const viewClass = floating
+    ? `ui-panel flex flex-1 min-w-0 overflow-hidden${transparentView ? '' : ' bg-background'}`
+    : 'contents'
+
+  if (onboarding) {
+    return <Onboarding onDone={() => setOnboarding(false)} />
+  }
+
   if (!vaultPath) {
     return (
       <>
@@ -387,34 +406,38 @@ export function AppShell() {
   }
 
   return (
-    <div className={cn("flex h-full w-full overflow-hidden", !(sidebarGlass || bodyGlass) && "bg-background")}>
-      <SidebarSlide open={sidebarOpen && !focusMode} />
+    <div {...uiRootProps(ui, sidebarGlass || bodyGlass, glassOpacity, theme)}>
+      {settingsOpen && <SettingsPage />}
 
-      {activeView === 'notes' && (
+      {!settingsOpen && <SidebarSlide open={sidebarOpen && !focusMode} />}
+
+      {!settingsOpen && activeView === 'notes' && (
         <>
           {noteSidebarMode === 'list' && !focusMode && <NoteList />}
-          <EditorPane />
+          <NoteWorkspace />
         </>
       )}
 
-      {activeView === 'board' && <BoardView />}
+      {!settingsOpen && activeView !== 'notes' && (
+        <div className={viewClass}>
+          {activeView === 'board' && <BoardView />}
+          {activeView === 'canvas' && <CanvasView />}
+          {activeView === 'brainstorm' && <BrainstormView />}
+          {activeView === 'calendar' && <CalendarView />}
+          {activeView === 'trash' && <TrashView />}
+        </div>
+      )}
 
-      {activeView === 'canvas' && <CanvasView />}
-
-      {activeView === 'brainstorm' && <BrainstormView />}
-
-      {activeView === 'calendar' && <CalendarView />}
-
-      {activeView === 'trash' && <TrashView />}
-
-      {!focusMode && <TaskDrawer />}
+      {!focusMode && !settingsOpen && <TaskDrawer />}
 
       <SearchOverlay />
+      <TemplatePicker />
       <NamePromptDialog />
       <ConfirmDialog />
       <ConflictBanner />
       <CollabGlobals />
       <ShareVaultDialog open={shareOpen} onClose={() => setShareOpen(false)} />
+      <UploadProgress />
       <JoinVaultDialog open={joinOpen} onClose={() => setJoinOpen(false)} />
     </div>
   )
@@ -439,7 +462,7 @@ function SidebarSlide({ open }: { open: boolean }) {
   if (!mounted) return null
   return (
     <div
-      className="grid shrink-0 h-full transition-[grid-template-columns] duration-200 ease-out"
+      className="ui-sidebar-slot grid shrink-0 h-full transition-[grid-template-columns] duration-200 ease-out"
       style={{ gridTemplateColumns: expanded ? '1fr' : '0fr' }}
     >
       <div className="min-w-0 overflow-hidden h-full" inert={!open}>

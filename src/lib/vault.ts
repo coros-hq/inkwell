@@ -36,6 +36,7 @@ import type { Folder, Note, Task, Board, BoardColumn, BoardTask, Attachment, Lin
 import { slugifyTitle } from './utils'
 import { genId } from './id'
 import { markSelfWrite, isSelfWrite } from './selfWriteRegistry'
+import { isFileChange } from './fsWatchEvents'
 import { writeFileAtomic, writeJsonAtomic, readJsonResilient, moveToTrash } from './safeFs'
 
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
@@ -686,7 +687,8 @@ export async function watchCalendarFile(onChange: () => void): Promise<() => voi
     const { watch } = await import('@tauri-apps/plugin-fs')
     return await watch(
       path.slice(0, path.lastIndexOf('/')),
-      (event: { paths?: string[] }) => {
+      (event) => {
+        if (!isFileChange(event)) return
         const touched = (event?.paths ?? []).some(p => p.endsWith(`/${CALENDAR_FILE}`) && !isSelfWrite(p))
         if (touched) onChange()
       },

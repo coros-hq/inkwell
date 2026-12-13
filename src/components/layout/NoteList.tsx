@@ -1,3 +1,4 @@
+import { ContextMenu } from '../shared/ContextMenu'
 import { isWindowsApp } from '../../lib/platform'
 import { NoteListEmpty } from './NoteListEmpty'
 import { Star, Trash2, List, PanelTop, Clock, ArrowDownAZ, ChevronRight, Plus, CornerLeftUp } from 'lucide-react'
@@ -10,8 +11,16 @@ import { useState } from 'react'
 import { confirmDeleteNote, confirmDeleteNotes } from '../../lib/deleteActions'
 import { handleNoteSelect } from '../../lib/noteSelection'
 import { canNestUnder, flattenNoteTree } from '../../lib/noteTree'
+import { useUiStore } from '../../store/useUiStore'
+import { DEFAULT_UI, RANGES } from '../../lib/uiSettings'
+import { startColumnResize } from '../../lib/columnResize'
+import { notePreview } from '../../lib/notePreview'
+
+const ROW_PADDING = { compact: 'py-1.5', default: 'py-2.5', comfortable: 'py-3.5' }
+const PREVIEW_CLAMP = ['hidden', 'line-clamp-1', 'line-clamp-2', 'line-clamp-3']
 
 export function NoteList() {
+  const [noteMenu, setNoteMenu] = useState<{ x: number; y: number; id: string } | null>(null)
   const {
     notes,
     folders,
@@ -27,6 +36,8 @@ export function NoteList() {
     glassOpacity,
     theme,
   } = useAppStore()
+  const { noteListWidth, density, previewLines, colorBars, noteDividers, sidebarSide } = useUiStore(s => s.ui)
+  const setUi = useUiStore(s => s.setUi)
   const [sortBy, setSortBy] = useState<'date' | 'name'>('date')
   const [dragOverFolderId, setDragOverFolderId] = useState<string | null>(null)
   const [dragOverNoteId, setDragOverNoteId] = useState<string | null>(null)
@@ -75,11 +86,22 @@ export function NoteList() {
   return (
     <div
       className={cn(
-        'w-[272px] shrink-0 flex flex-col h-full overflow-hidden',
+        'ui-panel ui-note-list shrink-0 flex flex-col h-full overflow-hidden relative',
         bodyGlass ? 'glass-pane' : 'bg-sidebar',
       )}
-      style={bodyGlass ? glassBg('sidebar', glassOpacity, theme) : undefined}
+      style={{ width: noteListWidth, ...(bodyGlass ? glassBg('sidebar', glassOpacity, theme) : {}) }}
+      data-testid="note-list"
     >
+      <div
+        onMouseDown={e => startColumnResize(e, {
+          width: noteListWidth,
+          ...RANGES.noteListWidth,
+          direction: 1,
+          onResize: width => setUi({ noteListWidth: width }),
+        })}
+        onDoubleClick={() => setUi({ noteListWidth: DEFAULT_UI.noteListWidth })}
+        className="absolute top-0 right-0 h-full w-1 z-20 cursor-col-resize hover:bg-accent/40 active:bg-accent/60 transition-colors"
+      />
       <div
         className={cn(
           'h-10 flex items-center justify-between px-3.5 shrink-0 transition-colors',
@@ -106,7 +128,7 @@ export function NoteList() {
       >
         {/* Clears the macOS traffic-light overlay — normally reserved by the
             Sidebar column, which is gone from the layout while it's collapsed. */}
-        {!sidebarOpen && !isWindowsApp && <div className="w-20 shrink-0" data-tauri-drag-region />}
+        {(!sidebarOpen || sidebarSide === 'right') && !isWindowsApp && <div className="w-20 shrink-0" data-tauri-drag-region />}
         <span className="text-[14px] font-bold text-foreground truncate">
           {selectedNoteIds.length > 1
             ? `${selectedNoteIds.length} selected`
@@ -154,12 +176,16 @@ export function NoteList() {
                 data-nav-id={`note:${note.id}`}
                 style={depth > 0 ? { marginLeft: depth * 14 } : undefined}
                 className={cn(
-                  'group rounded-lg px-2.5 py-2.5 my-0.5 outline-none focus:bg-accent/25 focus:text-foreground cursor-grab active:cursor-grabbing transition-colors',
+                  'group relative rounded-lg px-2.5 my-0.5 outline-none focus-visible:bg-accent/25 focus-visible:text-foreground cursor-grab active:cursor-grabbing transition-colors',
+                  ROW_PADDING[density],
+                  colorBars && 'pl-4',
+                  noteDividers && 'after:absolute after:inset-x-2.5 after:-bottom-[3px] after:h-px after:bg-border',
                   isSelected ? 'bg-active' : 'hover:bg-surface',
-                  depth > 0 && 'border-l border-border-strong',
+                  depth > 0 && !colorBars && 'border-l border-border-strong',
                   dragOverNoteId === note.id && 'ring-1 ring-inset ring-accent bg-accent/10',
                 )}
                 onClick={e => handleNoteSelect(e, note.id, orderedIds)}
+                onContextMenu={e => { e.preventDefault(); setNoteMenu({ x: e.clientX, y: e.clientY, id: note.id }) }}
                 onDragOver={e => {
                   const { notes: all } = useAppStore.getState()
                   const dragged = e.dataTransfer.types.includes('text/note-id')
@@ -196,6 +222,13 @@ export function NoteList() {
                   e.dataTransfer.effectAllowed = 'move'
                 }}
               >
+                {colorBars && (
+                  <span
+                    aria-hidden
+                    data-testid="note-color-bar"
+                    className="absolute left-1.5 top-3 bottom-3 w-0.5 rounded-full bg-accent"
+                  />
+                )}
                 <div className="flex items-start justify-between gap-2 mb-1">
                   <div className="flex items-start gap-1 min-w-0">
                     {childCount > 0 && (
@@ -208,8 +241,7 @@ export function NoteList() {
                       </button>
                     )}
                     <span className={cn(
-                      'text-[13.5px] font-medium leading-snug line-clamp-1 min-w-0',
-                      isSelected ? 'text-accent' : 'text-foreground',
+                      'text-[13.5px] font-semibold leading-snug line-clamp-1 min-w-0 text-foreground',
                     )}>
                       {note.title}
                     </span>
@@ -270,8 +302,8 @@ export function NoteList() {
                   </div>
                 </div>
 
-                <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed mb-2">
-                  {note.content.replace(/^#+ /gm, '').replace(/\n/g, ' ').slice(0, 120)}
+                <p className={cn('text-xs text-muted-foreground leading-relaxed', PREVIEW_CLAMP[previewLines], density === 'compact' ? 'mb-1' : 'mb-2')}>
+                  {notePreview(note.content, note.title)}
                 </p>
 
                 <div className="flex items-center justify-between gap-2">
@@ -292,6 +324,13 @@ export function NoteList() {
           })
         )}
       </div>
+      {noteMenu && <ContextMenu x={noteMenu.x} y={noteMenu.y} onClose={() => setNoteMenu(null)} items={[
+        ...(selectedNoteIds.length > 1 && selectedNoteIds.includes(noteMenu.id) ? [{
+          label: `Open ${selectedNoteIds.length} notes as tabs`,
+          onClick: () => { const s = useAppStore.getState(); s.openNotesInPane(orderedIds.filter(id => selectedNoteIds.includes(id)), s.activeNotePaneId) },
+        }] : []),
+        { label: 'Open to the right', onClick: () => useAppStore.getState().openNoteToRight(noteMenu.id) },
+      ]} />}
     </div>
   )
 }

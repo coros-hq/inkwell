@@ -35,7 +35,7 @@ test.describe('reading view', () => {
 
   test('leaving view restores the mode the note was in (split → view → split)', async ({ app }) => {
     await app.getByText('Groceries', { exact: true }).first().click()
-    await app.getByTitle('Switch to Markdown mode').click()
+    await app.getByRole('button', { name: 'Switch to Markdown mode' }).click()
     await expect(app.getByRole('separator')).toBeVisible() // split divider
 
     await toggle(app).click()

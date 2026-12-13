@@ -36,7 +36,7 @@ export const test = base.extend<{
   disk: Disk
   platform: string | undefined
   portableRoot: string | undefined
-  /** Clicks Settings in the main window and returns the separate Settings window it opens. */
+  /** Opens the Settings page in the main window (returns that same page, for tests written against `settings`). */
   openSettings: () => Promise<Page>
 }>({
   platform: [undefined, { option: true }],
@@ -50,14 +50,9 @@ export const test = base.extend<{
   disk: async ({ app }, use) => use(new Disk(app)),
   openSettings: async ({ app }, use) =>
     use(async () => {
-      const [settings] = await Promise.all([
-        app.waitForEvent('popup'),
-        app.getByText('Settings', { exact: true }).first().click(),
-      ])
-      await settings.waitForLoadState()
-      // The window announces itself and receives its first snapshot from the main window.
-      await settings.getByRole('button', { name: 'Themes' }).waitFor()
-      return settings
+      await app.getByText('Settings', { exact: true }).first().click()
+      await app.getByTestId('settings-page').waitFor()
+      return app
     }),
 })
 

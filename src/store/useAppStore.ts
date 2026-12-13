@@ -1,3 +1,4 @@
+import { noteWorkspaceSlice, reconcileNoteWorkspace, activeEditorTarget, type NoteWorkspaceState, type NotePaneId, type EditorTarget } from './noteWorkspace'
 import { configDir } from "../lib/dataRoot";
 import { APP_FONT_KEY, applyAppFont, savedAppFont } from "../lib/appFont";
 import { create } from "zustand";
@@ -27,6 +28,7 @@ import {
   slugifyTitle,
 } from "../lib/utils";
 import { genId } from "../lib/id";
+import { TEMPLATES_FOLDER } from "../lib/templates";
 import { canNestUnder, collectDescendantIds } from "../lib/noteTree";
 import { getVaultSession, type Peer, type SyncStatus, type VaultRole } from "../lib/sync/vaultSession";
 import {
@@ -253,7 +255,7 @@ export interface ConfirmConfig {
   onConfirm: () => void;
 }
 
-interface AppState {
+export interface AppState extends NoteWorkspaceState {
   vaultPath: string | null;
   folders: Folder[];
   notes: Note[];
@@ -271,11 +273,11 @@ interface AppState {
   setDefaultEditorMode: (mode: EditorMode) => void;
   /** Per-note overrides, keyed by note id — independent of later global default changes. */
   noteEditorModes: Record<string, EditorMode>;
-  setNoteEditorMode: (noteId: string, mode: EditorMode) => void;
+  setNoteEditorMode: (noteId: string, mode: EditorMode, paneId?: NotePaneId) => void;
   /** Flips a note between read-only view and whichever editing mode it was in. */
-  toggleNoteViewMode: (noteId: string) => void;
+  toggleNoteViewMode: (noteId: string, paneId?: NotePaneId) => void;
   /** Resolves a note's effective mode: its override, else the global default. */
-  getEditorMode: (noteId: string) => EditorMode;
+  getEditorMode: (noteId: string, paneId?: NotePaneId) => EditorMode;
   /** Split ratio (0–1, source pane share) for Markdown mode, remembered globally. */
   markdownSplitRatio: number;
   setMarkdownSplitRatio: (ratio: number) => void;
@@ -285,12 +287,12 @@ interface AppState {
    * block's "Edit with chart builder" action) replaces that block's range with
    * the edited data. Null when the dialog is closed.
    */
-  chartInsertRequest: { mode: "insert"; pos: number } | { mode: "edit"; from: number; to: number; spec: string } | null;
+  chartInsertRequest: (({ mode: "insert"; pos: number } | { mode: "edit"; from: number; to: number; spec: string }) & EditorTarget) | null;
   openChartInsertDialog: (pos: number) => void;
   openChartEditDialog: (from: number, to: number, spec: string) => void;
   closeChartInsertDialog: () => void;
   /** Drives the board/task picker ("/board", "/task", toolbar): where to insert in the editor. */
-  boardRefRequest: { pos: number; kind: "board" | "task" } | null;
+  boardRefRequest: ({ pos: number; kind: "board" | "task" } & EditorTarget) | null;
   openBoardRefDialog: (pos: number, kind?: "board" | "task") => void;
   closeBoardRefDialog: () => void;
   theme: "dark" | "light";
@@ -376,6 +378,8 @@ interface AppState {
   /** Running as the unzipped portable build (Windows): updates are a manual download, not an in-app install. */
   isPortable: boolean;
   checkForUpdates: () => Promise<void>;
+  settingsOpen: boolean;
+  setSettingsOpen: (open: boolean) => void;
   installUpdate: () => Promise<void>;
   dismissUpdateNotice: () => void;
 
@@ -397,7 +401,11 @@ interface AppState {
   setSearchOpen: (open: boolean) => void;
   setSearchQuery: (q: string) => void;
   pinNote: (id: string) => void;
-  createNote: (folderId: string | null, parentId?: string | null) => void;
+  createNote: (folderId: string | null, parentId?: string | null, content?: string) => void;
+  templatePickerOpen: boolean;
+  setTemplatePickerOpen: (open: boolean) => void;
+  /** Copies a note into the Templates folder, leaving the selection as it is. */
+  saveAsTemplate: (noteId: string) => void;
   /** Nests `noteId` under `parentId` (or back to top level with null). Descendants follow. */
   setNoteParent: (noteId: string, parentId: string | null) => void;
   renameNote: (id: string, title: string) => void;
@@ -451,7 +459,7 @@ interface AppState {
   setBrainstormRoot: (id: string, root: BrainstormNode[], relations?: BrainstormRelation[]) => void;
   /** Adds imported brainstorms and opens the first one. */
   addBrainstorms: (items: Brainstorm[]) => void;
-  brainstormRefRequest: { pos: number } | null;
+  brainstormRefRequest: ({ pos: number } & EditorTarget) | null;
   // ─── Calendar (personal weekly planner, local-only) ─────────────────────────
   calendarEvents: CalendarEvent[];
   /** Set by search to make the Calendar jump to an event and open its sheet. */
@@ -1044,6 +1052,7 @@ function flushBoards(
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
+  ...noteWorkspaceSlice(set, get),
   vaultPath: null,
   folders: [],
   notes: [],
@@ -1057,6 +1066,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   noteEditorModes: loadNoteEditorModes(),
   markdownSplitRatio: Number(localStorage.getItem("inkwell-markdown-split-ratio")) || 0.5,
   chartInsertRequest: null,
+  templatePickerOpen: false,
   boardRefRequest: null,
   theme: "dark",
   themeName: "midnight",
@@ -1321,25 +1331,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     });
   },
 
-  closeTab: (id) => {
-    const { openTabs, lastSelectedNoteId, selectedNoteIds } = get();
-    const idx = openTabs.indexOf(id);
-    if (idx === -1) return;
-    const nextTabs = openTabs.filter((t) => t !== id);
-    const wasActive =
-      lastSelectedNoteId === id ||
-      (selectedNoteIds.length === 1 && selectedNoteIds[0] === id);
-
-    if (wasActive) {
-      const neighborId = nextTabs[idx] ?? nextTabs[idx - 1] ?? null;
-      if (neighborId) {
-        get().selectNote(neighborId);
-      } else {
-        set({ selectedNoteIds: [], lastSelectedNoteId: null });
-      }
-    }
-    set({ openTabs: nextTabs });
-  },
+  closeTab: (id) => get().closePaneTab(get().activeNotePaneId, id),
 
   clearNoteSelection: () =>
     set({ selectedNoteIds: [], lastSelectedNoteId: null }),
@@ -1374,28 +1366,35 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ defaultEditorMode: mode });
   },
 
-  setNoteEditorMode: (noteId, mode) => {
+  setNoteEditorMode: (noteId, mode, paneId = get().activeNotePaneId) => {
     set((s) => {
       const noteEditorModes = { ...s.noteEditorModes, [noteId]: mode };
       localStorage.setItem("inkwell-note-editor-modes", JSON.stringify(persistableModes(noteEditorModes)));
-      return { noteEditorModes };
+      const notePanes = s.notePanes.map(p => ({
+        ...p, modes: { ...p.modes, [noteId]: p.id === paneId ? mode : (p.modes[noteId] ?? s.noteEditorModes[noteId] ?? s.defaultEditorMode) },
+      }));
+      return { noteEditorModes, notePanes };
     });
   },
 
-  toggleNoteViewMode: (noteId) => {
-    const current = get().getEditorMode(noteId);
+  toggleNoteViewMode: (noteId, paneId = get().activeNotePaneId) => {
+    const current = get().getEditorMode(noteId, paneId);
+    const pane = get().notePanes.find(p => p.id === paneId);
+    if (!pane) return;
     if (current === "view") {
-      get().setNoteEditorMode(noteId, modeBeforeView.get(noteId) ?? "normal");
-      modeBeforeView.delete(noteId);
+      get().setNoteEditorMode(noteId, pane.beforeView[noteId] ?? "normal", paneId);
     } else {
       modeBeforeView.set(noteId, current);
-      get().setNoteEditorMode(noteId, "view");
+      set(s => ({ notePanes: s.notePanes.map(p => p.id === paneId ? {
+        ...p, beforeView: { ...p.beforeView, [noteId]: current },
+      } : p) }));
+      get().setNoteEditorMode(noteId, "view", paneId);
     }
   },
 
-  getEditorMode: (noteId) => {
-    const { noteEditorModes, defaultEditorMode } = get();
-    return noteEditorModes[noteId] ?? defaultEditorMode;
+  getEditorMode: (noteId, paneId = get().activeNotePaneId) => {
+    const s = get();
+    return s.notePanes.find(p => p.id === paneId)?.modes[noteId] ?? s.noteEditorModes[noteId] ?? s.defaultEditorMode;
   },
 
   setMarkdownSplitRatio: (ratio) => {
@@ -1404,10 +1403,10 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ markdownSplitRatio: clamped });
   },
 
-  openChartInsertDialog: (pos) => set({ chartInsertRequest: { mode: "insert", pos } }),
-  openChartEditDialog: (from, to, spec) => set({ chartInsertRequest: { mode: "edit", from, to, spec } }),
+  openChartInsertDialog: (pos) => set({ chartInsertRequest: { mode: "insert", pos, ...activeEditorTarget(get()) } }),
+  openChartEditDialog: (from, to, spec) => set({ chartInsertRequest: { mode: "edit", from, to, spec, ...activeEditorTarget(get()) } }),
   closeChartInsertDialog: () => set({ chartInsertRequest: null }),
-  openBoardRefDialog: (pos, kind = "board") => set({ boardRefRequest: { pos, kind } }),
+  openBoardRefDialog: (pos, kind = "board") => set({ boardRefRequest: { pos, kind, ...activeEditorTarget(get()) } }),
   closeBoardRefDialog: () => set({ boardRefRequest: null }),
 
   setTheme: (name: string) => {
@@ -1538,6 +1537,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   isPortable: false,
+
+  settingsOpen: false,
+  setSettingsOpen: (open) => set({ settingsOpen: open }),
 
   checkForUpdates: async () => {
     try {
@@ -1671,7 +1673,48 @@ export const useAppStore = create<AppState>((set, get) => ({
     }));
   },
 
-  createNote: (folderId, parentId = null) => {
+  setTemplatePickerOpen: (open) => set({ templatePickerOpen: open }),
+
+  saveAsTemplate: (noteId) => {
+    const { notes, folders, vaultPath } = get();
+    const source = notes.find((n) => n.id === noteId);
+    if (!source) return;
+    const folderAbsPath = buildFolderPath(vaultPath, TEMPLATES_FOLDER);
+    const slug = slugifyTitle(source.title);
+    const taken = notes.some((n) => n.path === `${folderAbsPath}/${slug}.md`);
+    const template: Note = {
+      ...source,
+      id: genId("note"),
+      path: `${folderAbsPath}/${taken ? `${slug}-${Date.now()}` : slug}.md`,
+      folder: TEMPLATES_FOLDER,
+      pinned: false,
+      parentId: null,
+      external: false,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      attachments: [],
+      linkedItems: [],
+    };
+    // writeNoteFile creates the folder if it isn't there yet.
+    writeNoteFile(template).catch(console.error);
+    const tree = findFolderById(folders, TEMPLATES_FOLDER)
+      ? folders
+      : insertFolderIntoTree(folders, null, {
+          id: TEMPLATES_FOLDER,
+          name: TEMPLATES_FOLDER,
+          path: folderAbsPath,
+          parentId: null,
+          expanded: false,
+          children: [],
+          notes: [],
+        });
+    set((s) => ({
+      notes: [template, ...s.notes],
+      folders: addNoteToFolderTree(tree, TEMPLATES_FOLDER, template),
+    }));
+  },
+
+  createNote: (folderId, parentId = null, content = "") => {
     const id = genId("note");
     const { vaultPath } = get();
     const folderAbsPath = folderId
@@ -1679,16 +1722,16 @@ export const useAppStore = create<AppState>((set, get) => ({
       : (vaultPath ?? ".");
     const newNote: Note = {
       id,
-      title: "Untitled",
-      content: "",
-      path: `${folderAbsPath}/untitled-${Date.now()}.md`,
+      title: content ? extractTitleFromContent(content) : "Untitled",
+      content,
+      path: `${folderAbsPath}/${content ? slugifyTitle(extractTitleFromContent(content)) : "untitled"}-${Date.now()}.md`,
       folder: folderId,
       tags: [],
       pinned: false,
       parentId,
       createdAt: new Date(),
       updatedAt: new Date(),
-      wordCount: 0,
+      wordCount: countWords(content),
       attachments: [],
       linkedItems: [],
     };
@@ -2540,7 +2583,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
     }
   },
-  openBrainstormRefDialog: (pos) => set({ brainstormRefRequest: { pos } }),
+  openBrainstormRefDialog: (pos) => set({ brainstormRefRequest: { pos, ...activeEditorTarget(get()) } }),
   closeBrainstormRefDialog: () => set({ brainstormRefRequest: null }),
 
   setActiveView: (view) => set({ activeView: view }),
@@ -3179,3 +3222,14 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
   },
 }));
+
+// Keep older navigation entry points (file tree, links, search, external files) pane-aware.
+useAppStore.subscribe((state, previous) => {
+  const patch = reconcileNoteWorkspace(state, previous) ?? {};
+  const panes = patch.notePanes ?? state.notePanes;
+  const owns = (target: EditorTarget) => panes.some(p => p.id === target.paneId && p.activeNoteId === target.noteId);
+  if (state.chartInsertRequest && !owns(state.chartInsertRequest)) patch.chartInsertRequest = null;
+  if (state.boardRefRequest && !owns(state.boardRefRequest)) patch.boardRefRequest = null;
+  if (state.brainstormRefRequest && !owns(state.brainstormRefRequest)) patch.brainstormRefRequest = null;
+  if (Object.keys(patch).length) useAppStore.setState(patch);
+});

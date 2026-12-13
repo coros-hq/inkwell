@@ -10,7 +10,7 @@ import {
   type DragEndEvent,
 } from '@dnd-kit/core'
 import { useAppStore } from '../../store/useAppStore'
-import { cn } from '../../lib/utils'
+import { cn, glassBg } from '../../lib/utils'
 import { MindMap } from './MindMap'
 import type { BrainstormNode, BrainstormRelation } from '../../types'
 import { exportBrainstormToXmind, pickXmindFile } from '../../lib/brainstormFiles'
@@ -39,6 +39,9 @@ interface FocusRequest { id: string; caret: 'start' | 'end'; nonce: number }
 interface Snapshot { root: BrainstormNode[]; relations: BrainstormRelation[] }
 
 export function BrainstormView() {
+  const bodyGlass = useAppStore(s => s.bodyGlass)
+  const glassOpacity = useAppStore(s => s.glassOpacity)
+  const theme = useAppStore(s => s.theme)
   const brainstorms = useAppStore(s => s.brainstorms)
   const activeId = useAppStore(s => s.activeBrainstormId)
   const setActiveId = useAppStore(s => s.setActiveBrainstormId)
@@ -76,7 +79,10 @@ export function BrainstormView() {
   }
 
   return (
-    <div className="flex-1 flex min-w-0 bg-background">
+    <div
+      className={cn('flex-1 flex min-w-0', bodyGlass ? 'glass-card' : 'bg-background')}
+      style={bodyGlass ? glassBg('background', glassOpacity, theme, 'card') : undefined}
+    >
       <aside className="w-[220px] shrink-0 border-r border-border flex flex-col">
         <div className="flex items-center justify-between px-3 py-3">
           <span className="uppercase text-[10.5px] font-semibold tracking-wider text-tertiary">Brainstorms</span>

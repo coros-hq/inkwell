@@ -1,3 +1,5 @@
+import { previewScrollMemory } from '../../lib/noteViewMemory'
+import type { NotePaneId } from '../../store/noteWorkspace'
 import { isWindowsApp } from '../../lib/platform'
 import {
   Pin,
@@ -11,17 +13,15 @@ import {
   FilePlus2,
   Columns2,
   Eye,
-  List,
-  X,
+  LayoutTemplate,
+  Check,
 } from "lucide-react";
 import { ShareDialog } from "../editor/ShareDialog";
-import { PresenceAvatars } from "../collab/PresenceAvatars";
 import { GitHubSyncDialog } from "../shared/GitHubSyncDialog";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAppStore } from "../../store/useAppStore";
 import {
   confirmDeleteNote,
-  confirmDeleteSelectedNotes,
 } from "../../lib/deleteActions";
 import { MarkdownEditor } from "../editor/MarkdownEditor";
 import { SplitView } from "../editor/SplitView";
@@ -36,76 +36,28 @@ import { MediaPanel } from "../editor/MediaPanel";
 import { EditorViewProvider } from "../editor/EditorViewContext";
 import { StructureRail } from "../editor/StructureRail";
 import { RichPreview } from "../editor/RichPreview";
-import { cn, glassBg } from "../../lib/utils";
+import { ImageViewer } from "../editor/ImageViewer";
+import { listNoteImages } from "../../lib/noteImages";
+import { cn } from "../../lib/utils";
 import { formatDate } from "../../lib/utils";
 import { comboMatches } from "../../lib/shortcuts";
 import { collectAncestors } from "../../lib/noteTree";
 
-/** VSCode/Obsidian-style tab strip — shown instead of the NoteList column
- *  when noteSidebarMode is 'tabs'. The leading button switches back. */
-function TabBar() {
-  const { notes, openTabs, lastSelectedNoteId, selectedNoteIds, selectNote, closeTab, setNoteSidebarMode, sidebarOpen } =
-    useAppStore();
-  const activeId = lastSelectedNoteId ?? selectedNoteIds[0] ?? null;
+/** Hover label for an icon-only button (styled by [data-tip] in index.css). */
+const tip = (label: string) => ({ "data-tip": label, "aria-label": label });
 
-  return (
-    <div className="h-9 shrink-0 flex items-stretch border-b border-border bg-surface/40 overflow-x-auto">
-      {/* Clears the macOS traffic-light overlay, which otherwise sits on top of
-          this row's content — the Sidebar column normally reserves this space
-          itself, but it's gone from the layout while the sidebar is collapsed. */}
-      {!sidebarOpen && !isWindowsApp && <div className="w-20 shrink-0" data-tauri-drag-region />}
-      <button
-        className="w-9 shrink-0 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface transition-colors border-r border-border"
-        onClick={() => setNoteSidebarMode("list")}
-        title="Show note list"
-      >
-        <List className="w-3.5 h-3.5" />
-      </button>
-      {openTabs.map((id) => {
-        const note = notes.find((n) => n.id === id);
-        if (!note) return null;
-        const isActive = id === activeId;
-        return (
-          <div
-            key={id}
-            className={cn(
-              "group flex items-center gap-2 px-3 min-w-[120px] max-w-[200px] border-r border-border cursor-pointer transition-colors shrink-0",
-              isActive
-                ? "bg-background text-foreground border-b-2 border-b-accent -mb-px"
-                : "text-muted-foreground hover:bg-surface hover:text-foreground",
-            )}
-            onClick={() => selectNote(id)}
-          >
-            <span className="flex-1 min-w-0 truncate text-[12.5px] font-medium">{note.title}</span>
-            <button
-              className="w-4 h-4 shrink-0 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 hover:bg-destructive/10 hover:text-destructive transition-all"
-              onClick={(e) => {
-                e.stopPropagation();
-                closeTab(id);
-              }}
-              title="Close tab"
-            >
-              <X className="w-3 h-3" />
-            </button>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-export function EditorPane() {
+export function EditorPane({ paneId }: { paneId: NotePaneId }) {
   const {
     notes,
     folders,
     selectedNoteIds,
-    lastSelectedNoteId,
+    notePanes,
     selectedFolderId,
-    noteSidebarMode,
     getEditorMode,
     setNoteEditorMode,
     toggleNoteViewMode,
     pinNote,
+    saveAsTemplate,
     saveStatus,
     saveError,
     createNote,
@@ -117,14 +69,11 @@ export function EditorPane() {
     toggleSidebar,
     focusMode,
     vaultPath,
-    bodyGlass,
-    glassOpacity,
-    theme,
   } = useAppStore();
 
-  const primaryNoteId = lastSelectedNoteId ?? selectedNoteIds[0] ?? null;
+  const primaryNoteId = notePanes.find(p => p.id === paneId)?.activeNoteId ?? null;
   const note = notes.find((n) => n.id === primaryNoteId);
-  const editorMode = note ? getEditorMode(note.id) : "normal";
+  const editorMode = note ? getEditorMode(note.id, paneId) : "normal";
   const [editingTitle, setEditingTitle] = useState("");
 
   useEffect(() => {
@@ -143,8 +92,31 @@ export function EditorPane() {
   // ── Media panel ───────────────────────────────────────────────────────────
   const [mediaOpen, setMediaOpen] = useState(false);
 
+  // ── Save as template — brief checkmark as confirmation ───────────────────
+  const [templateSavedId, setTemplateSavedId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!templateSavedId) return;
+    const timer = setTimeout(() => setTemplateSavedId(null), 2000);
+    return () => clearTimeout(timer);
+  }, [templateSavedId]);
+
   // ── GitHub sync dialog ────────────────────────────────────────────────────
   const [githubSyncOpen, setGithubSyncOpen] = useState(false);
+
+  // ── Image viewer — index into the note's images, null when closed ─────────
+  const [viewedImage, setViewedImage] = useState<number | null>(null);
+  useEffect(() => setViewedImage(null), [note?.id]);
+  const noteImages = useMemo(
+    () => (viewedImage === null || !note ? [] : listNoteImages(note.content)),
+    [viewedImage, note?.content],
+  );
+
+  const openClickedImage = (e: React.MouseEvent) => {
+    const ref = (e.target as HTMLElement).closest<HTMLElement>("[data-note-image]")?.dataset.noteImage;
+    if (!ref || !note) return;
+    const index = listNoteImages(note.content).findIndex((image) => image.ref === ref);
+    if (index >= 0) setViewedImage(index);
+  };
 
   // ── Structure rail scroller ──────────────────────────────────────────────
   const [scrollerEl, setScrollerEl] = useState<HTMLElement | null>(null);
@@ -153,6 +125,15 @@ export function EditorPane() {
   // fire before parent effects) and would immediately null out the real
   // scroller it just registered via onScrollerReady.
   useEffect(() => () => setScrollerEl(null), [note?.id, editorMode]);
+
+  useEffect(() => {
+    if (editorMode !== 'view' || !scrollerEl || !note) return;
+    const key = `${vaultPath}:${paneId}:${note.id}`;
+    scrollerEl.scrollTop = previewScrollMemory.get(key) ?? 0;
+    const remember = () => previewScrollMemory.set(key, scrollerEl.scrollTop);
+    scrollerEl.addEventListener('scroll', remember);
+    return () => { remember(); scrollerEl.removeEventListener('scroll', remember); };
+  }, [scrollerEl, note?.id, editorMode, paneId, vaultPath]);
 
   // ── In-note search ────────────────────────────────────────────────────────
   const [searchOpen, setSearchOpen] = useState(false);
@@ -201,7 +182,7 @@ export function EditorPane() {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       const { shortcuts, recordingShortcut } = useAppStore.getState();
-      if (recordingShortcut) return;
+      if (recordingShortcut || useAppStore.getState().activeNotePaneId !== paneId || useAppStore.getState().activeView !== "notes") return;
       if (comboMatches(e, shortcuts.findInNote)) {
         e.preventDefault();
         openSearch();
@@ -209,12 +190,12 @@ export function EditorPane() {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [openSearch]);
+  }, [openSearch, paneId]);
 
-  const folder = selectedFolderId
+  const folder = note?.folder
     ? (function findFolder(fs: typeof folders): (typeof folders)[0] | null {
         for (const f of fs) {
-          if (f.id === selectedFolderId) return f;
+          if (f.id === note?.folder) return f;
           const found = findFolder(f.children);
           if (found) return found;
         }
@@ -254,10 +235,8 @@ export function EditorPane() {
   if (!note) {
     return (
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-        {noteSidebarMode === "tabs" && !focusMode && <TabBar />}
         <div
-          className={cn("flex-1 flex flex-col items-center justify-center gap-5", bodyGlass ? "glass-card" : "bg-background")}
-          style={bodyGlass ? glassBg('background', glassOpacity, theme, 'card') : undefined}
+          className="flex-1 flex flex-col items-center justify-center gap-5"
         >
           <div className="w-16 h-16 flex items-center justify-center rounded-2xl bg-surface border border-border-strong shadow-sm">
             <PenLine className="w-7 h-7 text-muted-foreground" strokeWidth={1.75} />
@@ -297,15 +276,13 @@ export function EditorPane() {
 
   return (
     <div
-      className={cn("flex-1 flex overflow-hidden min-w-0", bodyGlass ? "glass-card" : "bg-background")}
-      style={bodyGlass ? glassBg('background', glassOpacity, theme, 'card') : undefined}
+      className="flex-1 flex overflow-hidden min-w-0"
     >
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-        {noteSidebarMode === "tabs" && <TabBar />}
         {/* Keeps the macOS window controls clear of the text in focus mode */}
         {focusMode && !isWindowsApp && <div className="h-8 shrink-0" data-tauri-drag-region />}
         {/* Top bar — minimal: breadcrumb + title left, actions tucked right, no divider */}
-        <div className={cn("shrink-0 flex items-center px-5 gap-3", focusMode ? "hidden" : "h-12")} data-tauri-drag-region>
+        <div className={cn("shrink-0 flex flex-wrap items-center px-3 gap-x-3 gap-y-1 py-2", focusMode ? "hidden" : "min-h-12")} data-tauri-drag-region>
           {!sidebarOpen && (
             <button
               className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors shrink-0"
@@ -374,7 +351,7 @@ export function EditorPane() {
           </div>
 
           {/* Right controls */}
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-1 min-w-0 max-w-full overflow-x-auto">
             <span
               className={`text-[11px] mr-1 ${saveError ? "text-red-500" : "text-tertiary"}`}
               title={saveError ?? undefined}
@@ -390,10 +367,10 @@ export function EditorPane() {
                   ? "text-accent bg-active"
                   : "text-muted-foreground hover:text-foreground hover:bg-surface",
               )}
-              onClick={() => toggleNoteViewMode(note.id)}
+              onClick={() => toggleNoteViewMode(note.id, paneId)}
               aria-pressed={editorMode === "view"}
               aria-label="Reading view"
-              title={editorMode === "view" ? "Back to editing (⌘E)" : "Reading view (⌘E)"}
+              data-tip={editorMode === "view" ? "Back to editing (⌘E)" : "Reading view (⌘E)"}
             >
               <Eye className="w-3.5 h-3.5" />
             </button>
@@ -407,9 +384,9 @@ export function EditorPane() {
                   : "text-muted-foreground hover:text-foreground hover:bg-surface",
               )}
               onClick={() =>
-                setNoteEditorMode(note.id, editorMode === "markdown" ? "normal" : "markdown")
+                setNoteEditorMode(note.id, editorMode === "markdown" ? "normal" : "markdown", paneId)
               }
-              title={editorMode === "markdown" ? "Switch to Normal mode" : "Switch to Markdown mode"}
+              {...tip(editorMode === "markdown" ? "Switch to Normal mode" : "Switch to Markdown mode")}
             >
               <Columns2 className="w-3.5 h-3.5" />
             </button>
@@ -418,7 +395,7 @@ export function EditorPane() {
               <button
                 className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
                 onClick={() => createNote(note.folder, note.id)}
-                title="New sub-note"
+                {...tip("New sub-note")}
               >
                 <FilePlus2 className="w-3.5 h-3.5" />
               </button>
@@ -432,7 +409,7 @@ export function EditorPane() {
                   : "text-muted-foreground hover:text-foreground hover:bg-surface",
               )}
               onClick={() => pinNote(note.id)}
-              title={note.pinned ? "Unpin" : "Pin"}
+              {...tip(note.pinned ? "Unpin" : "Pin")}
             >
               <Pin className={cn("w-3.5 h-3.5", note.pinned && "fill-accent")} />
             </button>
@@ -445,7 +422,7 @@ export function EditorPane() {
                   ? "text-accent bg-active"
                   : "text-muted-foreground hover:text-foreground hover:bg-surface",
               )}
-              title="Links"
+              {...tip("Links")}
             >
               <Link2 className="w-3.5 h-3.5" />
             </button>
@@ -458,7 +435,7 @@ export function EditorPane() {
                   ? "text-accent bg-active"
                   : "text-muted-foreground hover:text-foreground hover:bg-surface",
               )}
-              title="Media & attachments"
+              {...tip("Media & attachments")}
             >
               <Paperclip className="w-3.5 h-3.5" />
             </button>
@@ -466,23 +443,34 @@ export function EditorPane() {
             <button
               className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
               onClick={() =>
-                selectedNoteIds.length > 1
-                  ? confirmDeleteSelectedNotes()
-                  : confirmDeleteNote(note.id, note.title)
+                confirmDeleteNote(note.id, note.title)
               }
-              title="Delete note"
+              {...tip("Delete note")}
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
 
-            <PresenceAvatars noteId={note.id} />
+            <button
+              className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
+              onClick={() => {
+                saveAsTemplate(note.id);
+                setTemplateSavedId(note.id);
+              }}
+              {...tip(templateSavedId === note.id ? "Saved to Templates" : "Save as template")}
+            >
+              {templateSavedId === note.id ? (
+                <Check className="w-3.5 h-3.5 text-accent" />
+              ) : (
+                <LayoutTemplate className="w-3.5 h-3.5" />
+              )}
+            </button>
 
             <ShareDialog note={note} vaultPath={vaultPath ?? undefined} />
 
             <button
               className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
               onClick={() => setGithubSyncOpen(true)}
-              title="Sync with GitHub"
+              {...tip("Sync with GitHub")}
             >
               <GitBranch className="w-3.5 h-3.5" />
             </button>
@@ -501,7 +489,7 @@ export function EditorPane() {
         )}
 
         {/* Editor body */}
-        <EditorViewProvider>
+        <EditorViewProvider paneId={paneId} noteId={note.id}>
           {searchOpen && (
             <NoteSearchBar
               query={searchQuery}
@@ -514,7 +502,7 @@ export function EditorPane() {
             />
           )}
           {editorMode === "normal" && !focusMode && <NoteTagsMenu noteId={note.id} tags={note.tags} />}
-          <div className="flex-1 overflow-hidden relative">
+          <div className="flex-1 overflow-hidden relative" onClick={openClickedImage}>
             {editorMode === "normal" && (
               <MarkdownEditor noteId={note.id} content={note.content} onScrollerReady={setScrollerEl} topPadding={focusMode ? 64 : 24} />
             )}
@@ -552,6 +540,17 @@ export function EditorPane() {
       )}
       {mediaOpen && !focusMode && (
         <MediaPanel noteId={note.id} onClose={() => setMediaOpen(false)} />
+      )}
+
+      {viewedImage !== null && noteImages[viewedImage] && (
+        <ImageViewer
+          images={noteImages}
+          index={viewedImage}
+          onIndexChange={setViewedImage}
+          onClose={() => setViewedImage(null)}
+          vaultPath={vaultPath}
+          searchRoot={note.searchRoot}
+        />
       )}
 
       <GitHubSyncDialog

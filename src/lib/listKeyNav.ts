@@ -12,7 +12,7 @@ export function getNavRows(container: ParentNode): HTMLElement[] {
 }
 
 export function focusEditor() {
-  document.querySelector<HTMLElement>('.cm-content')?.focus()
+  document.querySelector<HTMLElement>('[data-pane-active="true"] .cm-content')?.focus()
 }
 
 /** Focus the tree, or — when focus is already in the tree — the note list column. */

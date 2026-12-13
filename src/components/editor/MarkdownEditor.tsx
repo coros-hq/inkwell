@@ -1,5 +1,6 @@
+import { noteViewMemory } from '../../lib/noteViewMemory'
 import { useEffect, useRef, useState } from 'react'
-import { EditorState, EditorSelection, Prec } from '@codemirror/state'
+import { EditorState, EditorSelection, Prec, Annotation, Transaction } from '@codemirror/state'
 import { EditorView, keymap, drawSelection, rectangularSelection } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap, undo, redo } from '@codemirror/commands'
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown'
@@ -13,14 +14,16 @@ import { getVaultSession, type NoteBinding } from '../../lib/sync/vaultSession'
 import { cn } from '../../lib/utils'
 import { markdownEditorTheme } from './markdownEditorTheme'
 
-import { markdownHighlighting, codeHighlighting, shellHighlightPlugin, slashCommandCompletion, tryAbbreviationReplace, highlightMarkPlugin, tablePlugin, createFileEmbedPlugin, autocompleteTheme, liveMarkdownPlugin, wikiLinkPlugin, mathPreviewField, chartPreviewField, mermaidPreviewField, dataTablePreviewField, refEmbedPreviewField, tablePreviewField, tabsPreviewField } from '../../lib/editorExtensions'
+import { markdownHighlighting, codeHighlighting, shellHighlightPlugin, slashCommandCompletion, tryAbbreviationReplace, highlightMarkPlugin, tablePlugin, createFileEmbedPlugin, autocompleteTheme, liveMarkdownPlugin, wikiLinkPlugin, mathPreviewField, chartPreviewField, mermaidPreviewField, dataTablePreviewField, refEmbedPreviewField, tablePreviewField, tabsPreviewField, createMarkdownImagePlugin } from '../../lib/editorExtensions'
 import { searchHighlightExtension } from '../../lib/searchHighlightExtension'
-import { useEditorViewRef } from './EditorViewContext'
+import { useEditorViewRef, useEditorIdentity } from './EditorViewContext'
 import { deleteAttachmentFile, makeAttachmentMarkdown } from '../../lib/attachments'
-import { saveClipboardImage } from '../../lib/images'
+import { saveClipboardImages } from '../../lib/images'
 import { applyInlineFormat, changeListIndent, continueOutlineItem } from '../../lib/editorFormatting'
 import { NOTE_REF_RE, WIKILINK_RE, navigateToNote, navigateToWikiLink } from '../../lib/noteReferences'
 import { openExternalUrl } from '../../lib/openExternal'
+
+const externalNoteChange = Annotation.define<boolean>()
 
 interface MarkdownEditorProps {
   noteId: string
@@ -37,8 +40,11 @@ interface MarkdownEditorProps {
 export function MarkdownEditor({ noteId, content, onScrollerReady, liveConceal = true, topPadding = 64 }: MarkdownEditorProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const viewRef = useEditorViewRef()
+  const { paneId } = useEditorIdentity()
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const { updateNote, setSaveStatus, theme, vaultPath, editorFontSize, editorFontFamily, editorLineHeight, editorWidth, removeAttachment, addAttachment, bodyGlass, vimModeEnabled, sharedVault } = useAppStore()
+
+  const memoryKey = `${vaultPath}:${paneId}:${noteId}:${liveConceal}`
 
   // Shared vault: bind the editor to the note's live Y.Text so concurrent
   // edits merge character-by-character and remote cursors show. Local vaults
@@ -123,8 +129,11 @@ export function MarkdownEditor({ noteId, content, onScrollerReady, liveConceal =
     const undoFn = (view: EditorView) => (binding ? binding.undoManager.undo() !== null : undo(view))
     const redoFn = (view: EditorView) => (binding ? binding.undoManager.redo() !== null : redo(view))
 
+    const doc = binding ? binding.ytext.toString() : (useAppStore.getState().notes.find(n => n.id === noteId)?.content ?? content)
+    const remembered = noteViewMemory.get(memoryKey)
     const state = EditorState.create({
-      doc: binding ? binding.ytext.toString() : content,
+      doc,
+      selection: remembered ? { anchor: Math.min(remembered.anchor, doc.length), head: Math.min(remembered.head, doc.length) } : undefined,
       extensions: [
         // Must be the first extension — it needs to see keystrokes before the
         // default keymap does so it can interpret them as vim motions/commands
@@ -190,19 +199,19 @@ export function MarkdownEditor({ noteId, content, onScrollerReady, liveConceal =
             if (event.shiftKey && key === 's') return wrap('~~', '~~')
             return false
           },
-          // Paste a clipboard image straight into the note, saved to
+          // Paste clipboard images straight into the note, saved to
           // {vaultPath}/assets/, instead of dropping it silently.
           paste: (event, view) => {
             const vp = useAppStore.getState().vaultPath
             const files = event.clipboardData?.files
-            const imageFile = files && Array.from(files).find(f => f.type.startsWith('image/'))
-            if (!imageFile || !vp) return false
+            const images = Array.from(files ?? []).filter(f => f.type.startsWith('image/'))
+            if (!images.length || !vp) return false
             event.preventDefault()
             const { from, to } = view.state.selection.main
-            saveClipboardImage(vp, imageFile).then(attachment => {
-              if (!attachment) return
-              addAttachment(noteId, attachment)
-              const snippet = makeAttachmentMarkdown(attachment)
+            saveClipboardImages(vp, images).then(attachments => {
+              if (!attachments.length) return
+              attachments.forEach(a => addAttachment(noteId, a))
+              const snippet = attachments.map(makeAttachmentMarkdown).join('\n')
               view.dispatch({
                 changes: { from, to, insert: snippet },
                 selection: { anchor: from + snippet.length },
@@ -266,7 +275,8 @@ export function MarkdownEditor({ noteId, content, onScrollerReady, liveConceal =
         codeHighlighting,
         markdownHighlighting,
         shellHighlightPlugin,
-        ...(liveConceal ? [wikiLinkPlugin, liveMarkdownPlugin, wikiLinkPlugin, mathPreviewField, chartPreviewField, mermaidPreviewField, dataTablePreviewField, tabsPreviewField, refEmbedPreviewField, tablePreviewField] : []),
+        ...(liveConceal ? [wikiLinkPlugin, liveMarkdownPlugin, wikiLinkPlugin, mathPreviewField, chartPreviewField, mermaidPreviewField, dataTablePreviewField, tabsPreviewField, refEmbedPreviewField, tablePreviewField,
+          createMarkdownImagePlugin(vaultPath ?? '', useAppStore.getState().notes.find(n => n.id === noteId)?.searchRoot)] : []),
         highlightMarkPlugin,
         tablePlugin,
         createFileEmbedPlugin(vaultPath ?? '', handleRemoveEmbed, useAppStore.getState().notes.find(n => n.id === noteId)?.searchRoot),
@@ -276,7 +286,7 @@ export function MarkdownEditor({ noteId, content, onScrollerReady, liveConceal =
         ...searchHighlightExtension,
         customTheme,
         EditorView.updateListener.of(update => {
-          if (!update.docChanged) return
+          if (!update.docChanged || update.transactions.some(tr => tr.annotation(externalNoteChange))) return
           const newContent = update.state.doc.toString()
           updateNote(noteId, newContent)
 
@@ -306,13 +316,19 @@ export function MarkdownEditor({ noteId, content, onScrollerReady, liveConceal =
     const view = new EditorView({ state, parent: containerRef.current })
     viewRef.current = view
     onScrollerReady?.(view.scrollDOM)
+    const frame = requestAnimationFrame(() => {
+      if (remembered) { view.scrollDOM.scrollTop = remembered.scrollTop; view.scrollDOM.scrollLeft = remembered.scrollLeft }
+    })
 
     return () => {
+      cancelAnimationFrame(frame)
+      const selection = view.state.selection.main
+      noteViewMemory.set(memoryKey, { anchor: selection.anchor, head: selection.head, scrollTop: view.scrollDOM.scrollTop, scrollLeft: view.scrollDOM.scrollLeft })
       view.destroy()
       viewRef.current = null
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
     }
-  }, [noteId, theme, editorFontSize, editorFontFamily, editorLineHeight, editorWidth, bodyGlass, vimModeEnabled, liveConceal, binding])
+  }, [noteId, theme, editorFontSize, editorFontFamily, editorLineHeight, editorWidth, bodyGlass, vimModeEnabled, liveConceal, binding, memoryKey])
 
   useEffect(() => {
     const view = viewRef.current
@@ -320,8 +336,14 @@ export function MarkdownEditor({ noteId, content, onScrollerReady, liveConceal =
     if (!view || binding) return
     const current = view.state.doc.toString()
     if (current !== content) {
+      // Apply only the changed span, mapping this pane's independent selection.
+      let from = 0
+      while (from < current.length && from < content.length && current[from] === content[from]) from++
+      let oldEnd = current.length, newEnd = content.length
+      while (oldEnd > from && newEnd > from && current[oldEnd - 1] === content[newEnd - 1]) { oldEnd--; newEnd-- }
       view.dispatch({
-        changes: { from: 0, to: current.length, insert: content },
+        changes: { from, to: oldEnd, insert: content.slice(from, newEnd) },
+        annotations: [externalNoteChange.of(true), Transaction.addToHistory.of(false)],
       })
     }
   }, [content, binding])
@@ -329,6 +351,7 @@ export function MarkdownEditor({ noteId, content, onScrollerReady, liveConceal =
   return (
     <div
       ref={containerRef}
+      data-note-editor={noteId}
       className={cn("inkwell-editor h-full w-full overflow-hidden", bodyGlass ? "" : "bg-background")}
       style={{ minHeight: 0, ['--cm-top-pad' as string]: `${topPadding}px` }}
     />

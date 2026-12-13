@@ -29,6 +29,6 @@ export function isNoteSelected(noteId: string): boolean {
 }
 
 export function getPrimaryNoteId(): string | null {
-  const { lastSelectedNoteId, selectedNoteIds } = useAppStore.getState()
-  return lastSelectedNoteId ?? selectedNoteIds[0] ?? null
+  const { notePanes, activeNotePaneId } = useAppStore.getState()
+  return notePanes.find(p => p.id === activeNotePaneId)?.activeNoteId ?? null
 }

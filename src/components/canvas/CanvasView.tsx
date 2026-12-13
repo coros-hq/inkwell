@@ -1348,69 +1348,6 @@ export function CanvasView() {
     scheduleSave(); render()
   }, [scheduleSave, render, clearSelection])
 
-  // ── Template loading ─────────────────────────────────────────────────────────
-
-  const loadTemplate = useCallback((tpl: DiagramTemplate) => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const DPR  = window.devicePixelRatio || 1
-    const cssW = canvas.width  / DPR
-    const cssH = canvas.height / DPR
-
-    const rawShapes = recolorTemplateShapes(tpl.create(), defaultColor)
-    const bs   = rawShapes.map(shapeBounds)
-    const minX = Math.min(...bs.map(b => b.x))
-    const minY = Math.min(...bs.map(b => b.y))
-    const bw   = Math.max(...bs.map(b => b.x + b.w)) - minX || 1
-    const bh   = Math.max(...bs.map(b => b.y + b.h)) - minY || 1
-
-    // Offset new shapes so they don't land on top of existing content
-    let dx = 0, dy = 0
-    if (shapesRef.current.length > 0) {
-      const existBounds = shapesRef.current.map(shapeBounds)
-      const existMaxX = Math.max(...existBounds.map(b => b.x + b.w))
-      dx = existMaxX + 100 - minX
-      dy = -minY  // align template top to world y=0
-    }
-
-    const shapes = dx !== 0 || dy !== 0 ? offsetShapes(rawShapes, dx, dy) : rawShapes
-    commit([...shapesRef.current, ...shapes])
-    clearSelection()
-
-    // Fit the newly inserted shapes into view
-    const pad  = 80
-    const fitX = minX + dx
-    const fitY = minY + dy
-    const newZoom = Math.min((cssW - pad * 2) / bw, (cssH - pad * 2) / bh, 2)
-    zoomRef.current = newZoom
-    setZoomState(newZoom)
-    panRef.current = {
-      x: cssW / 2 - (fitX + bw / 2) * newZoom,
-      y: cssH / 2 - (fitY + bh / 2) * newZoom,
-    }
-    render()
-    // Open the category panel for the loaded template's category
-    setCategoryPanel(tpl.category)
-  }, [commit, clearSelection, render, defaultColor])
-
-  // Append shapes from the category panel (no viewport pan, just append + offset)
-  const addCanvasShapes = useCallback((rawNewShapes: Shape[]) => {
-    if (!rawNewShapes.length) return
-    const newShapes = recolorTemplateShapes(rawNewShapes, defaultColor)
-    const bs   = newShapes.map(shapeBounds)
-    const minX = Math.min(...bs.map(b => b.x))
-    let offsetted = newShapes
-    if (shapesRef.current.length > 0) {
-      const existBounds = shapesRef.current.map(shapeBounds)
-      const existMaxX   = Math.max(...existBounds.map(b => b.x + b.w))
-      const dx          = existMaxX + 80 - minX
-      offsetted = offsetShapes(newShapes, dx, 0)
-    }
-    commit([...shapesRef.current, ...offsetted])
-    clearSelection()
-    render()
-  }, [commit, clearSelection, render, defaultColor])
-
   // ── Group / Ungroup ──────────────────────────────────────────────────────────
 
   const groupSelected = useCallback(() => {
@@ -2314,6 +2251,16 @@ export function CanvasView() {
     setTool('select')
   }, [commit, setSelection])
 
+  // Templates and library elements share the same viewport-centered insertion as imports.
+  const loadTemplate = useCallback((tpl: DiagramTemplate) => {
+    insertShapesAt(recolorTemplateShapes(tpl.create(), defaultColor), viewCenter())
+    setCategoryPanel(tpl.category)
+  }, [insertShapesAt, viewCenter, defaultColor])
+
+  const addCanvasShapes = useCallback((shapes: Shape[]) => {
+    insertShapesAt(recolorTemplateShapes(shapes, defaultColor), viewCenter())
+  }, [insertShapesAt, viewCenter, defaultColor])
+
   const addImageFiles = useCallback(async (files: File[], at?: Point) => {
     const center = at ?? viewCenter()
     const shapes = await imageFilesToShapes(files, center)
@@ -2785,6 +2732,11 @@ export function CanvasView() {
           onUndo={undo} onRedo={redo} onZoom={handleZoom}
           onZoomFit={() => zoomToFit()} onZoomReset={resetZoom}
           onTemplates={() => setShowTemplates(v => !v)}
+          onElements={() => {
+            setShowTemplates(false)
+            setCategoryPanel(current => current ? null : 'architecture')
+          }}
+          showElements={categoryPanel !== null && !showTemplates}
           onImage={() => imageInputRef.current?.click()}
           showTemplates={showTemplates}
           sketchy={sketchy} onSketchy={() => setSketchy(v => !v)}
@@ -2834,6 +2786,7 @@ export function CanvasView() {
         {/* Category element panel */}
         {categoryPanel && !showTemplates && (
           <CanvasCategoryPanel
+            key={categoryPanel}
             category={categoryPanel}
             onAdd={addCanvasShapes}
             onClose={() => setCategoryPanel(null)}

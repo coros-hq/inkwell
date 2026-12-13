@@ -8,7 +8,7 @@ const family = (page: Page, selector: string) =>
 async function pickFont(settings: Page, name: string) {
   await settings.getByRole('button', { name: 'Appearance' }).click()
   // The picker button shows the current font (the default is Inter).
-  await settings.getByRole('button', { name: 'Inter' }).click()
+  await settings.getByRole('button', { name: 'Inter', exact: true }).click()
   await settings.getByPlaceholder('Search fonts…').fill(name)
   await settings.keyboard.press('Enter')
 }
@@ -21,12 +21,13 @@ test.describe('app font', () => {
     await expect.poll(() => app.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-app')))
       .toContain('Zapfino Test')
     // Page chrome (body), the editor and a sidebar label all follow it.
+    await app.getByRole('button', { name: 'Back to app' }).click()
     for (const sel of ['body', '.cm-content', 'text=Groceries']) {
       await expect.poll(() => family(app, sel), { message: sel }).toContain('Zapfino Test')
     }
   })
 
-  test('the Settings window itself switches font too', async ({ openSettings }) => {
+  test('the Settings page itself switches font too', async ({ openSettings }) => {
     const settings = await openSettings()
     await pickFont(settings, 'Zapfino Test')
     await expect.poll(() => family(settings, 'body')).toContain('Zapfino Test')
