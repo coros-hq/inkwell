@@ -5,7 +5,13 @@ import type { Note } from '../types'
 export const NOTE_REF_RE = /\[@([^\]]+)\]\(note:\/\/([a-zA-Z0-9-]+)\)/g
 
 /** Obsidian-style `[[Target]]`, `[[Target|alias]]`, `[[Target#Heading]]` (not `![[embed]]`). */
-export const WIKILINK_RE = /(?<!!)\[\[([^\]\n|]+)(?:\|([^\]\n]+))?\]\]/g
+// Lookbehind (`(?<!!)`, skips ![[embeds]]) is a SyntaxError on WebKit < 16.4 (macOS 12 without a
+// Safari update). As a literal that would break the whole bundle at parse time, so build it at
+// runtime and fall back to a lookbehind-free pattern.
+export const WIKILINK_RE = (() => {
+  const body = '\\[\\[([^\\]\\n|]+)(?:\\|([^\\]\\n]+))?\\]\\]'
+  try { return new RegExp('(?<!!)' + body, 'g') } catch { return new RegExp(body, 'g') }
+})()
 
 const baseName = (path: string) => path.slice(path.lastIndexOf('/') + 1).replace(/\.md$/i, '')
 

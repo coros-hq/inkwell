@@ -14,6 +14,17 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // The window is transparent, so a script that fails to load or run leaves nothing on screen.
+      // Show the error instead of an invisible window (helps diagnose old-WebKit installs).
+      window.addEventListener('error', function (e) {
+        var root = document.getElementById('root')
+        if (root && !root.hasChildNodes()) {
+          root.innerHTML = '<pre style="margin:0;padding:24px;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;color:#c00;background:#fff;height:100vh">inkwell failed to start\n\n' +
+            String(e.message || e.error) + '</pre>'
+        }
+      })
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

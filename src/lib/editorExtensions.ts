@@ -1574,7 +1574,13 @@ function buildMathDecorations(state: EditorState, spans: SelectionSpan[]): Decor
   }
 
   // ── Inline:  $ … $  (single line, not $$, not preceded by \) ───────────────
-  const inlineRe = /(?<![\\$])\$(?!\s)((?:\\\$|[^$\n])+?)(?<![\s\\])\$(?![\d$])/g
+  // Built at runtime: lookbehind is a SyntaxError on WebKit < 16.4 and would break the whole bundle.
+  let inlineRe: RegExp
+  try {
+    inlineRe = new RegExp('(?<![\\\\$])\\$(?!\\s)((?:\\\\\\$|[^$\\n])+?)(?<![\\s\\\\])\\$(?![\\d$])', 'g')
+  } catch {
+    inlineRe = new RegExp('\\$(?!\\s)((?:\\\\\\$|[^$\\n])+?)\\$(?![\\d$])', 'g')
+  }
   while (hasDollar && (m = inlineRe.exec(text)) !== null) {
     const from = m.index
     const to = from + m[0].length
