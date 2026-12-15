@@ -10,8 +10,8 @@
     "semantic_hash": "a4038619f5414c01f04abbbdd4730820"
   },
   "package.json": {
-    "mtime": 1796835492.4772453,
-    "ast_hash": "ce5a5aabfef8a55c3bfed1fe7cc53368",
+    "mtime": 1797327623.0305166,
+    "ast_hash": "8618df28a315cf2f6b0f26d7ad360cf6",
     "semantic_hash": ""
   },
   "postcss.config.js": {
@@ -65,8 +65,8 @@
     "semantic_hash": ""
   },
   "src-tauri/src/lib.rs": {
-    "mtime": 1796848124.3394856,
-    "ast_hash": "156b315cfbf1d8233be5dd4169d613bb",
+    "mtime": 1797118704.9175932,
+    "ast_hash": "4652feec43722eba71cf32a80d682658",
     "semantic_hash": ""
   },
   "src-tauri/src/main.rs": {
@@ -75,8 +75,8 @@
     "semantic_hash": ""
   },
   "src-tauri/tauri.conf.json": {
-    "mtime": 1795771088.5695448,
-    "ast_hash": "3318120ab6b62a0a04b2f81873f19504",
+    "mtime": 1797327623.0307093,
+    "ast_hash": "9359805627463e929cd4dc6c115201d7",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -105,8 +105,8 @@
     "semantic_hash": ""
   },
   "src/components/canvas/CanvasCategoryPanel.tsx": {
-    "mtime": 1795769874.810845,
-    "ast_hash": "7ed653953658dbaefb686b570e65c78e",
+    "mtime": 1797118542.3603241,
+    "ast_hash": "664780e7cb2997d6c5d46da808ef7e5c",
     "semantic_hash": ""
   },
   "src/components/canvas/CanvasNotesSheet.tsx": {
@@ -120,13 +120,13 @@
     "semantic_hash": ""
   },
   "src/components/canvas/CanvasToolbar.tsx": {
-    "mtime": 1795769874.8110142,
-    "ast_hash": "5235838b58a967041450def58192724b",
+    "mtime": 1797118542.3464484,
+    "ast_hash": "d5d69971330c1fa80f879ed6d257bc97",
     "semantic_hash": ""
   },
   "src/components/canvas/CanvasView.tsx": {
-    "mtime": 1795770550.6184022,
-    "ast_hash": "9e91c243b2914d46419bb6b489a4c94a",
+    "mtime": 1797118542.328079,
+    "ast_hash": "4fb390bfafa8821588e6df6ce37b8f99",
     "semantic_hash": ""
   },
   "src/components/canvas/canvasCategoryElements.ts": {
@@ -150,14 +150,14 @@
     "semantic_hash": ""
   },
   "src/components/editor/EditorToolbar.tsx": {
-    "mtime": 1796926146.84844,
-    "ast_hash": "6df6f5337af3a5b705816b18288efdab",
+    "mtime": 1797119265.985516,
+    "ast_hash": "ce7a3eaff4f5f21e492cd7b5e41f8122",
     "semantic_hash": ""
   },
   "src/components/editor/EditorViewContext.tsx": {
-    "mtime": 1782980448.811348,
-    "ast_hash": "69b6cf327627de1b62fa2cfa86cabd19",
-    "semantic_hash": "69b6cf327627de1b62fa2cfa86cabd19"
+    "mtime": 1797119265.9599633,
+    "ast_hash": "2887511ff47bb4bb3de8a1d81eead523",
+    "semantic_hash": ""
   },
   "src/components/editor/LinksPanel.tsx": {
     "mtime": 1789858066.5938504,
@@ -165,8 +165,8 @@
     "semantic_hash": "3395185c59d4b925e2b7d609379130d3"
   },
   "src/components/editor/MarkdownEditor.tsx": {
-    "mtime": 1796926146.846944,
-    "ast_hash": "4d9384ccfa48c36f5c67b60a0ab2bc7e",
+    "mtime": 1797119311.3546228,
+    "ast_hash": "cc9c560c4332460f0826eac02b4553d2",
     "semantic_hash": ""
   },
   "src/components/editor/MediaPanel.tsx": {
@@ -195,23 +195,23 @@
     "semantic_hash": ""
   },
   "src/components/layout/AppShell.tsx": {
-    "mtime": 1796927379.1595576,
-    "ast_hash": "a0bca5f19cf8f71095a48dad051aa616",
+    "mtime": 1797119434.8938153,
+    "ast_hash": "c2fdf617f8664152d64277b0b69b2690",
     "semantic_hash": ""
   },
   "src/components/layout/EditorPane.tsx": {
-    "mtime": 1796926538.91868,
-    "ast_hash": "63e9438095f533b12ff768c7885948d9",
+    "mtime": 1797119434.8946512,
+    "ast_hash": "8d59d7a75d660fbc9ce7b94e00c1cf74",
     "semantic_hash": ""
   },
   "src/components/layout/NoteList.tsx": {
-    "mtime": 1796927206.3923,
-    "ast_hash": "8efd61156b800c831c0a58ea3dbd6e38",
+    "mtime": 1797119591.474021,
+    "ast_hash": "25978828b508bb67c83e4461fc36e554",
     "semantic_hash": ""
   },
   "src/components/layout/Sidebar.tsx": {
-    "mtime": 1796927091.8555877,
-    "ast_hash": "1fe5def63ab45701beb1d89be07473ff",
+    "mtime": 1797246345.1690598,
+    "ast_hash": "1f3ceccc335305d5c26b45f5898ac5e4",
     "semantic_hash": ""
   },
   "src/components/quicknote/QuickNoteCapture.tsx": {
@@ -225,8 +225,8 @@
     "semantic_hash": ""
   },
   "src/components/settings/SettingsDialog.tsx": {
-    "mtime": 1796926545.4736733,
-    "ast_hash": "790e6d1c85e5309240c8f6d38fe245e5",
+    "mtime": 1797327085.0903063,
+    "ast_hash": "56352559979e48630ea07141fed65014",
     "semantic_hash": ""
   },
   "src/components/settings/ThemeEditor.tsx": {
@@ -295,8 +295,8 @@
     "semantic_hash": ""
   },
   "src/lib/editorExtensions.ts": {
-    "mtime": 1796925958.47936,
-    "ast_hash": "e1afc4adba423ee252ab627aa8857644",
+    "mtime": 1797326554.0058348,
+    "ast_hash": "8f1cf33eba21333b2530bb2464268bf7",
     "semantic_hash": ""
   },
   "src/lib/editorTypography.ts": {
@@ -305,8 +305,8 @@
     "semantic_hash": ""
   },
   "src/lib/export.ts": {
-    "mtime": 1794846867.6336336,
-    "ast_hash": "65f4d5e8446eff0735f503a61bd31355",
+    "mtime": 1797118064.3770463,
+    "ast_hash": "b9d598c1b08450bfa077ca4efeb1ee7d",
     "semantic_hash": ""
   },
   "src/lib/fs.ts": {
@@ -325,9 +325,9 @@
     "semantic_hash": ""
   },
   "src/lib/noteSelection.ts": {
-    "mtime": 1789858066.5958762,
-    "ast_hash": "a413de8ebc580a23ec177d6af8780a57",
-    "semantic_hash": "a413de8ebc580a23ec177d6af8780a57"
+    "mtime": 1797119434.8944817,
+    "ast_hash": "354cd03fe984c83fcaade2e523a7abae",
+    "semantic_hash": ""
   },
   "src/lib/remarkHighlight.ts": {
     "mtime": 1782980448.8142002,
@@ -350,13 +350,13 @@
     "semantic_hash": ""
   },
   "src/lib/utils.ts": {
-    "mtime": 1796927552.1719368,
-    "ast_hash": "c276e55b78bf3377c731b8004b9a5ed2",
+    "mtime": 1797118704.9385164,
+    "ast_hash": "fc6edadd0274174e1412c2b475bce87a",
     "semantic_hash": ""
   },
   "src/lib/vault.ts": {
-    "mtime": 1794229651.3229082,
-    "ast_hash": "b1257681ae62500007a65ee0c3eda056",
+    "mtime": 1796945879.2925653,
+    "ast_hash": "04e63425503795101f690d6ddff10420",
     "semantic_hash": ""
   },
   "src/main.tsx": {
@@ -365,8 +365,8 @@
     "semantic_hash": ""
   },
   "src/store/useAppStore.ts": {
-    "mtime": 1796852649.5239778,
-    "ast_hash": "989e82151835907c1361794ab7a44134",
+    "mtime": 1797119434.894897,
+    "ast_hash": "7c61d238894c8de30432e2bf9e223293",
     "semantic_hash": ""
   },
   "src/types/index.ts": {
@@ -400,13 +400,13 @@
     "semantic_hash": "eb50d0d81f864da866775970c3d69592"
   },
   ".github/workflows/release.yml": {
-    "mtime": 1794229732.5633366,
-    "ast_hash": "75d528e16d302de8a1a850ae4dce0c1a",
+    "mtime": 1797326260.8446414,
+    "ast_hash": "9a7fb1928d4b07c2c8b9df1095cd6554",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795771088.5776925,
-    "ast_hash": "52e6139c6d26353fe7f9e56896cb0486",
+    "mtime": 1797327623.0284035,
+    "ast_hash": "9f3938bd7bd3c7c04435d3b8d7913da6",
     "semantic_hash": ""
   },
   "canvas-feature-design.md": {
@@ -415,14 +415,14 @@
     "semantic_hash": "664c22557460577505b233b95a88b18d"
   },
   "index.html": {
-    "mtime": 1792325120.0060592,
-    "ast_hash": "75e5fd3e2d5e18c330aea933b4e49b3e",
+    "mtime": 1797240069.8850632,
+    "ast_hash": "5e4cf69461a38cdff1fa5009c92ba1a3",
     "semantic_hash": ""
   },
   "pnpm-workspace.yaml": {
-    "mtime": 1782980471.7615669,
-    "ast_hash": "d2aacabca590aaf63d6ff14feca741c6",
-    "semantic_hash": "d2aacabca590aaf63d6ff14feca741c6"
+    "mtime": 1797370782.889498,
+    "ast_hash": "b8121debbed6120997517465be9ce3d9",
+    "semantic_hash": ""
   },
   "public/excalidraw-frame.html": {
     "mtime": 1782980448.8042452,
@@ -715,8 +715,8 @@
     "semantic_hash": ""
   },
   "src/lib/noteReferences.tsx": {
-    "mtime": 1791883980.6280546,
-    "ast_hash": "6c5a591ab7031a7c7dd559a22eef6853",
+    "mtime": 1797239924.1020083,
+    "ast_hash": "cf6d2d8fb06f674847bafc9ad6ab52dc",
     "semantic_hash": ""
   },
   "src/lib/updateCheck.ts": {
@@ -795,8 +795,8 @@
     "semantic_hash": ""
   },
   "src/lib/vaultWatcher.ts": {
-    "mtime": 1792441600.286833,
-    "ast_hash": "c03bf281e6d4098046a3386a41d293a7",
+    "mtime": 1796945879.27556,
+    "ast_hash": "54770db8378a35449299a23ae2c1668a",
     "semantic_hash": ""
   },
   "git-sync-feature-design.md": {
@@ -815,8 +815,8 @@
     "semantic_hash": ""
   },
   "src/components/editor/ChartInsertDialog.tsx": {
-    "mtime": 1789990086.7554462,
-    "ast_hash": "3dacfdb4ec6a5543d63ca7579c5ce6fa",
+    "mtime": 1797119265.9844604,
+    "ast_hash": "c3ccb74a61e75cc9e175b9a67d832854",
     "semantic_hash": ""
   },
   "src/components/settings/FontPicker.tsx": {
@@ -905,8 +905,8 @@
     "semantic_hash": ""
   },
   "src/components/editor/BoardRefDialog.tsx": {
-    "mtime": 1790986845.7973502,
-    "ast_hash": "0cb05b97c1d186003a063aadf103ea2e",
+    "mtime": 1797119265.9848096,
+    "ast_hash": "64b56bf55acd5038f86d5b3e3a00ed26",
     "semantic_hash": ""
   },
   "src/lib/boardRefs.ts": {
@@ -920,8 +920,8 @@
     "semantic_hash": ""
   },
   "src/components/brainstorm/BrainstormView.tsx": {
-    "mtime": 1793353896.4568634,
-    "ast_hash": "26e37aff09b79d63d710b59bdb223f4d",
+    "mtime": 1797118347.7436767,
+    "ast_hash": "3e99632c5f5814e3df8328577453adc0",
     "semantic_hash": ""
   },
   "src/components/editor/BrainstormEmbed.tsx": {
@@ -930,8 +930,8 @@
     "semantic_hash": ""
   },
   "src/components/editor/BrainstormRefDialog.tsx": {
-    "mtime": 1791456573.8016827,
-    "ast_hash": "a5fd7ded5d5468eeff3b6e9056d4373e",
+    "mtime": 1797119265.9853168,
+    "ast_hash": "aec532c2908573c71febf980011bb5b1",
     "semantic_hash": ""
   },
   "src/lib/brainstorm.ts": {
@@ -1035,8 +1035,8 @@
     "semantic_hash": ""
   },
   "src/lib/listKeyNav.ts": {
-    "mtime": 1792771331.20004,
-    "ast_hash": "26180d09fbf26f1b4e4505ce1f1eeedb",
+    "mtime": 1797119311.3553317,
+    "ast_hash": "7f87beae35f3eb49f5b52fcb7672af67",
     "semantic_hash": ""
   },
   ".github/FUNDING.yml": {
@@ -1405,8 +1405,8 @@
     "semantic_hash": ""
   },
   "src/components/shared/TemplatePicker.tsx": {
-    "mtime": 1796852649.5016398,
-    "ast_hash": "66a28943e1a486f848a6af4c394ffd02",
+    "mtime": 1797119265.9856772,
+    "ast_hash": "fd1e6804bd0e827b04e2bd4b579acef6",
     "semantic_hash": ""
   },
   "src/lib/templates.ts": {
@@ -1482,6 +1482,66 @@
   "src/lib/notePreview.ts": {
     "mtime": 1796926911.9445498,
     "ast_hash": "11a67162229d934f1784cb3e5071b175",
+    "semantic_hash": ""
+  },
+  ".impeccable/config.json": {
+    "mtime": 1797118108.3262246,
+    "ast_hash": "aa571eaf755594c5a0ee364c66de4524",
+    "semantic_hash": ""
+  },
+  ".impeccable/hook.cache.json": {
+    "mtime": 1797246307.3666742,
+    "ast_hash": "b9e5329c4ad8a0508002b92f718b0702",
+    "semantic_hash": ""
+  },
+  "e2e/badges.spec.ts": {
+    "mtime": 1797118200.9918425,
+    "ast_hash": "522ff8d9e1d478830fed07a783d840e5",
+    "semantic_hash": ""
+  },
+  "e2e/canvas-library.spec.ts": {
+    "mtime": 1797118571.0010922,
+    "ast_hash": "65a2674c4b58f90f2dc37f0c62771025",
+    "semantic_hash": ""
+  },
+  "e2e/note-workspace.spec.ts": {
+    "mtime": 1797119598.1388345,
+    "ast_hash": "5f6c7b27c271bd6e049b2bfa2586f653",
+    "semantic_hash": ""
+  },
+  "e2e/vault-watcher.spec.ts": {
+    "mtime": 1796947544.466647,
+    "ast_hash": "dcb9d0e3d02c94c8c004270b6634dee0",
+    "semantic_hash": ""
+  },
+  "e2e/view-glass.spec.ts": {
+    "mtime": 1797118715.4107344,
+    "ast_hash": "bd28ffd225f02ceb25e418555a1e09cb",
+    "semantic_hash": ""
+  },
+  "src/components/layout/NoteWorkspace.tsx": {
+    "mtime": 1797119790.9711163,
+    "ast_hash": "b163e686a6a178d5508e2231e730cfd7",
+    "semantic_hash": ""
+  },
+  "src/lib/fsWatchEvents.ts": {
+    "mtime": 1796945879.2601035,
+    "ast_hash": "1137229e3a4bc83c950240e094dfbd31",
+    "semantic_hash": ""
+  },
+  "src/lib/noteViewMemory.ts": {
+    "mtime": 1797119311.326861,
+    "ast_hash": "8afe132a8d01c2764e2511cc25fa6dd0",
+    "semantic_hash": ""
+  },
+  "src/store/noteWorkspace.ts": {
+    "mtime": 1797119591.47381,
+    "ast_hash": "c7f593f6bdfdcb9e0fd0a97ebd0d2865",
+    "semantic_hash": ""
+  },
+  "public/fonts/Inter-LICENSE.txt": {
+    "mtime": 1796992830.0918722,
+    "ast_hash": "082d8cc7db39783f598b7eda8c911f9d",
     "semantic_hash": ""
   }
 }

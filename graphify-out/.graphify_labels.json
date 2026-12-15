@@ -162,5 +162,19 @@
   "160": "HorizontalRuleWidget",
   "161": "openExternal.ts",
   "162": "description",
-  "163": "remarkChartCodeBlocks"
+  "163": "remarkChartCodeBlocks",
+  "164": "noteWorkspace.ts",
+  "165": "canvas-frames.spec.ts",
+  "166": "note-workspace.spec.ts",
+  "167": "canvas-arrows.spec.ts",
+  "168": "canvas-text-align.spec.ts",
+  "169": "Disk",
+  "170": "DataTableWidget",
+  "171": "canvas-minimap.spec.ts",
+  "172": "local",
+  "173": "images.spec.ts",
+  "174": "interface.spec.ts",
+  "175": "ShellScopeEntryAllowedArg",
+  "176": "Identifier",
+  "177": "ShellScopeEntryAllowedArgs"
 }
