@@ -31,21 +31,20 @@ import { ALERT_META, ALERT_TYPES, parseAlertType, ensureAlertStyles, type AlertT
 // ─── Syntax Highlight Style ──────────────────────────────────────────────────
 
 export const inkwellHighlightStyle = HighlightStyle.define([
-  {
-    tag: [tags.heading1, tags.heading2, tags.heading3, tags.heading4, tags.heading5, tags.heading6],
-    fontWeight: '700',
-    color: 'hsl(var(--foreground))',
-  },
-  { tag: tags.heading1, fontSize: '1.5em' },
-  { tag: tags.heading2, fontSize: '1.25em' },
-  { tag: tags.heading3, fontSize: '1.1em' },
+  // One rule per level: a tag only keeps the LAST rule that names it, so a
+  // shared weight/colour rule plus a per-level size rule loses the former.
+  { tag: tags.heading1, fontWeight: '700', color: 'hsl(var(--accent))', fontSize: '1.5em' },
+  { tag: tags.heading2, fontWeight: '700', color: 'hsl(var(--accent))', fontSize: '1.25em' },
+  { tag: tags.heading3, fontWeight: '700', color: 'hsl(var(--accent))', fontSize: '1.1em' },
+  { tag: [tags.heading4, tags.heading5, tags.heading6], fontWeight: '700', color: 'hsl(var(--accent))' },
   { tag: tags.strong, fontWeight: '700', color: 'hsl(var(--foreground))' },
   { tag: tags.emphasis, fontStyle: 'italic', color: 'hsl(var(--foreground))' },
   { tag: tags.strikethrough, textDecoration: 'line-through', color: 'hsl(var(--muted-foreground))' },
   { tag: tags.link, color: 'hsl(var(--accent))', textDecoration: 'underline' },
   { tag: tags.url, color: 'hsl(var(--accent))' },
   { tag: tags.monospace, fontFamily: 'monospace', color: 'hsl(var(--accent))', fontSize: '0.9em' },
-  { tag: tags.processingInstruction, color: 'hsl(var(--muted-foreground))', opacity: '0.6' },
+  // Heading `##`, list `-`/`1.` and quote `>` markers pick up the accent.
+  { tag: tags.processingInstruction, color: 'hsl(var(--accent))', opacity: '0.75' },
   { tag: tags.punctuation, color: 'hsl(var(--muted-foreground))', opacity: '0.6' },
   // Styled in globals.css (.cm-quote-text) so alert lines can override it.
   { tag: tags.quote, class: 'cm-quote-text' },

@@ -4,7 +4,7 @@ import { InterfaceSection } from './InterfaceSection'
 import { SettingRow, ToggleSwitch } from './SettingsControls'
 import { getVersion } from '@tauri-apps/api/app'
 import { invoke } from '@tauri-apps/api/core'
-import { ArrowLeft, RefreshCw, Settings, X, Palette, Sun, Moon, Type, Folder, FolderOpen, Info, ChevronRight, Check, Plus, Pencil, Trash2, GitBranch, Eye, EyeOff, ExternalLink, Sparkles, Keyboard, RotateCcw, AlertTriangle, List, PencilIcon, Users, LogOut, Mail, Bot, HardDriveDownload, MessageCircle, Copy } from 'lucide-react'
+import { ArrowLeft, RefreshCw, Settings, X, Palette, Sun, Moon, Type, Folder, FolderOpen, Info, ChevronRight, Check, Plus, Pencil, Trash2, GitBranch, Eye, EyeOff, ExternalLink, Sparkles, Keyboard, RotateCcw, AlertTriangle, List, PencilIcon, Users, LogOut, Mail, Bot, HardDriveDownload } from 'lucide-react'
 import { useAppStore, TOOLBAR_POSITIONS, type Abbreviation } from '../../store/useAppStore'
 import { cn } from '../../lib/utils'
 import { THEMES, DARK_THEMES, LIGHT_THEMES, type CustomTheme } from '../../lib/themes'
@@ -34,7 +34,7 @@ import { isGitRepo, gitRemoteUrl as gitGetRemoteUrl } from '../../lib/gitSync'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type Section = 'themes' | 'appearance' | 'interface' | 'editor' | 'features' | 'shortcuts' | 'abbreviations' | 'vault' | 'backup' | 'github' | 'claude' | 'chatgpt' | 'sync' | 'team' | 'about'
+type Section = 'themes' | 'appearance' | 'interface' | 'editor' | 'features' | 'shortcuts' | 'abbreviations' | 'vault' | 'backup' | 'github' | 'claude' | 'sync' | 'team' | 'about'
 
 // ─── Font options ─────────────────────────────────────────────────────────────
 
@@ -85,7 +85,6 @@ const ALL_NAV_ITEMS: Array<{ id: Section; label: string; icon: React.FC<{ classN
   { id: 'backup', label: 'Backup', icon: HardDriveDownload },
   { id: 'github', label: 'GitHub', icon: GitBranch },
   { id: 'claude', label: 'Claude', icon: Bot },
-  { id: 'chatgpt', label: 'ChatGPT', icon: MessageCircle },
   { id: 'team', label: 'Team', icon: Users },
   { id: 'about', label: 'About', icon: Info },
 ]
@@ -577,11 +576,6 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
         {/* ── Claude Desktop (MCP) ── */}
         {section === 'claude' && (
           <ClaudeSection />
-        )}
-
-        {/* ── ChatGPT (MCP over HTTP) ── */}
-        {section === 'chatgpt' && (
-          <ChatgptSection />
         )}
 
         {/* ── Sync (git) ── */}
@@ -1332,128 +1326,6 @@ function ClaudeSection() {
 
       <div className="space-y-1">
         <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Tools Claude gets</p>
-        <p className="text-xs text-muted-foreground font-mono">
-          get_vault_info, list_notes, read_note, create_note, update_note, search_notes,
-          list_calendar_events, create_calendar_event, update_calendar_event, delete_calendar_event
-        </p>
-      </div>
-    </div>
-  )
-}
-
-interface ChatgptMcpStatus {
-  enabled: boolean
-  running: boolean
-  port: number
-  url: string
-}
-
-function ChatgptSection() {
-  const [status, setStatus] = useState<ChatgptMcpStatus | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [reveal, setReveal] = useState(false)
-  const [copied, setCopied] = useState(false)
-
-  useEffect(() => {
-    invoke<ChatgptMcpStatus>('chatgpt_mcp_status').then(setStatus).catch((e) => setError(String(e)))
-  }, [])
-
-  const run = async (cmd: string, args?: Record<string, unknown>) => {
-    setBusy(true)
-    setError(null)
-    try {
-      setStatus(await invoke<ChatgptMcpStatus>(cmd, args))
-    } catch (e) {
-      setError(String(e))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const on = !!status?.enabled && status.running
-  const shown = status ? (reveal ? status.url : status.url.replace(/\/mcp\/.*$/, '/mcp/••••••••')) : ''
-
-  const copy = async () => {
-    if (!status) return
-    try {
-      await navigator.clipboard.writeText(status.url)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1500)
-    } catch {
-      setError('Could not copy to the clipboard.')
-    }
-  }
-
-  return (
-    <div className="space-y-5">
-      <p className="text-xs text-muted-foreground">
-        Let ChatGPT read, search and write the notes in your open vault, and manage your calendar. ChatGPT can only connect
-        to a public HTTPS address, so inkwell runs a local server and you expose it with a tunnel. Anyone with the URL below
-        can edit your notes — keep it secret.
-      </p>
-
-      <SettingRow
-        label="Run the ChatGPT server"
-        description={on ? `Listening on 127.0.0.1:${status?.port} while inkwell is open.` : 'Starts a local MCP server inside inkwell.'}
-      >
-        <div className={cn(busy && 'opacity-50 pointer-events-none')}>
-          <ToggleSwitch checked={on} onChange={(v) => run('chatgpt_mcp_set_enabled', { enabled: v })} />
-        </div>
-      </SettingRow>
-
-      {error && (
-        <p className="text-xs text-red-500 flex items-start gap-1.5">
-          <AlertTriangle className="w-3.5 h-3.5 mt-px shrink-0" />
-          {error}
-        </p>
-      )}
-
-      {on && status && (
-        <>
-          <div className="space-y-1">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Local URL</p>
-            <div className="flex items-center gap-2">
-              <p className="text-xs text-muted-foreground font-mono break-all flex-1">{shown}</p>
-              <button onClick={() => setReveal((r) => !r)} className="text-muted-foreground hover:text-foreground" title={reveal ? 'Hide' : 'Show'}>
-                {reveal ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-              </button>
-              <button onClick={copy} className="text-muted-foreground hover:text-foreground" title="Copy">
-                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Connect ChatGPT</p>
-            <ol className="text-xs text-muted-foreground list-decimal pl-4 space-y-1">
-              <li>
-                Expose the port, e.g. <span className="font-mono">cloudflared tunnel --url http://127.0.0.1:{status.port}</span>
-              </li>
-              <li>
-                In ChatGPT, enable Developer mode (Settings → Apps → Advanced), then create a connector.
-              </li>
-              <li>
-                Use the tunnel's https address followed by the path from the URL above (<span className="font-mono">/mcp/…</span>),
-                with no authentication.
-              </li>
-            </ol>
-          </div>
-
-          <SettingRow label="Reset secret" description="Generates a new token and invalidates the current URL.">
-            <button
-              onClick={() => run('chatgpt_mcp_regenerate_token')}
-              className="px-2.5 py-1 text-xs rounded-md border border-border hover:bg-accent"
-              disabled={busy}
-            >
-              Regenerate
-            </button>
-          </SettingRow>
-        </>
-      )}
-
-      <div className="space-y-1">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Tools ChatGPT gets</p>
         <p className="text-xs text-muted-foreground font-mono">
           get_vault_info, list_notes, read_note, create_note, update_note, search_notes,
           list_calendar_events, create_calendar_event, update_calendar_event, delete_calendar_event

@@ -4,7 +4,7 @@
   <h1>inkwell</h1>
   <p>A focused, beautiful markdown note-taking app.</p>
 
-  ![Version](https://img.shields.io/badge/version-3.0.0-orange?style=flat-square)
+  ![Version](https://img.shields.io/badge/version-3.2.0-orange?style=flat-square)
   ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-black?style=flat-square)
   ![License](https://img.shields.io/badge/license-MIT-orange?style=flat-square&color=c47d2e)
 </div>
@@ -91,7 +91,7 @@ It pairs a distraction-free writing environment with a rich live preview, charts
 - Canvas state auto-saved to `{vault}/.inkwell/canvas.json`
 
 **Themes & Typography**
-- 15 built-in themes: Midnight, Solarized Osaka, Noir Ember, Ivory Ember, Parchment, Ink, Dusk, Forest, Gruvbox, Catppuccin Mocha, Catppuccin Latte, Sepia, Fog, Graphite, Onyx
+- 16 built-in themes: Midnight, Solarized Osaka, Noir Ember, Ivory Ember, Parchment, Ink, Dusk, Forest, Gruvbox, Catppuccin Mocha, Catppuccin Latte, Finder Blue, Sepia, Fog, Graphite, Onyx
 - Custom theme builder with live preview
 - Syntax highlight colours automatically follow the active theme
 - Use any font installed on your computer as the editor font *(new in v0.8.5)* — searchable picker in Settings → Editor
@@ -161,7 +161,7 @@ It pairs a distraction-free writing environment with a rich live preview, charts
 
 ```bash
 # Clone and install dependencies
-git clone https://github.com/your-username/inkwell.git
+git clone https://github.com/coros-hq/inkwell.git
 cd inkwell
 pnpm install
 
