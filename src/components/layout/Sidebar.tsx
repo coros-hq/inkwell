@@ -22,6 +22,7 @@ import {
   ChevronsUpDown,
 } from "lucide-react";
 import { TagsSection, TagFolderResults } from './TagsView'
+import { ClaudeActivity } from './ClaudeActivity'
 import { SettingsButton } from '../settings/SettingsDialog'
 import { TagPopover } from '../shared/TagPicker'
 import {
@@ -1485,6 +1486,8 @@ export function Sidebar() {
           <div className="shrink-0">
             <TagsSection active={activeTag} onSelect={setActiveTag} />
           </div>
+
+          <ClaudeActivity />
 
           {externalNotes.length > 0 && (
             <div className="shrink-0 max-h-[20vh] overflow-y-auto -mx-1 px-1">

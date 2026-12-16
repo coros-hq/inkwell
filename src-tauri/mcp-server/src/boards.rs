@@ -23,6 +23,15 @@ fn boards_path(vault: &Path) -> PathBuf {
     vault.join(".inkwell").join("boards.json")
 }
 
+/// Title of a task, or name of a board (given its id or name), for the activity log.
+pub(crate) fn title_of(vault: &Path, key: &str) -> Option<String> {
+    let data = load(&boards_path(vault)).ok()?;
+    if let Some(task) = data.tasks.iter().find(|t| s(t, "id") == key) {
+        return Some(s(task, "title").to_string());
+    }
+    find_board(&data, key).ok().map(|b| s(b, "name").to_string())
+}
+
 fn load(path: &Path) -> Result<Data, String> {
     let raw = match fs::read_to_string(path) {
         Ok(r) => r,

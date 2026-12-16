@@ -1,16 +1,16 @@
 # Graph Report - inkwell  (2026-12-16)
 
 ## Corpus Check
-- 251 files · ~343,100 words
+- 255 files · ~345,382 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2491 nodes · 6322 edges · 174 communities (123 shown, 51 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 243 edges (avg confidence: 0.74)
+- 2526 nodes · 6428 edges · 178 communities (124 shown, 54 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 247 edges (avg confidence: 0.74)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9dc4c17d`
+- Built from commit: `473acbfe`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -178,15 +178,19 @@
 - [[_COMMUNITY_canvas-text-align.spec.ts|canvas-text-align.spec.ts]]
 - [[_COMMUNITY_Disk|Disk]]
 - [[_COMMUNITY_interface.spec.ts|interface.spec.ts]]
+- [[_COMMUNITY_DataTableWidget|DataTableWidget]]
 - [[_COMMUNITY_images.spec.ts|images.spec.ts]]
+- [[_COMMUNITY_RefEmbedWidget|RefEmbedWidget]]
+- [[_COMMUNITY_remarkChartCodeBlocks|remarkChartCodeBlocks]]
+- [[_COMMUNITY_remarkMathCodeBlocks|remarkMathCodeBlocks]]
 - [[_COMMUNITY_ShellScopeEntryAllowedArgs|ShellScopeEntryAllowedArgs]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `cn()` - 186 edges
-2. `useAppStore` - 136 edges
+1. `cn()` - 189 edges
+2. `useAppStore` - 137 edges
 3. `CanvasView()` - 66 edges
-4. `Result` - 58 edges
-5. `Json` - 58 edges
+4. `Json` - 60 edges
+5. `Result` - 59 edges
 6. `VaultSession` - 39 edges
 7. `shapeBounds()` - 38 edges
 8. `n()` - 33 edges
@@ -200,10 +204,10 @@
   public/excalidraw-frame.html → canvas-feature-design.md
 - `excalidraw-frame.html (Iframe Bridge)` --conceptually_related_to--> `CanvasView Component`  [AMBIGUOUS]
   public/excalidraw-frame.html → canvas-feature-design.md
+- `GitBranchSection()` --indirect_call--> `result()`  [INFERRED]
+  src/components/settings/SettingsDialog.tsx → e2e/backup.spec.ts
 - `savedShapes()` --references--> `Json`  [EXTRACTED]
   e2e/canvas-arrows.spec.ts → src/lib/xmind.ts
-- `savedShapes()` --references--> `Json`  [EXTRACTED]
-  e2e/canvas-frames.spec.ts → src/lib/xmind.ts
 
 ## Import Cycles
 - 3-file cycle: `src/components/editor/TabEditor.tsx -> src/lib/editorExtensions.ts -> src/components/editor/TabsBlock.tsx -> src/components/editor/TabEditor.tsx`
@@ -211,19 +215,19 @@
 ## Hyperedges (group relationships)
 - **Excalidraw Iframe Bridge Data Flow** — public_excalidraw_frame_html, public_excalidraw_frame_html_postmessage_protocol, public_excalidraw_frame_html_schedulechange, canvas_feature_design_data_flow, canvas_feature_design_storage_model [INFERRED 0.85]
 
-## Communities (174 total, 51 thin omitted)
+## Communities (178 total, 54 thin omitted)
 
 ### Community 0 - "App Shell & Note Editing"
 Cohesion: 0.08
-Nodes (60): addChild(), BrainstormView(), FocusRequest, Mode, Outline(), readMode(), RowProps, Snapshot (+52 more)
+Nodes (61): addChild(), BrainstormView(), FocusRequest, Mode, Outline(), OutlineRow(), readMode(), RowProps (+53 more)
 
 ### Community 1 - "Board/Task Card Components"
-Cohesion: 0.10
-Nodes (27): ColumnHeader(), CommitInput(), DataTable(), DataTableProps, MenuItem(), OptionColorButton(), SelectCell(), TYPE_ICONS (+19 more)
+Cohesion: 0.13
+Nodes (26): ColumnHeader(), CommitInput(), DataTable(), DataTableProps, MenuItem(), OptionColorButton(), SelectCell(), TYPE_ICONS (+18 more)
 
 ### Community 2 - "Editor Toolbar & Attachments"
-Cohesion: 0.09
-Nodes (29): react, codeLanguageLabel(), ContentSegment, EMBED_IMAGE_EXTS, EMBED_VIDEO_EXTS, embedFileType(), ExportModeContext, extractText() (+21 more)
+Cohesion: 0.10
+Nodes (26): react, codeLanguageLabel(), ContentSegment, EMBED_IMAGE_EXTS, EMBED_VIDEO_EXTS, embedFileType(), ExportModeContext, extractText() (+18 more)
 
 ### Community 3 - "NPM Dependencies (runtime)"
 Cohesion: 0.04
@@ -234,8 +238,8 @@ Cohesion: 0.27
 Nodes (21): error_content(), GhClient, handle(), handle_get_file(), handle_get_readme(), handle_list_repos(), handle_push_file(), handle_update_readme() (+13 more)
 
 ### Community 6 - "Canvas Template Previews"
-Cohesion: 0.07
-Nodes (26): label(), makeAPIFlow(), makeBrainstorm(), makeButtonStates(), makeCardComponent(), makeComponentTree(), makeDataFlow(), makeERDiagram() (+18 more)
+Cohesion: 0.09
+Nodes (24): label(), makeAPIFlow(), makeBrainstorm(), makeButtonStates(), makeCardComponent(), makeComponentTree(), makeDataFlow(), makeERDiagram() (+16 more)
 
 ### Community 7 - "Canvas Geometry & Rendering"
 Cohesion: 0.09
@@ -250,20 +254,20 @@ Cohesion: 0.06
 Nodes (31): app, macOSPrivateApi, security, windows, enable, scope, build, beforeBuildCommand (+23 more)
 
 ### Community 10 - "Board Drag & Attachments UI"
-Cohesion: 0.18
-Nodes (13): AppShell(), shouldShowOnboarding(), SettingsPage(), appActions, onAuthStateChange(), focusEditor(), focusFileNav(), focusNavList() (+5 more)
+Cohesion: 0.11
+Nodes (20): back(), AppShell(), EASE, Line(), markOnboarded(), Onboarding(), shouldShowOnboarding(), Slide (+12 more)
 
 ### Community 11 - "Canvas Template Generators"
-Cohesion: 0.09
-Nodes (33): BoardBackgroundPicker(), Swatch(), ActiveDrag, BoardView(), ColGap(), DropIndicator, COLOR_DOT, KanbanColumn() (+25 more)
+Cohesion: 0.19
+Nodes (13): BoardBackgroundPicker(), Swatch(), ActiveDrag, BoardView(), ColGap(), DropIndicator, KanbanColumn(), backgroundStyle() (+5 more)
 
 ### Community 12 - "TypeScript Compiler Config"
 Cohesion: 0.11
 Nodes (18): compilerOptions, allowImportingTsExtensions, isolatedModules, jsx, lib, module, moduleResolution, noEmit (+10 more)
 
 ### Community 13 - "Canvas Category Elements"
-Cohesion: 0.15
-Nodes (24): ApplyContext, applyLocalDiff(), applyManifestToDisk(), basename(), entryToNote(), findFolder(), flattenFolderIds(), FolderEntry (+16 more)
+Cohesion: 0.17
+Nodes (20): moveToTrash(), ApplyContext, applyManifestToDisk(), basename(), entryToNote(), findFolder(), flattenFolderIds(), FolderEntry (+12 more)
 
 ### Community 14 - "Export & Share Preview"
 Cohesion: 0.10
@@ -271,7 +275,7 @@ Nodes (38): addExternalFileToVault(), emptyAppData(), ephemeralIdByPath, ephemer
 
 ### Community 15 - "Sidebar Drag-and-Drop"
 Cohesion: 0.13
-Nodes (30): CanvasNotesSheet(), EditorToolbar(), PopoverPos, POSITION_CLASSES, POSITION_OPTIONS, ToolbarOptions(), MarkdownEditor(), MarkdownField() (+22 more)
+Nodes (29): CanvasNotesSheet(), EditorToolbar(), PopoverPos, POSITION_CLASSES, POSITION_OPTIONS, MarkdownEditor(), markdownEditorTheme(), TabEditor() (+21 more)
 
 ### Community 16 - "Tauri Desktop Capability Schema"
 Cohesion: 0.12
@@ -291,7 +295,7 @@ Nodes (18): A. File Watcher, `AppData` type + `vault.ts`, Architecture, B. Non-D
 
 ### Community 20 - "CodeMirror Editor Decorations"
 Cohesion: 0.05
-Nodes (54): ALERT_META, ALERT_TYPES, AlertType, ensureAlertStyles(), parseAlertType(), activeLineSet(), alertSubmenu(), AlertTitleWidget (+46 more)
+Nodes (50): ensureAlertStyles(), activeLineSet(), BADGE_COLORS, buildChartDecorations(), buildDataTableDecorations(), buildFileEmbedDecorations(), buildLiveMarkdownDecorations(), buildMathDecorations() (+42 more)
 
 ### Community 21 - "macOS Schema Property Defs"
 Cohesion: 0.15
@@ -307,7 +311,7 @@ Nodes (14): devDependencies, autoprefixer, @playwright/test, postcss, tailwindcs
 
 ### Community 25 - "Weekly Planner View"
 Cohesion: 0.24
-Nodes (28): apply_task_fields(), board_name(), boards_path(), call(), column_index(), Data, describe_task(), find_board() (+20 more)
+Nodes (29): apply_task_fields(), board_name(), boards_path(), call(), column_index(), Data, describe_task(), find_board() (+21 more)
 
 ### Community 26 - "Canvas Toolbar UI"
 Cohesion: 0.15
@@ -354,12 +358,12 @@ Cohesion: 0.50
 Nodes (4): Kanban Board View, table-test.html (Task Table Test Page), dueInfo() Function, Task Status Badges (Not Started/In Progress/Complete/Blocked)
 
 ### Community 37 - "Canvas Shape Type Definitions"
-Cohesion: 0.18
-Nodes (17): describeError(), git(), gitAddAll(), GitCommandError, gitCommit(), gitCurrentBranch(), gitHasRemoteBranch(), gitInit() (+9 more)
+Cohesion: 0.29
+Nodes (17): apply_fields(), calendar_path(), call(), describe(), is_date(), load(), new_id(), Map (+9 more)
 
 ### Community 38 - "GitHubSyncDialog.tsx"
-Cohesion: 0.10
-Nodes (27): OutlineRow(), AllDayCell(), ColorPicker(), DayHeader(), EventCard(), EventCardBody(), MacSyncButton(), TimedCard() (+19 more)
+Cohesion: 0.08
+Nodes (30): formatDue(), PRIORITY_DOT, TaskCard(), TaskCardProps, BoardTaskDrawer(), OldTaskDrawer(), PRIORITY_COLORS, PRIORITY_DOT (+22 more)
 
 ### Community 40 - "Kanban Column Context Menu"
 Cohesion: 0.17
@@ -371,7 +375,7 @@ Nodes (26): JoinHandle, Result, ChatgptMcpStatus, load(), new_token(), regenerat
 
 ### Community 42 - "BoardView.tsx"
 Cohesion: 0.05
-Nodes (36): boardsJson(), AbbreviationsSection(), readJson(), saveNote(), macStatus(), getVaultSession(), VaultRole, persistCustomThemes() (+28 more)
+Nodes (36): describeError(), git(), gitAddAll(), GitCommandError, gitCommit(), gitCurrentBranch(), gitHasRemoteBranch(), gitInit() (+28 more)
 
 ### Community 43 - "Desktop Schema Remote Capability"
 Cohesion: 0.25
@@ -390,8 +394,8 @@ Cohesion: 0.11
 Nodes (36): ClaudeMcpStatus, M, Mutex, R, Shortcut, a_read_only_location_falls_back_instead_of_failing(), an_installed_copy_gets_no_data_folder(), build_widget_window() (+28 more)
 
 ### Community 47 - "attachments.ts"
-Cohesion: 0.29
-Nodes (3): escapeHtml(), renderInlineCell(), TableWidget
+Cohesion: 0.26
+Nodes (15): ago(), ClaudeActivity(), ClaudeMark(), opener(), samePath(), Activity, activityDir(), ActivityGroup (+7 more)
 
 ### Community 48 - "JoinVaultDialog.tsx"
 Cohesion: 0.50
@@ -422,16 +426,16 @@ Cohesion: 0.50
 Nodes (4): description, required, type, Capability
 
 ### Community 56 - "FileEmbedWidget"
-Cohesion: 0.17
-Nodes (18): DayBlock, Content, contentOf(), isImported(), linkOf(), macDeleteEvent(), macEnsureInkwellCalendar(), MacEventDto (+10 more)
+Cohesion: 0.14
+Nodes (21): DayBlock, Content, contentOf(), isImported(), linkOf(), MacAccess, MacCalendarConfig, MacCalendarInfo (+13 more)
 
 ### Community 57 - "macOS Schema Capability Type"
 Cohesion: 0.50
 Nodes (4): description, required, type, Capability
 
 ### Community 59 - "gitSync.ts"
-Cohesion: 0.10
-Nodes (25): ALL_NAV_ITEMS, ClaudeMcpStatus, ClaudeSection(), CustomThemeCard(), EDITOR_WIDTH_OPTIONS, FONT_OPTIONS, FONT_SIZE_OPTIONS, LINE_HEIGHT_OPTIONS (+17 more)
+Cohesion: 0.22
+Nodes (6): App(), ControlButton(), TitleBar(), NAV_ITEMS, SettingsPanel(), SettingsPage()
 
 ### Community 60 - "macOS Schema Identifier Type"
 Cohesion: 0.40
@@ -446,8 +450,8 @@ Cohesion: 0.67
 Nodes (3): Value, anyOf, description
 
 ### Community 69 - "Vite Config"
-Cohesion: 0.10
-Nodes (34): formatDeleted(), TrashView(), doAtomicWrite(), drain(), errorListeners, listTrash(), parseJsonDeep(), purgeTrash() (+26 more)
+Cohesion: 0.15
+Nodes (18): formatDeleted(), TrashView(), saveNote(), doAtomicWrite(), drain(), errorListeners, listTrash(), parseJsonDeep() (+10 more)
 
 ### Community 70 - "MarkdownEditor.tsx"
 Cohesion: 0.30
@@ -470,60 +474,60 @@ Cohesion: 0.67
 Nodes (3): Value, anyOf, description
 
 ### Community 108 - "SettingsDialog.tsx"
-Cohesion: 0.17
-Nodes (17): InterfaceSection(), Segmented(), TemplateCard(), SettingRow(), ToggleSwitch(), BUILT_IN_UI_TEMPLATES, DEFAULT_UI, RANGES (+9 more)
+Cohesion: 0.13
+Nodes (20): PREVIEW_CLAMP, ROW_PADDING, NoteListEmpty(), InterfaceSection(), Segmented(), TemplateCard(), SettingRow(), ToggleSwitch() (+12 more)
 
 ### Community 110 - "local"
-Cohesion: 0.15
-Nodes (25): inputCls, Props, ROLE_LABEL, RoleSelect(), ShareVaultDialog(), JoinVaultDialog(), linkedVaultIds(), Props (+17 more)
+Cohesion: 0.10
+Nodes (41): inputCls, Props, ROLE_LABEL, RoleSelect(), ShareVaultDialog(), JoinVaultDialog(), linkedVaultIds(), Props (+33 more)
 
 ### Community 111 - "JoinVaultDialog.tsx"
-Cohesion: 0.11
-Nodes (37): getSession(), moveToTrash(), markSelfWrite(), recentWrites, attachmentExistsLocally(), downloadAttachment(), objectPath(), uploadAttachment() (+29 more)
+Cohesion: 0.21
+Nodes (18): markSelfWrite(), base64ToBytes(), bytesToBase64, hashText(), pgHexToBytes(), clearSyncData(), decodeOutbox(), docFile() (+10 more)
 
 ### Community 112 - "ShellScopeEntryAllowedArgs"
-Cohesion: 0.13
-Nodes (21): DragItemData, DropIndicator, DropLine(), DropPosition, findFolderById(), findFolderChildren(), findNotesInFolder(), flatFolders() (+13 more)
+Cohesion: 0.06
+Nodes (43): width(), DragItemData, DropIndicator, DropLine(), DropPosition, findFolderById(), findFolderChildren(), findNotesInFolder() (+35 more)
 
 ### Community 113 - "FontPicker.tsx"
 Cohesion: 0.12
 Nodes (36): arrowEnds(), endHeadOf(), headGeometry, startHeadOf(), adaptAll(), Box, buildSvg(), esc() (+28 more)
 
 ### Community 114 - "HorizontalRuleWidget"
-Cohesion: 0.29
-Nodes (8): CollabGlobals(), Props, SignInDialog(), completeAuthCallback(), signIn(), signUp(), isSupabaseConfigured, supabase
+Cohesion: 0.26
+Nodes (9): CollabGlobals(), Props, SignInDialog(), completeAuthCallback(), signIn(), signOut(), signUp(), isSupabaseConfigured (+1 more)
 
 ### Community 115 - "vaultWatcher.ts"
-Cohesion: 0.11
-Nodes (20): BoardTaskDrawer(), OldTaskDrawer(), PRIORITY_COLORS, PRIORITY_DOT, PRIORITY_TEXT, STATUS_COLORS, STATUS_LABELS, TaskDrawer() (+12 more)
+Cohesion: 0.31
+Nodes (8): Calendar(), CalendarProps, DatePickerProps, DAYS, getDaysInMonth(), getFirstDayOfMonth(), isSameDay(), MONTHS
 
 ### Community 116 - "alerts.ts"
-Cohesion: 0.09
-Nodes (33): BoardRefDialog(), ChartInsertDialog(), defaultState(), stateFromSpec(), TYPE_OPTIONS, EditorViewContext, EditorViewProvider(), useEditorContext() (+25 more)
+Cohesion: 0.11
+Nodes (29): BoardRefDialog(), ChartInsertDialog(), defaultState(), stateFromSpec(), TYPE_OPTIONS, EditorViewContext, EditorViewProvider(), useEditorContext() (+21 more)
 
 ### Community 117 - "ShellScopeEntryAllowedArg"
-Cohesion: 0.16
-Nodes (30): CalendarView(), CreateEventDialog(), CreateSeed, DateField(), EndDateField(), EventSheet(), GRID_COLS, GridColumn() (+22 more)
+Cohesion: 0.11
+Nodes (42): AllDayCell(), CalendarView(), ColorPicker(), CreateEventDialog(), CreateSeed, DateField(), DayHeader(), EndDateField() (+34 more)
 
 ### Community 118 - "TabsBlock.tsx"
-Cohesion: 0.12
-Nodes (9): bytesToPgHex(), hashText(), getManifestMaps(), colorForUser(), dedupeByPerson(), diffIntoText(), noteDocName(), setStatus() (+1 more)
+Cohesion: 0.15
+Nodes (6): bytesToPgHex(), SyncState, colorForUser(), dedupeByPerson(), setStatus(), VaultSession
 
 ### Community 119 - "useAppStore"
-Cohesion: 0.27
-Nodes (12): TabEditor(), Props, TabsBlock(), badgeSubmenu(), slashCompletion(), defaultTabsSpec(), newTabId(), NoteTab (+4 more)
+Cohesion: 0.16
+Nodes (14): Props, TabsBlock(), AlertType, alertSubmenu(), AlertTitleWidget, badgeSubmenu(), slashCompletion(), defaultTabsSpec() (+6 more)
 
 ### Community 120 - "searchHighlightExtension.ts"
-Cohesion: 0.18
-Nodes (11): NoteList(), PREVIEW_CLAMP, ROW_PADDING, NoteListEmpty(), NoteRow(), startColumnResize(), confirmDeleteNote(), confirmDeleteNotes() (+3 more)
+Cohesion: 0.25
+Nodes (7): readDocState(), applyLocalDiff(), getManifestMaps(), sameEntry(), sameStructure(), diffIntoText(), noteDocName()
 
 ### Community 121 - "MarkdownChart"
-Cohesion: 0.08
-Nodes (36): basename(), DrawingsPanel(), flattenFolders(), formatDate(), Menu, Props, DrawingsTabs(), Props (+28 more)
+Cohesion: 0.06
+Nodes (39): basename(), DrawingsPanel(), flattenFolders(), formatDate(), Menu, Props, DrawingsTabs(), Props (+31 more)
 
 ### Community 122 - "writeNoteFile"
 Cohesion: 0.12
-Nodes (29): closeThisWindow(), QuickNoteCapture(), ColorRow(), DARK_DEFAULTS, LIGHT_DEFAULTS, normalizeHex(), ThemeEditor(), ThemeEditorProps (+21 more)
+Nodes (31): closeThisWindow(), QuickNoteCapture(), QuickNoteEditor, QuickNoteEditorHandle, ColorRow(), DARK_DEFAULTS, LIGHT_DEFAULTS, normalizeHex() (+23 more)
 
 ### Community 127 - ".scheduleSave"
 Cohesion: 0.19
@@ -534,52 +538,52 @@ Cohesion: 0.25
 Nodes (7): activeDeco, matchDeco, searchHighlightExtension, searchHighlightField, SearchHighlightSpec, searchHighlightTheme, setSearchHighlights
 
 ### Community 129 - "ShellScopeEntryAllowedArg"
-Cohesion: 0.16
-Nodes (18): clamp(), ImageViewer(), Props, Thumbnail(), useImageUrl(), ZOOM_PRESETS, createMarkdownImagePlugin(), cache (+10 more)
+Cohesion: 0.23
+Nodes (12): clamp(), ImageViewer(), Props, Thumbnail(), useImageUrl(), ZOOM_PRESETS, NoteImage, adopt() (+4 more)
 
 ### Community 130 - "ShellScopeEntryAllowedArgs"
-Cohesion: 0.19
-Nodes (21): result(), GitBranchSection(), GitHubSyncDialog(), Props, PushResult, getFile(), getGithubOwner(), getGithubToken() (+13 more)
+Cohesion: 0.20
+Nodes (20): GitBranchSection(), GitHubSyncDialog(), Props, PushResult, getFile(), getGithubOwner(), getGithubToken(), ghFetch() (+12 more)
 
 ### Community 131 - "TableWidget"
-Cohesion: 0.14
-Nodes (18): ShortcutsSection(), Entry, runCombo(), SearchOverlay(), STATIC_KEYMAPS, applyWidgetShortcut(), comboToAccelerator(), DEFAULT_SHORTCUTS (+10 more)
+Cohesion: 0.07
+Nodes (39): ToolbarOptions(), ALL_NAV_ITEMS, ClaudeMcpStatus, ClaudeSection(), CustomThemeCard(), EDITOR_WIDTH_OPTIONS, FONT_OPTIONS, FONT_SIZE_OPTIONS (+31 more)
 
 ### Community 132 - "FileEmbedWidget"
-Cohesion: 0.14
-Nodes (7): toggle(), ColorMenu(), embedFormatSize(), FileEmbedWidget, MarkdownImageWidget, openableImage(), uint8ToBase64()
+Cohesion: 0.21
+Nodes (5): toggle(), ColorMenu(), embedFormatSize(), FileEmbedWidget, uint8ToBase64()
 
 ### Community 133 - "TagsView.tsx"
-Cohesion: 0.15
-Nodes (14): flattenFolders(), pruneTree(), ResultsProps, SectionProps, TagFolderResults(), TagNode, TagsSection(), Props (+6 more)
+Cohesion: 0.33
+Nodes (13): append(), Call, clip(), describe(), log_path(), logs_calls_with_targets_and_skips_noise(), new_target(), record() (+5 more)
 
 ### Community 136 - "SignInDialog.tsx"
-Cohesion: 0.23
-Nodes (14): PreloadContext, Format, FORMATS, MIME_MAP, mimeFor(), parseLocalPaths(), preloadAssets(), ShareDialog() (+6 more)
+Cohesion: 0.20
+Nodes (16): PreloadContext, Format, FORMATS, MIME_MAP, mimeFor(), parseLocalPaths(), preloadAssets(), ShareDialog() (+8 more)
 
 ### Community 137 - "vaultWatcher.ts"
 Cohesion: 0.23
 Nodes (17): drawFrame(), frameChildren(), frameTitle(), frameTitleBox(), frameToSvg(), isFrame(), withFrameContents(), CanvasMinimap() (+9 more)
 
 ### Community 138 - "Onboarding.tsx"
-Cohesion: 0.16
-Nodes (14): AttachmentCard(), AttachmentsBar(), AttachmentsBarProps, MediaItem(), MediaPanel(), MediaPanelProps, copyIntoVault(), deleteAttachmentFile() (+6 more)
+Cohesion: 0.14
+Nodes (18): AttachmentCard(), AttachmentsBar(), AttachmentsBarProps, MediaItem(), MediaPanelProps, AttachmentChip(), AttachmentChipProps, copyIntoVault() (+10 more)
 
 ### Community 139 - "noteSelection.ts"
-Cohesion: 0.23
-Nodes (11): isFileChange(), isSelfWrite(), calendarPath(), readCalendarFile(), watchCalendarFile(), writeCalendarFile(), NOOP_HANDLE, startVaultWatcher() (+3 more)
+Cohesion: 0.17
+Nodes (14): isFileChange(), isSelfWrite(), recentWrites, calendarPath(), readCalendarFile(), watchCalendarFile(), writeCalendarFile(), NOOP_HANDLE (+6 more)
 
 ### Community 140 - "http.rs"
 Cohesion: 0.23
 Nodes (14): constant_time_eq(), handle_connection(), HttpRequest, read_request(), respond(), route(), Arc, AtomicBool (+6 more)
 
 ### Community 141 - "main.tsx"
-Cohesion: 0.09
-Nodes (33): Props, externalNoteChange, MarkdownEditorProps, markdownEditorTheme(), MarkdownThemeOptions, Props, theme, QuickNoteEditor (+25 more)
+Cohesion: 0.11
+Nodes (27): Props, externalNoteChange, MarkdownEditorProps, MarkdownThemeOptions, Props, theme, QuickNoteEditorProps, MarkdownFieldProps (+19 more)
 
 ### Community 142 - "DataTableWidget"
-Cohesion: 0.32
-Nodes (12): formatVaultDate(), VaultSection(), VaultPicker(), switchVault(), addRecentVault(), ensureVaultDirectory(), getRecentVaults(), getSuggestedVaultPath() (+4 more)
+Cohesion: 0.11
+Nodes (29): boardsJson(), call(), AbbreviationsSection(), formatVaultDate(), VaultSection(), VaultPicker(), writeJsonAtomic(), switchVault() (+21 more)
 
 ### Community 143 - "ShellScopeEntryAllowedArg"
 Cohesion: 0.18
@@ -590,32 +594,32 @@ Cohesion: 0.67
 Nodes (3): ShellScopeEntryAllowedArgs, anyOf, description
 
 ### Community 145 - "utils.ts"
-Cohesion: 0.21
-Nodes (10): AttachmentChip(), AttachmentChipProps, uiRootProps(), countWords(), extractTitleFromContent(), formatFileSize(), glassAlpha(), glassBg() (+2 more)
+Cohesion: 0.29
+Nodes (7): uiRootProps(), countWords(), extractTitleFromContent(), glassAlpha(), glassBg(), glassTint(), setContentTitle()
 
 ### Community 146 - "Onboarding.tsx"
-Cohesion: 0.23
-Nodes (4): boot(), SEED_FILES, installTauriMock(), MockOptions
+Cohesion: 0.22
+Nodes (5): boot(), result(), SEED_FILES, installTauriMock(), MockOptions
 
 ### Community 147 - "main.tsx"
-Cohesion: 0.09
-Nodes (29): App(), ControlButton(), TitleBar(), AppIconPicker(), hideWidget(), Mode, Petal, PETALS (+21 more)
+Cohesion: 0.11
+Nodes (26): AppIconPicker(), hideWidget(), Mode, Petal, PETALS, QuickWidget(), wedgePath(), applyAppFont() (+18 more)
 
 ### Community 148 - "MermaidWidget"
 Cohesion: 0.22
 Nodes (4): MermaidBlock(), MermaidViewer(), svgSize(), MermaidWidget
 
 ### Community 149 - "Onboarding.tsx"
-Cohesion: 0.17
-Nodes (8): back(), EASE, Line(), markOnboarded(), Onboarding(), Slide, SLIDES, SPRING
+Cohesion: 0.21
+Nodes (8): createMarkdownImagePlugin(), MarkdownImageWidget, openableImage(), cache, fileName(), imageRef(), listNoteImages(), loadNoteImage()
 
 ### Community 150 - "BoardEmbeds.tsx"
-Cohesion: 0.17
-Nodes (9): BoardEmbed(), COLUMN_DOT, formatDue(), PRIORITY_DOT, TaskCardMini(), TaskEmbed(), openBoard(), openTask() (+1 more)
+Cohesion: 0.27
+Nodes (8): BoardEmbed(), COLUMN_DOT, formatDue(), PRIORITY_DOT, TaskCardMini(), TaskEmbed(), openBoard(), openTask()
 
 ### Community 151 - "TagsView.tsx"
-Cohesion: 0.26
-Nodes (10): confirmDeleteFolder(), confirmDeleteFolderById(), confirmDeleteFolderItem(), countNotesInFolder(), findFolderById(), canNestUnder(), collectDescendantIds(), flattenNoteTree() (+2 more)
+Cohesion: 0.24
+Nodes (13): NoteList(), confirmDeleteFolder(), confirmDeleteFolderById(), confirmDeleteFolderItem(), confirmDeleteNote(), confirmDeleteNotes(), countNotesInFolder(), findFolderById() (+5 more)
 
 ### Community 152 - "widget.json"
 Cohesion: 0.33
@@ -642,28 +646,32 @@ Cohesion: 0.57
 Nodes (5): FontPicker(), FontPickerProps, listSystemFonts(), localFontStack(), primaryFamily()
 
 ### Community 159 - "FolderIconPicker.tsx"
-Cohesion: 0.43
-Nodes (5): ALL_ICONS, FOLDER_ICONS, FolderIcon(), FolderIconPicker(), Props
+Cohesion: 0.26
+Nodes (6): attachmentExistsLocally(), downloadAttachment(), objectPath(), uploadAttachment(), Structure, setProgress()
 
 ### Community 161 - "set_app_icon"
 Cohesion: 0.38
 Nodes (6): every_style_is_a_readable_image(), icon_bytes(), AppHandle, Option, String, set_app_icon()
 
 ### Community 162 - "description"
-Cohesion: 0.47
-Nodes (4): UploadProgress(), IDLE, UploadState, useUploads
+Cohesion: 0.27
+Nodes (8): UploadProgress(), MIME_EXT, saveClipboardImages(), saveImage(), IDLE, runUploads(), UploadState, useUploads
 
 ### Community 163 - "remarkChartCodeBlocks"
 Cohesion: 0.50
 Nodes (4): default, description, type, description
 
 ### Community 164 - "noteWorkspace.ts"
-Cohesion: 0.18
-Nodes (16): MacAccess, MacCalendarConfig, MacCalendarInfo, Peer, SyncStatus, FolderMeta, TagDef, activeEditorTarget() (+8 more)
+Cohesion: 0.11
+Nodes (29): COLOR_DOT, KanbanColumnProps, Peer, SyncStatus, AppData, BoardsData, FolderMeta, TagDef (+21 more)
 
 ### Community 166 - "note-workspace.spec.ts"
 Cohesion: 0.47
 Nodes (4): left(), right(), split(), Popover()
+
+### Community 170 - "interface.spec.ts"
+Cohesion: 0.47
+Nodes (4): ALERT_META, ALERT_TYPES, parseAlertType(), remarkAlerts()
 
 ### Community 177 - "ShellScopeEntryAllowedArgs"
 Cohesion: 0.67
@@ -674,24 +682,24 @@ Nodes (3): ShellScopeEntryAllowedArgs, anyOf, description
   public/excalidraw-frame.html · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **555 isolated node(s):** `Shape`, `Shape`, `Shape`, `MockOptions`, `name` (+550 more)
+- **557 isolated node(s):** `Shape`, `Shape`, `Shape`, `MockOptions`, `name` (+552 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **51 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **54 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `CanvasView Component` and `excalidraw-frame.html (Iframe Bridge)`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `Result` connect `AppShell.tsx` to `set_app_icon`, `Vite Config`, `GitHub MCP Client (main.rs)`, `index.ts`, `GitHub Sync Settings UI`, `http.rs`, `main.tsx`, `CanvasNotesSheet.tsx`, `Weekly Planner View`?**
-  _High betweenness centrality (0.123) - this node is a cross-community bridge._
-- **Why does `useAppStore` connect `GitHubSyncDialog.tsx` to `App Shell & Note Editing`, `Editor Toolbar & Attachments`, `TableWidget`, `ShellScopeEntryAllowedArgs`, `TagsView.tsx`, `Canvas Geometry & Rendering`, `Onboarding.tsx`, `Canvas Template Generators`, `Board Drag & Attachments UI`, `main.tsx`, `DataTableWidget`, `Sidebar Drag-and-Drop`, `Canvas Category Elements`, `utils.ts`, `main.tsx`, `CodeMirror Editor Decorations`, `BoardEmbeds.tsx`, `TagsView.tsx`, `noteImages.ts`, `noteReferences.tsx`, `BoardView.tsx`, `gitSync.ts`, `Vite Config`, `SettingsDialog.tsx`, `local`, `JoinVaultDialog.tsx`, `ShellScopeEntryAllowedArgs`, `HorizontalRuleWidget`, `vaultWatcher.ts`, `alerts.ts`, `ShellScopeEntryAllowedArg`, `TabsBlock.tsx`, `searchHighlightExtension.ts`, `MarkdownChart`, `.scheduleSave`?**
-  _High betweenness centrality (0.117) - this node is a cross-community bridge._
-- **Why does `cn()` connect `GitHubSyncDialog.tsx` to `App Shell & Note Editing`, `Board/Task Card Components`, `ShellScopeEntryAllowedArg`, `Editor Toolbar & Attachments`, `ShellScopeEntryAllowedArgs`, `TagsView.tsx`, `Canvas Template Previews`, `Canvas Geometry & Rendering`, `SignInDialog.tsx`, `vaultWatcher.ts`, `Onboarding.tsx`, `Canvas Template Generators`, `TableWidget`, `main.tsx`, `DataTableWidget`, `Sidebar Drag-and-Drop`, `utils.ts`, `main.tsx`, `Onboarding.tsx`, `BoardEmbeds.tsx`, `Canvas Toolbar UI`, `noteImages.ts`, `FontPicker.tsx`, `File Embed Widget (Editor)`, `FolderIconPicker.tsx`, `description`, `gitSync.ts`, `Vite Config`, `SettingsDialog.tsx`, `local`, `ShellScopeEntryAllowedArgs`, `FontPicker.tsx`, `HorizontalRuleWidget`, `vaultWatcher.ts`, `alerts.ts`, `ShellScopeEntryAllowedArg`, `useAppStore`, `searchHighlightExtension.ts`, `MarkdownChart`, `writeNoteFile`, `.scheduleSave`?**
-  _High betweenness centrality (0.099) - this node is a cross-community bridge._
+- **Why does `cn()` connect `ShellScopeEntryAllowedArg` to `App Shell & Note Editing`, `Board/Task Card Components`, `ShellScopeEntryAllowedArg`, `TableWidget`, `Editor Toolbar & Attachments`, `ShellScopeEntryAllowedArgs`, `Canvas Template Previews`, `Canvas Geometry & Rendering`, `SignInDialog.tsx`, `vaultWatcher.ts`, `Onboarding.tsx`, `Canvas Template Generators`, `Board Drag & Attachments UI`, `main.tsx`, `DataTableWidget`, `Sidebar Drag-and-Drop`, `utils.ts`, `main.tsx`, `BoardEmbeds.tsx`, `TagsView.tsx`, `Canvas Toolbar UI`, `noteImages.ts`, `FontPicker.tsx`, `File Embed Widget (Editor)`, `description`, `noteWorkspace.ts`, `GitHubSyncDialog.tsx`, `attachments.ts`, `gitSync.ts`, `Vite Config`, `SettingsDialog.tsx`, `local`, `ShellScopeEntryAllowedArgs`, `FontPicker.tsx`, `HorizontalRuleWidget`, `vaultWatcher.ts`, `alerts.ts`, `useAppStore`, `MarkdownChart`, `writeNoteFile`, `.scheduleSave`?**
+  _High betweenness centrality (0.116) - this node is a cross-community bridge._
+- **Why does `useAppStore` connect `GitHubSyncDialog.tsx` to `App Shell & Note Editing`, `Editor Toolbar & Attachments`, `TableWidget`, `ShellScopeEntryAllowedArgs`, `Canvas Geometry & Rendering`, `Onboarding.tsx`, `Canvas Template Generators`, `Board Drag & Attachments UI`, `main.tsx`, `DataTableWidget`, `Sidebar Drag-and-Drop`, `Canvas Category Elements`, `utils.ts`, `main.tsx`, `CodeMirror Editor Decorations`, `BoardEmbeds.tsx`, `TagsView.tsx`, `noteImages.ts`, `noteReferences.tsx`, `noteWorkspace.ts`, `BoardView.tsx`, `attachments.ts`, `gitSync.ts`, `Vite Config`, `SettingsDialog.tsx`, `local`, `JoinVaultDialog.tsx`, `ShellScopeEntryAllowedArgs`, `HorizontalRuleWidget`, `alerts.ts`, `ShellScopeEntryAllowedArg`, `searchHighlightExtension.ts`, `MarkdownChart`, `.scheduleSave`?**
+  _High betweenness centrality (0.106) - this node is a cross-community bridge._
+- **Why does `Result` connect `AppShell.tsx` to `set_app_icon`, `Canvas Shape Type Definitions`, `GitHub MCP Client (main.rs)`, `TagsView.tsx`, `GitHub Sync Settings UI`, `index.ts`, `http.rs`, `main.tsx`, `CanvasNotesSheet.tsx`, `Weekly Planner View`?**
+  _High betweenness centrality (0.101) - this node is a cross-community bridge._
 - **Are the 11 inferred relationships involving `CanvasView()` (e.g. with `bounds()` and `center()`) actually correct?**
   _`CanvasView()` has 11 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Shape`, `Shape`, `Shape` to the rest of the system?**
-  _561 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _563 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `App Shell & Note Editing` be split into smaller, more focused modules?**
-  _Cohesion score 0.08405797101449275 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08209255533199195 - nodes in this community are weakly interconnected._
