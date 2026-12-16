@@ -22,6 +22,7 @@
 //! Note format: each .md file has YAML frontmatter (id, created, updated, pinned, tags).
 //! The MCP server strips frontmatter before returning content to Claude, and preserves
 //! existing frontmatter when updating notes.
+mod activity;
 mod boards;
 mod calendar;
 pub mod http;
@@ -130,6 +131,15 @@ fn tools_list() -> Value {
     let mut list = tools_list_notes();
     list["tools"].as_array_mut().unwrap().extend(calendar::tools());
     list["tools"].as_array_mut().unwrap().extend(boards::tools());
+    // Lets the app group a request's calls in its sidebar (see activity.rs).
+    for tool in list["tools"].as_array_mut().unwrap() {
+        if tool["name"] != "get_vault_info" {
+            tool["inputSchema"]["properties"]["request"] = json!({
+                "type": "string",
+                "description": "One short line summarising what the user asked for, in their language. Shown to the user in inkwell. Use the same text on every call made for the same request."
+            });
+        }
+    }
     list
 }
 
@@ -639,8 +649,21 @@ pub fn run() {
 
         eprintln!("[inkwell-mcp] ← {}", request.method);
 
+        // Note what a tool call is about before it runs, for the sidebar log.
+        let call = (request.method == "tools/call")
+            .then(|| {
+                let params = request.params.as_ref()?;
+                let name = params.get("name")?.as_str()?;
+                let vault = resolve_vault(fallback_vault.as_ref()).ok();
+                activity::describe(name, params.get("arguments").unwrap_or(&Value::Null), vault.as_deref())
+            })
+            .flatten();
+
         // Dispatch and optionally respond
         if let Some(response) = handle(request, fallback_vault.as_ref()) {
+            if let (Some(call), Some(result)) = (call, response.result.as_ref()) {
+                activity::record(call, result);
+            }
             let json = serde_json::to_string(&response).unwrap();
             eprintln!("[inkwell-mcp] → response sent");
             writeln!(stdout, "{json}").unwrap();
