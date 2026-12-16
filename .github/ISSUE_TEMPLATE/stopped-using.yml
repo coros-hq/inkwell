@@ -1,0 +1,16 @@
+name: I tried inkwell and stopped
+description: Tell us what did not work for you
+title: "I tried inkwell and stopped: "
+body:
+  - type: textarea
+    id: before
+    attributes:
+      label: What did you use before?
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: What made you stop?
+    validations:
+      required: true
