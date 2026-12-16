@@ -28,3 +28,8 @@ dist-ssr
 test-results/
 playwright-report/
 blob-report/
+
+# Generated
+*.tsbuildinfo
+graphify-out/
+.impeccable/
