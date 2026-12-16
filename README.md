@@ -12,7 +12,6 @@
   [Website](https://inkwell-website-five.vercel.app/)
 </div>
 
-<!-- TODO: add docs/screenshots/hero.png (main window) -->
 ![inkwell main window](docs/screenshots/hero.png)
 
 ## Why inkwell
@@ -22,8 +21,7 @@
 - **Works with Claude.** Claude Desktop can read and write your notes through MCP.
 - **More than notes.** Kanban boards, a calendar and a canvas are built in (turn on calendar and canvas in Settings → Features).
 
-<!-- TODO: add docs/screenshots/board.png (Kanban board) -->
-![Kanban board](docs/screenshots/board.png)
+![The note list and editor in a second theme](docs/screenshots/themes.png)
 
 ## Download
 
@@ -63,8 +61,9 @@ Try asking:
 - "Search my notes for the launch plan and summarise what is still open."
 - "Turn the action items in my meeting note into tasks on my Work board."
 
-<!-- TODO: add docs/screenshots/claude.png (Claude working with a vault) -->
+<!-- TODO: add docs/screenshots/claude.png (Claude working with a vault), then uncomment:
 ![Claude working with inkwell](docs/screenshots/claude.png)
+-->
 
 ## Features
 
