@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { LayoutDashboard } from 'lucide-react'
 import { InterfaceSection } from './InterfaceSection'
+import { AppIconPicker } from './AppIconPicker'
 import { SettingRow, ToggleSwitch } from './SettingsControls'
 import { getVersion } from '@tauri-apps/api/app'
 import { invoke } from '@tauri-apps/api/core'
@@ -365,6 +366,8 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
                 </div>
               </SettingRow>
             )}
+
+            <AppIconPicker />
           </>
         )}
 

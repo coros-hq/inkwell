@@ -10,8 +10,8 @@
     "semantic_hash": "a4038619f5414c01f04abbbdd4730820"
   },
   "package.json": {
-    "mtime": 1797327623.0305166,
-    "ast_hash": "8618df28a315cf2f6b0f26d7ad360cf6",
+    "mtime": 1797370873.039175,
+    "ast_hash": "14eb8d839d70a63d8390763df8a249c9",
     "semantic_hash": ""
   },
   "postcss.config.js": {
@@ -65,8 +65,8 @@
     "semantic_hash": ""
   },
   "src-tauri/src/lib.rs": {
-    "mtime": 1797118704.9175932,
-    "ast_hash": "4652feec43722eba71cf32a80d682658",
+    "mtime": 1797417029.3980691,
+    "ast_hash": "0a112bd5017a9654c8bccc2023167010",
     "semantic_hash": ""
   },
   "src-tauri/src/main.rs": {
@@ -75,8 +75,8 @@
     "semantic_hash": ""
   },
   "src-tauri/tauri.conf.json": {
-    "mtime": 1797327623.0307093,
-    "ast_hash": "9359805627463e929cd4dc6c115201d7",
+    "mtime": 1797370873.0394814,
+    "ast_hash": "ffc24b92b76e278daac8a66e93e0decb",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -225,8 +225,8 @@
     "semantic_hash": ""
   },
   "src/components/settings/SettingsDialog.tsx": {
-    "mtime": 1797327085.0903063,
-    "ast_hash": "56352559979e48630ea07141fed65014",
+    "mtime": 1797417029.420624,
+    "ast_hash": "be0449274dc1eaa35cc124fded605e4f",
     "semantic_hash": ""
   },
   "src/components/settings/ThemeEditor.tsx": {
@@ -260,8 +260,8 @@
     "semantic_hash": ""
   },
   "src/components/shared/SearchOverlay.tsx": {
-    "mtime": 1792772296.4050667,
-    "ast_hash": "00110d12e0047d28a63993a993525f78",
+    "mtime": 1797417245.5642962,
+    "ast_hash": "0ddbaa9686141037977f6ad9c7bfe4e5",
     "semantic_hash": ""
   },
   "src/components/shared/TagChip.tsx": {
@@ -360,8 +360,8 @@
     "semantic_hash": ""
   },
   "src/main.tsx": {
-    "mtime": 1796848124.3390622,
-    "ast_hash": "859e7dfe27569d92646ed60d4f1f5be0",
+    "mtime": 1797417029.4208224,
+    "ast_hash": "93aaa48ea1c71e8d5a4157e020461a32",
     "semantic_hash": ""
   },
   "src/store/useAppStore.ts": {
@@ -405,8 +405,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797327623.0284035,
-    "ast_hash": "9f3938bd7bd3c7c04435d3b8d7913da6",
+    "mtime": 1797370873.0401301,
+    "ast_hash": "1a94979b87faa2184c85b1ff9dcf2d68",
     "semantic_hash": ""
   },
   "canvas-feature-design.md": {
@@ -1542,6 +1542,66 @@
   "public/fonts/Inter-LICENSE.txt": {
     "mtime": 1796992830.0918722,
     "ast_hash": "082d8cc7db39783f598b7eda8c911f9d",
+    "semantic_hash": ""
+  },
+  "scripts/make-app-icons.py": {
+    "mtime": 1797417028.8862865,
+    "ast_hash": "4502cee59b8d98c3068bb1ee95eff35b",
+    "semantic_hash": ""
+  },
+  "src-tauri/src/app_icon.rs": {
+    "mtime": 1797417029.4012368,
+    "ast_hash": "7b98a914d5ac4af46801e1ce5648444b",
+    "semantic_hash": ""
+  },
+  "src/components/settings/AppIconPicker.tsx": {
+    "mtime": 1797417029.4048254,
+    "ast_hash": "40f1bc5e5d0de99f5cb3b3731d9b90c1",
+    "semantic_hash": ""
+  },
+  "src/lib/appIcon.ts": {
+    "mtime": 1797417029.4030633,
+    "ast_hash": "4f14dffcef745e2525cf8747c6ca925d",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/variants/blueprint.png": {
+    "mtime": 1797417029.2027376,
+    "ast_hash": "693aeae509b19692b030659ea5194564",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/variants/classic.png": {
+    "mtime": 1797417029.067825,
+    "ast_hash": "69a5676893be7b0a97946c876a132b96",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/variants/forest.png": {
+    "mtime": 1797417029.1562817,
+    "ast_hash": "eaa66bbdf5e443485894f47d52840660",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/variants/gold.png": {
+    "mtime": 1797417029.2252622,
+    "ast_hash": "9ffef611fb60c67efe8ef0a428605c95",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/variants/midnight.png": {
+    "mtime": 1797417029.1118772,
+    "ast_hash": "c12f127b2db2b8c93fdb902c29e5d89d",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/variants/paper.png": {
+    "mtime": 1797417029.09003,
+    "ast_hash": "530d5c1e9caf787539ea61dec7535bf4",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/variants/sunset.png": {
+    "mtime": 1797417029.1344564,
+    "ast_hash": "58cc9cbe1fb5acc12b1497f51aabbd26",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/variants/violet.png": {
+    "mtime": 1797417029.1790268,
+    "ast_hash": "31185a63af4ec95764879a4708679f5e",
     "semantic_hash": ""
   }
 }

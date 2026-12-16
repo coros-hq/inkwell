@@ -4,7 +4,7 @@ resolver = "2"
 
 [package]
 name = "inkwell"
-version = "3.2.1"
+version = "3.2.2"
 description = "A Tauri App"
 authors = ["you"]
 edition = "2021"
@@ -17,7 +17,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = ["macos-private-api", "protocol-asset", "tray-icon"] }
+tauri = { version = "2", features = ["macos-private-api", "protocol-asset", "tray-icon", "image-png"] }
 tauri-plugin-fs = { version = "2", features = ["watch"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-shell = "2"
@@ -36,7 +36,7 @@ getrandom = "0.3"
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = "0.6"
 objc2 = "0.6"
-objc2-app-kit = { version = "0.3", features = ["NSColor", "NSColorSpace"] }
+objc2-app-kit = { version = "0.3", features = ["NSApplication", "NSColor", "NSColorSpace", "NSImage", "NSResponder"] }
 objc2-event-kit = { version = "0.3", features = ["EKEvent", "EKCalendar", "EKEventStore", "EKSource", "EKObject", "EKCalendarItem", "EKTypes", "EKAlarm", "block2", "objc2-app-kit"] }
 objc2-foundation = "0.3"
 window-vibrancy = "0.7"

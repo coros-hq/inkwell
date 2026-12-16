@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { CalendarDays, FileText, Search, X, Command, Hash } from 'lucide-react'
+import { CalendarDays, FileText, Search, X, Command, Hash, PenTool } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
+import { useDrawingsStore } from '../../store/useDrawingsStore'
 import { SHORTCUT_DEFS, formatCombo } from '../../lib/shortcuts'
 import { cn } from '../../lib/utils'
 import { TagChip } from './TagChip'
@@ -22,6 +23,7 @@ type Entry =
   | { kind: 'command'; id: string; label: string; description: string; combo: string; runnable: boolean }
   | { kind: 'note'; id: string }
   | { kind: 'event'; id: string }
+  | { kind: 'canvas'; id: string }
 
 // Re-fires a shortcut as a keydown on window, so it runs through the same handler a real keypress would.
 function runCombo(combo: string) {
@@ -34,7 +36,8 @@ function runCombo(combo: string) {
 }
 
 export function SearchOverlay() {
-  const { searchOpen, searchQuery, setSearchOpen, setSearchQuery, searchMode, setSearchMode, shortcuts, tagDefs, notes, selectNote, folderMeta, calendarEnabled, calendarEvents, openCalendarEvent } = useAppStore()
+  const { searchOpen, searchQuery, setSearchOpen, setSearchQuery, searchMode, setSearchMode, shortcuts, tagDefs, notes, selectNote, folderMeta, calendarEnabled, calendarEvents, openCalendarEvent, canvasEnabled, canvasLinkedVaultPath, setActiveView } = useAppStore()
+  const drawings = useDrawingsStore(s => s.drawings)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const [cursor, setCursor] = useState(0)
@@ -48,6 +51,13 @@ export function SearchOverlay() {
       setTimeout(() => inputRef.current?.focus(), 50)
     }
   }, [searchOpen, searchMode])
+
+  // The canvas list is normally read when the canvas is first opened; search needs it sooner.
+  useEffect(() => {
+    if (!searchOpen || !canvasEnabled) return
+    const store = useDrawingsStore.getState()
+    if (!store.loaded || store.linkedVault !== canvasLinkedVaultPath) void store.init(canvasLinkedVaultPath)
+  }, [searchOpen, canvasEnabled, canvasLinkedVaultPath])
 
   useEffect(() => { setCursor(0) }, [searchQuery, searchMode, searchOpen])
   useEffect(() => {
@@ -91,6 +101,10 @@ export function SearchOverlay() {
     ? calendarEvents.filter(e => e.title.toLowerCase().includes(raw) || (e.notes ?? '').toLowerCase().includes(raw)).slice(0, 8)
     : []
 
+  const canvasResults = raw && !tagOnly && canvasEnabled
+    ? drawings.filter(d => d.title.toLowerCase().includes(raw)).slice(0, 8)
+    : []
+
   const cmdQuery = raw.split(/\s+/).filter(Boolean)
   const commandEntries: Entry[] = commandMode
     ? [
@@ -102,7 +116,11 @@ export function SearchOverlay() {
     : []
   const entries: Entry[] = commandMode
     ? commandEntries
-    : [...filtered.map((n): Entry => ({ kind: 'note', id: n.id })), ...eventResults.map((ev): Entry => ({ kind: 'event', id: ev.id }))]
+    : [
+        ...filtered.map((n): Entry => ({ kind: 'note', id: n.id })),
+        ...canvasResults.map((d): Entry => ({ kind: 'canvas', id: d.id })),
+        ...eventResults.map((ev): Entry => ({ kind: 'event', id: ev.id })),
+      ]
   const activeIdx = Math.min(cursor, Math.max(entries.length - 1, 0))
 
   const activate = (en: Entry | undefined) => {
@@ -110,6 +128,7 @@ export function SearchOverlay() {
     close()
     if (en.kind === 'note') selectNote(en.id)
     else if (en.kind === 'event') openCalendarEvent(en.id)
+    else if (en.kind === 'canvas') { useDrawingsStore.getState().setActive(en.id); setActiveView('canvas') }
     else if (en.runnable) {
       if (en.id === 'search') { setSearchMode('notes'); setSearchOpen(true); return }
       setTimeout(() => runCombo(en.combo), 0)
@@ -186,7 +205,7 @@ export function SearchOverlay() {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder={commandMode ? 'Find a shortcut or command...' : tagMode ? 'Search by tag only...' : 'Search notes...'}
+            placeholder={commandMode ? 'Find a shortcut or command...' : tagMode ? 'Search by tag only...' : canvasEnabled ? 'Search notes and canvases...' : 'Search notes...'}
             className="flex-1 h-12 bg-transparent text-sm font-sans text-foreground placeholder:text-muted-foreground outline-none border-0"
           />
           {searchQuery && (
@@ -277,6 +296,28 @@ export function SearchOverlay() {
                   </button>
                 )
               })}
+              {canvasResults.length > 0 && (
+                <>
+                  <p className="text-[10px] uppercase tracking-widest text-tertiary px-4 py-2">Canvases</p>
+                  {canvasResults.map(drawing => {
+                    idx++
+                    const active = idx === activeIdx
+                    const i = idx
+                    return (
+                      <button
+                        key={drawing.id}
+                        data-active={active}
+                        className={rowCls(active)}
+                        onMouseMove={() => setCursor(i)}
+                        onClick={() => activate({ kind: 'canvas', id: drawing.id })}
+                      >
+                        <PenTool className="w-4 h-4 text-muted-foreground shrink-0" />
+                        <p className="min-w-0 text-sm text-foreground truncate">{highlight(drawing.title)}</p>
+                      </button>
+                    )
+                  })}
+                </>
+              )}
               {eventResults.length > 0 && (
                 <>
                   <p className="text-[10px] uppercase tracking-widest text-tertiary px-4 py-2">Calendar</p>

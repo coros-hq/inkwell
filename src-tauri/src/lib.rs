@@ -2,6 +2,7 @@
 use window_vibrancy::{apply_vibrancy, clear_vibrancy, NSVisualEffectMaterial, NSVisualEffectState};
 
 mod claude_mcp;
+mod app_icon;
 mod chatgpt_mcp;
 mod mac_calendar;
 
@@ -12,6 +13,7 @@ use tauri::{Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 const MAIN_LABEL: &str = "main";
 const QUICK_NOTE_LABEL: &str = "quick-note";
 const WIDGET_LABEL: &str = "widget";
+const TRAY_ID: &str = "main";
 /// Side of the (transparent, square) widget window in logical pixels; the visible
 /// disc is drawn inside it by src/components/widget/QuickWidget.tsx.
 const WIDGET_SIZE: f64 = 360.0;
@@ -431,7 +433,7 @@ pub fn run() {
     }
 
     builder
-        .invoke_handler(tauri::generate_handler![open_quick_note, set_widget_shortcut, data_root_path, set_vibrancy, list_system_fonts, is_portable, claude_mcp_status, claude_mcp_set_enabled, chatgpt_mcp_status, chatgpt_mcp_set_enabled, chatgpt_mcp_regenerate_token, mac_calendar::mac_calendar_status, mac_calendar::mac_calendar_request_access, mac_calendar::mac_calendar_list, mac_calendar::mac_calendar_ensure_inkwell, mac_calendar::mac_calendar_fetch, mac_calendar::mac_calendar_upsert, mac_calendar::mac_calendar_delete])
+        .invoke_handler(tauri::generate_handler![open_quick_note, set_widget_shortcut, data_root_path, set_vibrancy, app_icon::set_app_icon, list_system_fonts, is_portable, claude_mcp_status, claude_mcp_set_enabled, chatgpt_mcp_status, chatgpt_mcp_set_enabled, chatgpt_mcp_regenerate_token, mac_calendar::mac_calendar_status, mac_calendar::mac_calendar_request_access, mac_calendar::mac_calendar_list, mac_calendar::mac_calendar_ensure_inkwell, mac_calendar::mac_calendar_fetch, mac_calendar::mac_calendar_upsert, mac_calendar::mac_calendar_delete])
         .setup(|app| {
             // A portable copy must not write into Claude Desktop's config (outside its folder)
             // unprompted; the Claude settings toggle still works if the user wants it.
@@ -493,7 +495,7 @@ pub fn run() {
                     .items(&[&open_item, &widget_item, &new_note_item, &separator, &quit_item])
                     .build()?;
 
-                TrayIconBuilder::new()
+                TrayIconBuilder::with_id(TRAY_ID)
                     .icon(app.default_window_icon().unwrap().clone())
                     .menu(&tray_menu)
                     .tooltip("inkwell")
