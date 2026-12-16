@@ -101,6 +101,9 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: inkwell ${{ github.ref_name }}
           releaseBody: |
+            ## What's new
+            _Write a short note here before publishing this draft._
+
             ## Downloads
             | Platform | File |
             |----------|------|
