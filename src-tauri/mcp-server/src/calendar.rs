@@ -10,7 +10,7 @@ use std::path::PathBuf;
 
 const APP_IDENTIFIER: &str = "com.ayphone.inkwell";
 
-fn calendar_path() -> Result<PathBuf, String> {
+pub(crate) fn calendar_path() -> Result<PathBuf, String> {
     // A portable copy keeps calendar.json in its own data folder.
     if let Some(dir) = std::env::var_os("INKWELL_DATA_DIR").filter(|d| !d.is_empty()) {
         return Ok(PathBuf::from(dir).join("config").join("calendar.json"));
@@ -32,6 +32,13 @@ fn calendar_path() -> Result<PathBuf, String> {
         .map(PathBuf::from)
         .map_or_else(|| home().map(|h| h.join(".local/share")), Ok)?;
     Ok(base.join(APP_IDENTIFIER).join("calendar.json"))
+}
+
+/// Title of an event, for the activity log.
+pub(crate) fn title_of(id: &str) -> Option<String> {
+    let events = load(&calendar_path().ok()?).ok()?;
+    let event = events.iter().find(|e| str_arg(e, "id") == Some(id))?;
+    str_arg(event, "title").map(str::to_string)
 }
 
 fn load(path: &PathBuf) -> Result<Vec<Value>, String> {

@@ -171,6 +171,10 @@
   "169": "Disk",
   "170": "interface.spec.ts",
   "171": "canvas-minimap.spec.ts",
+  "172": "DataTableWidget",
   "173": "images.spec.ts",
+  "174": "RefEmbedWidget",
+  "175": "remarkChartCodeBlocks",
+  "176": "remarkMathCodeBlocks",
   "177": "ShellScopeEntryAllowedArgs"
 }

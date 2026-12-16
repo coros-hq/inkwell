@@ -10,8 +10,8 @@
     "semantic_hash": "a4038619f5414c01f04abbbdd4730820"
   },
   "package.json": {
-    "mtime": 1797370873.039175,
-    "ast_hash": "14eb8d839d70a63d8390763df8a249c9",
+    "mtime": 1797417386.6851783,
+    "ast_hash": "6370e286d440e95499e136d8bc433708",
     "semantic_hash": ""
   },
   "postcss.config.js": {
@@ -75,8 +75,8 @@
     "semantic_hash": ""
   },
   "src-tauri/tauri.conf.json": {
-    "mtime": 1797370873.0394814,
-    "ast_hash": "ffc24b92b76e278daac8a66e93e0decb",
+    "mtime": 1797417386.685518,
+    "ast_hash": "83cee2ad1131fe4bf54dd800079537c5",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -210,8 +210,8 @@
     "semantic_hash": ""
   },
   "src/components/layout/Sidebar.tsx": {
-    "mtime": 1797246345.1690598,
-    "ast_hash": "1f3ceccc335305d5c26b45f5898ac5e4",
+    "mtime": 1797424642.2292764,
+    "ast_hash": "af40b4e4c2a3a99e87cdd647c4845d43",
     "semantic_hash": ""
   },
   "src/components/quicknote/QuickNoteCapture.tsx": {
@@ -385,12 +385,12 @@
     "semantic_hash": ""
   },
   "tsconfig.json": {
-    "mtime": 1782980448.8152885,
+    "mtime": 1797424544.517788,
     "ast_hash": "468c4a26d22e95a911cbe5ff0ed9ca27",
     "semantic_hash": "468c4a26d22e95a911cbe5ff0ed9ca27"
   },
   "tsconfig.node.json": {
-    "mtime": 1782980448.815345,
+    "mtime": 1797424544.517876,
     "ast_hash": "767b2e9abe6452170cdc399ca052cfbc",
     "semantic_hash": "767b2e9abe6452170cdc399ca052cfbc"
   },
@@ -400,17 +400,17 @@
     "semantic_hash": "eb50d0d81f864da866775970c3d69592"
   },
   ".github/workflows/release.yml": {
-    "mtime": 1797326260.8446414,
+    "mtime": 1797424544.3121655,
     "ast_hash": "9a7fb1928d4b07c2c8b9df1095cd6554",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797370873.0401301,
-    "ast_hash": "1a94979b87faa2184c85b1ff9dcf2d68",
+    "mtime": 1797424544.313139,
+    "ast_hash": "fd3637c906a78ff2be40770b0f42e420",
     "semantic_hash": ""
   },
   "canvas-feature-design.md": {
-    "mtime": 1782980448.8035576,
+    "mtime": 1797424544.3134928,
     "ast_hash": "664c22557460577505b233b95a88b18d",
     "semantic_hash": "664c22557460577505b233b95a88b18d"
   },
@@ -430,7 +430,7 @@
     "semantic_hash": "3080b0c3b84da06fe3d85eec1444cd33"
   },
   "table-test.html": {
-    "mtime": 1782980448.8151913,
+    "mtime": 1797424544.5176613,
     "ast_hash": "d38cc9aa124734da429370570b51bcef",
     "semantic_hash": "d38cc9aa124734da429370570b51bcef"
   },
@@ -970,12 +970,12 @@
     "semantic_hash": ""
   },
   "vite.config.d.ts": {
-    "mtime": 1792264180.0285883,
+    "mtime": 1797424544.5190017,
     "ast_hash": "aefc2760caca78cf2c39de5e83c95b02",
     "semantic_hash": ""
   },
   "vite.config.js": {
-    "mtime": 1792264179.9958875,
+    "mtime": 1797424544.5191534,
     "ast_hash": "7cb8d2d24a2cdb5a26c26a6855fc6b0b",
     "semantic_hash": ""
   },
@@ -1045,8 +1045,8 @@
     "semantic_hash": ""
   },
   "src-tauri/mcp-server/src/lib.rs": {
-    "mtime": 1794846561.6609185,
-    "ast_hash": "df02e253ee7ee0ee4540d5605133a329",
+    "mtime": 1797424600.3862882,
+    "ast_hash": "d2be4f5ef1b98eb365072e5a77ce5d47",
     "semantic_hash": ""
   },
   "src-tauri/src/claude_mcp.rs": {
@@ -1055,8 +1055,8 @@
     "semantic_hash": ""
   },
   "src-tauri/mcp-server/src/calendar.rs": {
-    "mtime": 1794229565.1567426,
-    "ast_hash": "eb1bb5c866ff750cf8c223aeb4944fa2",
+    "mtime": 1797424600.386812,
+    "ast_hash": "edde81dc6193cdeb706c4d4cb6643bbf",
     "semantic_hash": ""
   },
   "src/components/editor/NoteTagsMenu.tsx": {
@@ -1065,8 +1065,8 @@
     "semantic_hash": ""
   },
   "src-tauri/mcp-server/src/boards.rs": {
-    "mtime": 1793351264.1065938,
-    "ast_hash": "150ab6af3a95054c5952a0f47dfa30f2",
+    "mtime": 1797424600.3871834,
+    "ast_hash": "d8534be5530ab605000941cd254d17a0",
     "semantic_hash": ""
   },
   "src/components/shared/TagPicker.tsx": {
@@ -1485,7 +1485,7 @@
     "semantic_hash": ""
   },
   ".impeccable/config.json": {
-    "mtime": 1797118108.3262246,
+    "mtime": 1797424544.3128467,
     "ast_hash": "aa571eaf755594c5a0ee364c66de4524",
     "semantic_hash": ""
   },
@@ -1602,6 +1602,26 @@
   "src-tauri/icons/variants/violet.png": {
     "mtime": 1797417029.1790268,
     "ast_hash": "31185a63af4ec95764879a4708679f5e",
+    "semantic_hash": ""
+  },
+  "e2e/claude-activity.spec.ts": {
+    "mtime": 1797424642.2546432,
+    "ast_hash": "414086ccff2fdbeeabb4b50dfbaac247",
+    "semantic_hash": ""
+  },
+  "src-tauri/mcp-server/src/activity.rs": {
+    "mtime": 1797424600.3655915,
+    "ast_hash": "39fa31ed85777afb78e01e1a3c8314d4",
+    "semantic_hash": ""
+  },
+  "src/components/layout/ClaudeActivity.tsx": {
+    "mtime": 1797424645.566385,
+    "ast_hash": "50f7e7764fd1cd9a05ac5553b71b385b",
+    "semantic_hash": ""
+  },
+  "src/lib/claudeActivity.ts": {
+    "mtime": 1797424642.2081378,
+    "ast_hash": "f16be826c6da76faf0585fe5ce590859",
     "semantic_hash": ""
   }
 }
