@@ -21,7 +21,27 @@
 - **Works with Claude.** Claude Desktop can read and write your notes through MCP.
 - **More than notes.** Kanban boards, a calendar and a canvas are built in (turn on calendar and canvas in Settings → Features).
 
-![The note list and editor in a second theme](docs/screenshots/themes.png)
+## Themes
+
+16 built-in themes, plus a theme editor for your own. Here are some of the dark ones; click to enlarge.
+
+<table>
+  <tr>
+    <td align="center" width="33%"><a href="docs/screenshots/themes/midnight.png"><img src="docs/screenshots/themes/midnight.png" alt="inkwell in the Midnight theme" /></a><br /><sub>Midnight</sub></td>
+    <td align="center" width="33%"><a href="docs/screenshots/themes/ink.png"><img src="docs/screenshots/themes/ink.png" alt="inkwell in the Ink theme" /></a><br /><sub>Ink</sub></td>
+    <td align="center" width="33%"><a href="docs/screenshots/themes/solarized_osaka.png"><img src="docs/screenshots/themes/solarized_osaka.png" alt="inkwell in the Solarized Osaka theme" /></a><br /><sub>Solarized Osaka</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="docs/screenshots/themes/forest.png"><img src="docs/screenshots/themes/forest.png" alt="inkwell in the Forest theme" /></a><br /><sub>Forest</sub></td>
+    <td align="center" width="33%"><a href="docs/screenshots/themes/dusk.png"><img src="docs/screenshots/themes/dusk.png" alt="inkwell in the Dusk theme" /></a><br /><sub>Dusk</sub></td>
+    <td align="center" width="33%"><a href="docs/screenshots/themes/catppuccin_mocha.png"><img src="docs/screenshots/themes/catppuccin_mocha.png" alt="inkwell in the Catppuccin Mocha theme" /></a><br /><sub>Catppuccin Mocha</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="docs/screenshots/themes/gruvbox.png"><img src="docs/screenshots/themes/gruvbox.png" alt="inkwell in the Gruvbox theme" /></a><br /><sub>Gruvbox</sub></td>
+    <td align="center" width="33%"><a href="docs/screenshots/themes/noir_ember.png"><img src="docs/screenshots/themes/noir_ember.png" alt="inkwell in the Noir Ember theme" /></a><br /><sub>Noir Ember</sub></td>
+    <td align="center" width="33%"><a href="docs/screenshots/themes/onyx.png"><img src="docs/screenshots/themes/onyx.png" alt="inkwell in the Onyx theme" /></a><br /><sub>Onyx</sub></td>
+  </tr>
+</table>
 
 ## Download
 
