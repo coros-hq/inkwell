@@ -14,6 +14,7 @@ export const APP_ICONS = [
   ['violet', 'Violet'],
   ['blueprint', 'Blueprint'],
   ['gold', 'Gold'],
+  ['solarized', 'Solarized'],
 ].map(([id, name]) => ({ id, name, src: images[`../../src-tauri/icons/variants/${id}.png`] }))
 
 const KEY = 'inkwell-app-icon'

@@ -15,6 +15,7 @@ STYLES = {
     "violet": ("#8b6cf0", "#4527a0", "#ffffff"),
     "blueprint": ("#2b7fd4", "#14508f", "#ffffff"),
     "gold": ("#26231d", "#0f0e0c", "#e6b85c"),
+    "solarized": ("#0a4553", "#002b36", "#2aa198"),
 }
 
 src = Image.open("src-tauri/icons/icon.icns")

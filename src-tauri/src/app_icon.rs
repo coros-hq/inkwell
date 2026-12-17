@@ -14,7 +14,7 @@ fn icon_bytes(id: &str) -> Option<&'static [u8]> {
             }
         };
     }
-    icons!("classic", "paper", "midnight", "sunset", "forest", "violet", "blueprint", "gold")
+    icons!("classic", "paper", "midnight", "sunset", "forest", "violet", "blueprint", "gold", "solarized")
 }
 
 /// A sync command on purpose: it runs on the main thread, which AppKit requires.
@@ -55,7 +55,7 @@ pub fn set_app_icon(app: tauri::AppHandle, id: String) -> Result<(), String> {
 mod tests {
     #[test]
     fn every_style_is_a_readable_image() {
-        for id in ["classic", "paper", "midnight", "sunset", "forest", "violet", "blueprint", "gold"] {
+        for id in ["classic", "paper", "midnight", "sunset", "forest", "violet", "blueprint", "gold", "solarized"] {
             let bytes = super::icon_bytes(id).expect(id);
             assert!(tauri::image::Image::from_bytes(bytes).is_ok(), "{id}");
         }

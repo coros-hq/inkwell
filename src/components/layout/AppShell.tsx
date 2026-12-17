@@ -39,10 +39,18 @@ import { UploadProgress } from '../shared/UploadProgress'
 import { useUiStore } from '../../store/useUiStore'
 import { uiRootProps } from '../../lib/uiRootProps'
 import { JoinVaultDialog } from '../settings/JoinVaultDialog'
+import { FeedbackDialog } from '../shared/FeedbackDialog'
+import { markFeedbackAsked } from '../../lib/feedbackPrompt'
 
 export function AppShell() {
   const { activeView, setActiveView, setSearchOpen, vaultPath, openVault, toggleSidebar, sidebarOpen, focusMode, noteSidebarMode, sidebarGlass, bodyGlass, openExternalNote, createNote, createFolder, openPrompt, checkForUpdates, settingsOpen } = useAppStore()
   const [onboarding, setOnboarding] = useState(shouldShowOnboarding)
+  // A first-time user hasn't used Inkwell yet, so there's nothing to give
+  // feedback on: skip the one-time feedback prompt for them.
+  useEffect(() => {
+    if (onboarding) markFeedbackAsked()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   useEffect(() => {
     const show = () => setOnboarding(true)
     window.addEventListener(SHOW_ONBOARDING_EVENT, show)
@@ -439,6 +447,7 @@ export function AppShell() {
       <ShareVaultDialog open={shareOpen} onClose={() => setShareOpen(false)} />
       <UploadProgress />
       <JoinVaultDialog open={joinOpen} onClose={() => setJoinOpen(false)} />
+      <FeedbackDialog />
     </div>
   )
 }
