@@ -52,6 +52,14 @@ pub fn describe(tool: &str, args: &Value, vault: Option<&Path>) -> Option<Call> 
                 target = resolve_note_path(vault, path).to_string_lossy().into_owned();
             }
         }
+        "move_note" => {
+            let to = arg("to");
+            label = Path::new(to).file_stem().and_then(|s| s.to_str()).unwrap_or(to).to_string();
+            if let Some(vault) = vault {
+                kind = Some("note");
+                target = resolve_note_path(vault, to).to_string_lossy().into_owned();
+            }
+        }
         "search_notes" => label = arg("query").to_string(),
         "list_notes" => label = arg("folder").to_string(),
         "create_calendar_event" | "update_calendar_event" | "delete_calendar_event" => {

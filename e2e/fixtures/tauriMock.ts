@@ -236,7 +236,7 @@ export function installTauriMock({ vaultPath, files, platform, portableRoot, ope
     if (openVault) localStorage.setItem('inkwell-last-vault', vaultPath)
     localStorage.setItem('inkwell-updates-disabled', 'true')
     localStorage.setItem('inkwell-onboarded', 'true')
-    localStorage.setItem('inkwell-feedback-asked', 'true')
+    localStorage.setItem('inkwell-feedback-asked', String(Date.now()))
   } catch { /* storage unavailable */ }
 
   ;(window as any).__e2e = {

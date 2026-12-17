@@ -62,6 +62,7 @@ const VERBS: Record<string, [done: string, failed: string]> = {
   read_note: ['Read', 'read'],
   create_note: ['Created', 'create'],
   update_note: ['Updated', 'update'],
+  move_note: ['Moved', 'move'],
   search_notes: ['Searched', 'search'],
   list_notes: ['Listed notes', 'list notes'],
   list_calendar_events: ['Checked the calendar', 'check the calendar'],

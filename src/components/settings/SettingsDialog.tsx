@@ -1330,7 +1330,7 @@ function ClaudeSection() {
       <div className="space-y-1">
         <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Tools Claude gets</p>
         <p className="text-xs text-muted-foreground font-mono">
-          get_vault_info, list_notes, read_note, create_note, update_note, search_notes,
+          get_vault_info, list_notes, read_note, create_note, update_note, move_note, search_notes,
           list_calendar_events, create_calendar_event, update_calendar_event, delete_calendar_event
         </p>
       </div>

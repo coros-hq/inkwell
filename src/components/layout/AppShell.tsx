@@ -46,7 +46,7 @@ export function AppShell() {
   const { activeView, setActiveView, setSearchOpen, vaultPath, openVault, toggleSidebar, sidebarOpen, focusMode, noteSidebarMode, sidebarGlass, bodyGlass, openExternalNote, createNote, createFolder, openPrompt, checkForUpdates, settingsOpen } = useAppStore()
   const [onboarding, setOnboarding] = useState(shouldShowOnboarding)
   // A first-time user hasn't used Inkwell yet, so there's nothing to give
-  // feedback on: skip the one-time feedback prompt for them.
+  // feedback on: skip the feedback prompt for them today (it comes back in 24h).
   useEffect(() => {
     if (onboarding) markFeedbackAsked()
   // eslint-disable-next-line react-hooks/exhaustive-deps

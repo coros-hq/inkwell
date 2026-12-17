@@ -70,11 +70,21 @@ Installed copies check for updates. The portable build does not; replace `inkwel
 
 Claude can:
 
-- **Notes:** list, search, read, create and overwrite them
+- **Notes:** list, search, read, create, overwrite, move and rename them
 - **Calendar:** list, create, update and delete events
 - **Boards:** create, rename and delete boards; create, edit, move, comment on and delete tasks
 
-Claude **cannot move, rename or delete notes** through these tools.
+Claude can move and rename notes within the vault (never overwriting), but **cannot delete them** through these tools. Links written as `[[Note name]]` are not rewritten when a note moves.
+
+### The `inkwell-note` skill
+
+inkwell sends Claude a short set of rules over MCP (check the vault first, don't overwrite blindly, link notes, use charts and tables). For fuller guidance on writing, organizing and review workflows, install the skill:
+
+```bash
+cp -R skills/inkwell-note ~/.claude/skills/
+```
+
+Other MCP clients get the short rules automatically; the skill is Claude-specific.
 
 Try asking:
 

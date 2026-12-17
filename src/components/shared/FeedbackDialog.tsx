@@ -2,16 +2,19 @@ import { useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { cn } from '../../lib/utils'
 import { openExternalUrl } from '../../lib/openExternal'
-import { FEEDBACK_URL, markFeedbackAsked, shouldShowFeedbackPrompt } from '../../lib/feedbackPrompt'
+import { FEEDBACK_URL, markFeedbackAsked, markFeedbackGiven, shouldShowFeedbackPrompt } from '../../lib/feedbackPrompt'
 
 /**
- * Blocking, ask-once feedback prompt. It can only be closed through one of its
- * two buttons (no Escape / click-outside), and either answer is remembered.
+ * Blocking feedback prompt, shown at most once every 24 hours until the user agrees to share feedback,
+ * after which it never returns. It can only be
+ * closed through one of its two buttons (no Escape / click-outside). "No thanks"
+ * is remembered for 24 hours.
  */
 export function FeedbackDialog() {
   const [open, setOpen] = useState(shouldShowFeedbackPrompt)
 
   const answer = (giveFeedback: boolean) => {
+    if (giveFeedback) markFeedbackGiven()
     markFeedbackAsked()
     setOpen(false)
     if (giveFeedback) openExternalUrl(FEEDBACK_URL)
@@ -37,7 +40,7 @@ export function FeedbackDialog() {
           </Dialog.Title>
           <Dialog.Description className="text-xs text-muted-foreground mb-5 leading-relaxed">
             Inkwell is built in the open, and your feedback shapes what comes next. Tell us what
-            you like, what's missing, or what got in your way. We'll only ask this once.
+            you like, what's missing, or what got in your way. We'll check in again tomorrow.
           </Dialog.Description>
 
           <div className="flex justify-end gap-2">

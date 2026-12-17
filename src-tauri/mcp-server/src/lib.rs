@@ -12,6 +12,7 @@
 //!   read_note       — read a specific note's content
 //!   create_note     — create a new .md note
 //!   update_note     — overwrite an existing note
+//!   move_note       — move or rename a note within the vault (never overwrites)
 //!   search_notes    — find notes containing a query string
 //!   list/create/update/delete_calendar_event — the app-wide calendar (see calendar.rs)
 //!
@@ -214,6 +215,18 @@ fn tools_list_notes() -> Value {
                             "type": "string",
                             "description": "New markdown content"
                         }
+                    }
+                }
+            },
+            {
+                "name": "move_note",
+                "description": "Move or rename a note inside the active vault. The note keeps its id and content; only its path changes. Both paths must be inside the vault (relative to the vault root, or absolute and under it) and end in .md. Fails if the destination already exists, so it never overwrites. Missing folders are created. Links written as [[Note name]] are NOT rewritten, so tell the user if other notes may link to the old name. Confirm with the user before moving several notes.",
+                "inputSchema": {
+                    "type": "object",
+                    "required": ["from", "to"],
+                    "properties": {
+                        "from": { "type": "string", "description": "Current path of the note, e.g. 'notes.md'" },
+                        "to": { "type": "string", "description": "New path, e.g. 'projects/Hiring pipeline.md'" }
                     }
                 }
             },
@@ -439,6 +452,59 @@ fn handle_update_note(vault: &Path, args: &Value) -> Value {
     }
 }
 
+/// Resolve a path that must stay inside the vault: no `..`, and absolute paths
+/// must already be under the vault root. Moves delete the source, so unlike
+/// create/update they never reach outside the vault.
+fn resolve_in_vault(vault: &Path, path: &str) -> Result<PathBuf, String> {
+    let p = Path::new(path);
+    if p.components().any(|c| matches!(c, std::path::Component::ParentDir)) {
+        return Err(format!("'{path}' must not contain '..'"));
+    }
+    let full = resolve_note_path(vault, path);
+    if !full.starts_with(vault) {
+        return Err(format!("'{path}' is outside the active vault"));
+    }
+    if full.extension().and_then(|e| e.to_str()) != Some("md") {
+        return Err(format!("'{path}' must end in .md"));
+    }
+    Ok(full)
+}
+
+fn handle_move_note(vault: &Path, args: &Value) -> Value {
+    let (Some(from), Some(to)) = (
+        args.get("from").and_then(|v| v.as_str()),
+        args.get("to").and_then(|v| v.as_str()),
+    ) else {
+        return error_content("Missing required arguments: from, to");
+    };
+    let (src, dst) = match (resolve_in_vault(vault, from), resolve_in_vault(vault, to)) {
+        (Ok(a), Ok(b)) => (a, b),
+        (Err(e), _) | (_, Err(e)) => return error_content(e),
+    };
+    if !src.is_file() {
+        return error_content(format!("'{}' does not exist or is not a note.", src.display()));
+    }
+    if src == dst {
+        return error_content("'from' and 'to' are the same path.");
+    }
+    if dst.exists() {
+        return error_content(format!("'{}' already exists. Pick another name; move_note never overwrites.", dst.display()));
+    }
+    if let Some(parent) = dst.parent() {
+        if let Err(e) = fs::create_dir_all(parent) {
+            return error_content(format!("Could not create directories: {e}"));
+        }
+    }
+    match fs::rename(&src, &dst) {
+        Ok(_) => text_content(format!(
+            "Moved note:\n  from: {}\n  to:   {}\nLinks written as [[Note name]] were not rewritten.",
+            src.display(),
+            dst.display()
+        )),
+        Err(e) => error_content(format!("Could not move '{}': {e}", src.display())),
+    }
+}
+
 fn handle_search_notes(vault: &Path, args: &Value) -> Value {
     let Some(query) = args.get("query").and_then(|v| v.as_str()) else {
         return error_content("Missing required argument: query");
@@ -522,6 +588,23 @@ fn resolve_vault(fallback: Option<&PathBuf>) -> Result<PathBuf, String> {
     Err("No valid vault path found. Open a vault in Inkwell first.".to_string())
 }
 
+// ── Server instructions ───────────────────────────────────────────────────────
+
+/// Sent in `initialize` so any MCP client gets the basics without installing the
+/// inkwell-note skill (skills/inkwell-note). Keep it short: every client pays for
+/// it on every session.
+const INSTRUCTIONS: &str = "\
+inkwell notes: plain .md files in a vault folder.
+- Call get_vault_info first and tell the user which vault you are using.
+- update_note replaces the whole body. read_note first, change only what was asked, send back everything else unchanged.
+- Never write frontmatter (id, created, updated, pinned, tags); the server manages it. Send only the markdown body.
+- move_note moves or renames within the vault and never overwrites. You cannot delete notes; tell the user to do that in the app. [[links]] to a moved note are not rewritten.
+- Confirm with the user before bulk edits (more than 3 notes) or any rewrite that removes content.
+- Search before creating, to avoid duplicate notes.
+- Link notes with [[Note name]] or [[Note name|alias]]. Only link notes that exist.
+- Rich blocks are fenced code blocks holding JSON: ```chart (type bar|line|area|pie|donut, labels, datasets), ```table (columns, rows), ```tabs (active, tabs[{id,title,content}]). Copy existing blocks exactly; do not retype them.
+- Pass the optional `request` argument on tool calls: one short line of what the user asked.";
+
 // ── Request dispatcher ────────────────────────────────────────────────────────
 
 fn handle(request: Request, fallback_vault: Option<&PathBuf>) -> Option<Response> {
@@ -535,7 +618,8 @@ fn handle(request: Request, fallback_vault: Option<&PathBuf>) -> Option<Response
             json!({
                 "protocolVersion": "2024-11-05",
                 "serverInfo": { "name": "inkwell-mcp", "version": "0.1.0" },
-                "capabilities": { "tools": {} }
+                "capabilities": { "tools": {} },
+                "instructions": INSTRUCTIONS
             }),
         )),
 
@@ -573,6 +657,7 @@ fn handle(request: Request, fallback_vault: Option<&PathBuf>) -> Option<Response
                 "read_note"      => handle_read_note(&vault, &args),
                 "create_note"    => handle_create_note(&vault, &args),
                 "update_note"    => handle_update_note(&vault, &args),
+                "move_note"      => handle_move_note(&vault, &args),
                 "search_notes"   => handle_search_notes(&vault, &args),
                 unknown => error_content(format!("Unknown tool: {unknown}")),
             };
@@ -672,4 +757,40 @@ pub fn run() {
     }
 
     eprintln!("[inkwell-mcp] stdin closed, shutting down");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn move_note_moves_renames_and_refuses_unsafe_paths() {
+        let vault = std::env::temp_dir().join(format!("inkwell-move-{}", std::process::id()));
+        fs::create_dir_all(&vault).unwrap();
+        fs::write(vault.join("a.md"), "---\nid: x\n---\n\nhi").unwrap();
+        fs::write(vault.join("b.md"), "other").unwrap();
+        let call = |from: &str, to: &str| handle_move_note(&vault, &json!({ "from": from, "to": to }));
+        let is_err = |v: &Value| v["isError"] == true;
+
+        assert!(is_err(&call("a.md", "b.md")), "must not overwrite");
+        assert!(is_err(&call("a.md", "../out.md")), "no ..");
+        assert!(is_err(&call("a.md", "/tmp/out.md")), "no outside vault");
+        assert!(is_err(&call("a.md", "a.txt")), "must end in .md");
+        assert!(is_err(&call("missing.md", "c.md")));
+        assert_eq!(fs::read_to_string(vault.join("b.md")).unwrap(), "other");
+
+        assert!(!is_err(&call("a.md", "projects/Renamed.md")));
+        assert!(!vault.join("a.md").exists());
+        assert_eq!(fs::read_to_string(vault.join("projects/Renamed.md")).unwrap(), "---\nid: x\n---\n\nhi");
+        let _ = fs::remove_dir_all(&vault);
+    }
+
+    #[test]
+    fn initialize_returns_instructions() {
+        let resp = handle_message(json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize" })).unwrap();
+        let text = resp["result"]["instructions"].as_str().expect("instructions missing");
+        assert!(text.contains("get_vault_info"));
+        assert!(text.contains("```chart"));
+        assert!(text.len() < 2000, "instructions should stay short");
+    }
 }

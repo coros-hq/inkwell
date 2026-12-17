@@ -59,6 +59,11 @@ base('accepting the prompt opens feedback and is remembered', async ({ page }) =
   await page.reload()
   await expect(page.getByText('Welcome', { exact: true }).first()).toBeVisible()
   await expect(page.getByTestId('feedback-dialog')).toHaveCount(0)
+  // Agreeing is permanent: even a long-expired 24h timer doesn't bring it back.
+  await page.evaluate(() => localStorage.setItem('inkwell-feedback-asked', String(Date.now() - 30 * 24 * 3600 * 1000)))
+  await page.reload()
+  await expect(page.getByText('Welcome', { exact: true }).first()).toBeVisible()
+  await expect(page.getByTestId('feedback-dialog')).toHaveCount(0)
 })
 
 base('first-time users in onboarding are never asked', async ({ page }) => {
@@ -76,7 +81,7 @@ base('first-time users in onboarding are never asked', async ({ page }) => {
   await expect(page.getByText('Choose a folder to store your notes')).toBeVisible()
   await expect(page.getByTestId('feedback-dialog')).toHaveCount(0)
   // Next launch, with a vault open: still not asked.
-  expect(await page.evaluate(() => localStorage.getItem('inkwell-feedback-asked'))).toBe('true')
+  expect(await page.evaluate(() => Number(localStorage.getItem('inkwell-feedback-asked')))).toBeGreaterThan(0)
 })
 
 base('focus starts on the primary action and stays inside the prompt', async ({ page }) => {
@@ -87,4 +92,33 @@ base('focus starts on the primary action and stays inside the prompt', async ({ 
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
   expect(await page.evaluate(() => !!document.activeElement?.closest('[data-testid="feedback-dialog"]'))).toBe(true)
+})
+
+base('the prompt comes back after 24 hours, not before', async ({ page }) => {
+  await page.addInitScript(installTauriMock, { vaultPath: VAULT, files: SEED_FILES })
+  // The mock stamps "now" on every load; re-apply the age under test after it.
+  await page.addInitScript(() => {
+    const hours = Number(sessionStorage.getItem('ago') ?? 23)
+    localStorage.setItem('inkwell-feedback-asked', String(Date.now() - hours * 3600 * 1000))
+  })
+  await page.goto('/')
+  await expect(page.getByText('Welcome', { exact: true }).first()).toBeVisible()
+  await expect(page.getByTestId('feedback-dialog')).toHaveCount(0)
+  await page.evaluate(() => sessionStorage.setItem('ago', '25'))
+  await page.reload()
+  await expect(page.getByTestId('feedback-dialog')).toBeVisible()
+})
+
+base('a legacy "true" flag is migrated, not re-prompted', async ({ page }) => {
+  await page.addInitScript(installTauriMock, { vaultPath: VAULT, files: SEED_FILES })
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('t')) {
+      sessionStorage.setItem('t', '1')
+      localStorage.setItem('inkwell-feedback-asked', 'true')
+    }
+  })
+  await page.goto('/')
+  await expect(page.getByText('Welcome', { exact: true }).first()).toBeVisible()
+  await expect(page.getByTestId('feedback-dialog')).toHaveCount(0)
+  expect(await page.evaluate(() => Number(localStorage.getItem('inkwell-feedback-asked')))).toBeGreaterThan(1e12)
 })
