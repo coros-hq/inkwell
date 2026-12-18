@@ -16,6 +16,7 @@ import { NamePromptDialog } from '../shared/NamePromptDialog'
 import { ConfirmDialog } from '../shared/ConfirmDialog'
 import { VaultPicker } from '../shared/VaultPicker'
 import { Onboarding, shouldShowOnboarding } from '../onboarding/Onboarding'
+import { Companion } from '../companion/Companion'
 import { SHOW_ONBOARDING_EVENT } from '../../lib/onboarding'
 import { useAppStore } from '../../store/useAppStore'
 import { confirmDeleteNote, confirmDeleteSelectedNotes, confirmDeleteFolderById } from '../../lib/deleteActions'
@@ -43,7 +44,7 @@ import { FeedbackDialog } from '../shared/FeedbackDialog'
 import { markFeedbackAsked } from '../../lib/feedbackPrompt'
 
 export function AppShell() {
-  const { activeView, setActiveView, setSearchOpen, vaultPath, openVault, toggleSidebar, sidebarOpen, focusMode, noteSidebarMode, sidebarGlass, bodyGlass, openExternalNote, createNote, createFolder, openPrompt, checkForUpdates, settingsOpen } = useAppStore()
+  const { activeView, setActiveView, setSearchOpen, vaultPath, openVault, toggleSidebar, sidebarOpen, focusMode, noteSidebarMode, sidebarGlass, bodyGlass, openExternalNote, createNote, createFolder, openPrompt, checkForUpdates, settingsOpen, companionEnabled } = useAppStore()
   const [onboarding, setOnboarding] = useState(shouldShowOnboarding)
   // A first-time user hasn't used Inkwell yet, so there's nothing to give
   // feedback on: skip the feedback prompt for them today (it comes back in 24h).
@@ -439,6 +440,7 @@ export function AppShell() {
       {!focusMode && !settingsOpen && <TaskDrawer />}
 
       <SearchOverlay />
+      {companionEnabled && !focusMode && <Companion />}
       <TemplatePicker />
       <NamePromptDialog />
       <ConfirmDialog />

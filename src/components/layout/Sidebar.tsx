@@ -161,14 +161,17 @@ function QuickLink({
   label,
   active,
   onClick,
+  guide,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   active: boolean;
   onClick: () => void;
+  guide?: string;
 }) {
   return (
     <div
+      data-guide={guide}
       className={cn(
         treeRowClass,
         "px-2.5 cursor-pointer",
@@ -1275,6 +1278,7 @@ export function Sidebar() {
             <button
               className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
               onClick={handleNewFolder}
+              data-guide="new-folder"
               title={selectedFolderId ? "New subfolder" : "New folder"}
             >
               <FolderPlus className="w-4 h-4" strokeWidth={2.25} />
@@ -1282,6 +1286,7 @@ export function Sidebar() {
             <button
               className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
               onClick={handleNewNote}
+              data-guide="new-note"
               title="New note"
             >
               <PenLine className="w-4 h-4" strokeWidth={2.25} />
@@ -1314,6 +1319,7 @@ export function Sidebar() {
           <button
             className="w-full flex items-center gap-2 h-8 px-2.5 bg-background border border-border-strong rounded-md text-[13px] font-medium text-muted-foreground hover:text-foreground hover:border-accent/40 transition-colors"
             onClick={() => setSearchOpen(true)}
+            data-guide="search"
           >
             <Search className="w-3.5 h-3.5" strokeWidth={2.25} />
             <span className="flex-1 text-left">Search</span>
@@ -1344,18 +1350,18 @@ export function Sidebar() {
         <div className="flex-1 min-h-0 flex flex-col gap-5 px-2 overflow-hidden">
           <div className="shrink-0">
             <p className={sectionHeading}>Quick links</p>
-            <QuickLink icon={FileText} label="Notes" active={activeView === "notes"} onClick={() => useAppStore.setState({ selectedFolderId: null, activeView: "notes" })} />
-            <QuickLink icon={LayoutGrid} label="Board" active={activeView === "board"} onClick={() => setActiveView("board")} />
+            <QuickLink icon={FileText} label="Notes" guide="nav-notes" active={activeView === "notes"} onClick={() => useAppStore.setState({ selectedFolderId: null, activeView: "notes" })} />
+            <QuickLink icon={LayoutGrid} label="Board" guide="nav-board" active={activeView === "board"} onClick={() => setActiveView("board")} />
             {brainstormEnabled && (
-              <QuickLink icon={Lightbulb} label="Brainstorm" active={activeView === "brainstorm"} onClick={() => setActiveView("brainstorm")} />
+              <QuickLink icon={Lightbulb} label="Brainstorm" guide="nav-brainstorm" active={activeView === "brainstorm"} onClick={() => setActiveView("brainstorm")} />
             )}
             {calendarEnabled && (
-              <QuickLink icon={CalendarDays} label="Calendar" active={activeView === "calendar"} onClick={() => setActiveView("calendar")} />
+              <QuickLink icon={CalendarDays} label="Calendar" guide="nav-calendar" active={activeView === "calendar"} onClick={() => setActiveView("calendar")} />
             )}
             {canvasEnabled && (
-              <QuickLink icon={PenSquare} label="Draw" active={activeView === "canvas"} onClick={() => setActiveView("canvas")} />
+              <QuickLink icon={PenSquare} label="Draw" guide="nav-canvas" active={activeView === "canvas"} onClick={() => setActiveView("canvas")} />
             )}
-            <QuickLink icon={Trash2} label="Trash" active={activeView === "trash"} onClick={() => setActiveView("trash")} />
+            <QuickLink icon={Trash2} label="Trash" guide="nav-trash" active={activeView === "trash"} onClick={() => setActiveView("trash")} />
           </div>
 
           <div className="flex-1 min-h-[120px] overflow-y-auto space-y-4 -mx-1 px-1" data-nav-list="sidebar" onKeyDown={handleListKeyNav}>

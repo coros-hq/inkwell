@@ -246,6 +246,7 @@ export function KanbanColumn({
         ) : (
           <button
             onClick={() => setAddingTask(true)}
+            data-guide="add-task"
             className={cn(
               'w-full flex items-center justify-center gap-1.5 border border-dashed border-border rounded-md p-2',
               'text-xs text-muted-foreground hover:border-accent/50 hover:text-accent transition-colors',

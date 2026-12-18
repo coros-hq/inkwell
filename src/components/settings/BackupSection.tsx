@@ -77,6 +77,7 @@ export function BackupSection() {
       >
         <button
           onClick={backUp}
+          data-guide="backup-now"
           disabled={busy || !settings.dir || !vaultPath}
           className={cn(
             'flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-accent-foreground transition-opacity',

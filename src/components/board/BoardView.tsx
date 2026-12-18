@@ -295,6 +295,7 @@ export function BoardView() {
           <p className="text-xs text-muted-foreground">Create a board to start organizing your work</p>
           <button
             onClick={handleCreateBoard}
+            data-guide="new-board"
             className="mt-1 px-4 py-2 bg-accent text-accent-foreground text-sm font-medium rounded-md hover:opacity-90 transition-opacity"
           >
             New board
@@ -344,6 +345,7 @@ export function BoardView() {
           })}
           <button
             onClick={handleCreateBoard}
+            data-guide="new-board"
             className="shrink-0 w-6 h-6 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
             title="New board"
           >

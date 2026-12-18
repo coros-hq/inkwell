@@ -4,6 +4,8 @@ import { InterfaceSection } from './InterfaceSection'
 import { AppIconPicker } from './AppIconPicker'
 import { SettingRow, ToggleSwitch } from './SettingsControls'
 import { getVersion } from '@tauri-apps/api/app'
+import { showOnboarding } from '../../lib/onboarding'
+import { consumePendingSettingsSection, SETTINGS_SECTION_EVENT } from '../../lib/guide/bus'
 import { invoke } from '@tauri-apps/api/core'
 import { ArrowLeft, RefreshCw, Settings, X, Palette, Sun, Moon, Type, Folder, FolderOpen, Info, ChevronRight, Check, Plus, Pencil, Trash2, GitBranch, Eye, EyeOff, ExternalLink, Sparkles, Keyboard, RotateCcw, AlertTriangle, List, PencilIcon, Users, LogOut, Mail, Bot, HardDriveDownload } from 'lucide-react'
 import { useAppStore, TOOLBAR_POSITIONS, type Abbreviation } from '../../store/useAppStore'
@@ -96,7 +98,19 @@ const NAV_ITEMS = ALL_NAV_ITEMS.filter(n => n.id !== 'team' || SHOW_TEAM_SETTING
 
 /** The settings UI (nav + sections). Rendered inside the dedicated settings window. */
 export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
-  const [section, setSection] = useState<Section>('themes')
+  const [section, setSection] = useState<Section>(() => {
+    const want = consumePendingSettingsSection()
+    return want && NAV_ITEMS.some((n) => n.id === want) ? (want as Section) : 'themes'
+  })
+  // The Companion can ask an already-open Settings page to jump to a section.
+  useEffect(() => {
+    const on = (e: Event) => {
+      const want = consumePendingSettingsSection() ?? (e as CustomEvent<string>).detail
+      if (NAV_ITEMS.some((n) => n.id === want)) setSection(want as Section)
+    }
+    window.addEventListener(SETTINGS_SECTION_EVENT, on)
+    return () => window.removeEventListener(SETTINGS_SECTION_EVENT, on)
+  }, [])
   // null = grid, undefined = new, CustomTheme = edit existing
   const [editingTheme, setEditingTheme] = useState<CustomTheme | null | undefined>(null)
   const [appVersion, setAppVersion] = useState('')
@@ -123,6 +137,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
     canvasEnabled, setCanvasEnabled,
     brainstormEnabled, setBrainstormEnabled,
     calendarEnabled, setCalendarEnabled,
+    companionEnabled, setCompanionEnabled,
     canvasLinkedVaultPath, setCanvasLinkedVaultPath,
   } = useAppStore()
 
@@ -160,6 +175,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
       {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
         <button
           key={id}
+          data-guide={`settings-nav-${id}`}
           onClick={() => setSection(id)}
           className={cn(
             'flex items-center gap-2.5 px-2 py-1.5 rounded-md text-xs transition-colors text-left',
@@ -195,7 +211,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
               onCancel={handleCancelEditor}
             />
           ) : (
-            <div className="space-y-5">
+            <div className="space-y-5" data-guide="themes-grid">
               {/* Dark themes */}
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-3">Dark</p>
@@ -506,6 +522,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
         {section === 'features' && (
           <>
             <SettingRow
+              guide="feature-canvas"
               label="Canvas"
               description="Freehand drawing and diagramming — add a Draw page to the sidebar"
             >
@@ -513,6 +530,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
             </SettingRow>
 
             <SettingRow
+              guide="feature-brainstorm"
               label="Brainstorm"
               description="Private outliner for ideas — add a Brainstorm page to the sidebar and the /brainstorm embed"
             >
@@ -520,10 +538,19 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
             </SettingRow>
 
             <SettingRow
+              guide="feature-calendar"
               label="Calendar"
               description="Private weekly planner — add a Calendar page to the sidebar to plan your week"
             >
               <ToggleSwitch checked={calendarEnabled} onChange={setCalendarEnabled} />
+            </SettingRow>
+
+            <SettingRow
+              guide="feature-companion"
+              label="Companion"
+              description="A small creature in the corner. Click it and ask where something is, and it shows you. Stays quiet otherwise."
+            >
+              <ToggleSwitch checked={companionEnabled} onChange={setCompanionEnabled} />
             </SettingRow>
 
             {calendarEnabled && macCalendarSupported && <MacCalendarSync />}
@@ -628,6 +655,20 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
                 </button>
               </div>
             )}
+
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3 py-2.5">
+              <div className="text-xs">
+                <p className="font-medium text-foreground">Welcome tour</p>
+                <p className="mt-0.5 text-muted-foreground">Replay the intro to what inkwell can do.</p>
+              </div>
+              <button
+                data-testid="replay-onboarding"
+                onClick={() => { useAppStore.getState().setSettingsOpen(false); showOnboarding() }}
+                className="shrink-0 rounded-md border border-border px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-background"
+              >
+                Show tour
+              </button>
+            </div>
 
             <AboutLink label="Built with Tauri v2" href="https://tauri.app" />
             <AboutLink label="Editor powered by CodeMirror 6" href="https://codemirror.net" />
@@ -1308,7 +1349,7 @@ function ClaudeSection() {
               : 'Adds an "inkwell" server to Claude Desktop.'
         }
       >
-        <div className={cn(busy && 'opacity-50 pointer-events-none')}>
+        <div className={cn(busy && 'opacity-50 pointer-events-none')} data-guide="claude-connect">
           <ToggleSwitch checked={connected} onChange={setEnabled} />
         </div>
       </SettingRow>
@@ -2143,6 +2184,7 @@ export function SettingsButton() {
   return (
     <button
       onClick={() => useAppStore.getState().setSettingsOpen(true)}
+      data-guide="settings"
       className={cn(
         'w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs',
         'text-muted-foreground hover:text-foreground hover:bg-surface transition-colors',

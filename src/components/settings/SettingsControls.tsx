@@ -22,13 +22,15 @@ export function ToggleSwitch({ checked, onChange, label }: { checked: boolean; o
   )
 }
 
-export function SettingRow({ label, description, children }: {
+export function SettingRow({ label, description, children, guide }: {
   label: string
   description?: string
   children: React.ReactNode
+  /** Lets the Companion point at this row (data-guide). */
+  guide?: string
 }) {
   return (
-    <div className="flex items-start justify-between gap-4">
+    <div className="flex items-start justify-between gap-4" data-guide={guide}>
       <div className="flex-1 min-w-0">
         <p className="text-xs font-medium text-foreground">{label}</p>
         {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}

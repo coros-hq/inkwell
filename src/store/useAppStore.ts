@@ -338,6 +338,9 @@ export interface AppState extends NoteWorkspaceState {
   setBrainstormEnabled: (enabled: boolean) => void;
   calendarEnabled: boolean;
   setCalendarEnabled: (enabled: boolean) => void;
+  /** The little guide creature in the corner. On unless the user turned it off. */
+  companionEnabled: boolean;
+  setCompanionEnabled: (enabled: boolean) => void;
   /** Two-way sync with the macOS Calendar app (macOS desktop only). */
   macCalendar: MacCalendarConfig;
   macCalendarAccess: MacAccess;
@@ -1087,6 +1090,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   canvasEnabled: localStorage.getItem("inkwell-canvas-enabled") === "true",
   brainstormEnabled: localStorage.getItem("inkwell-brainstorm-enabled") === "true",
   calendarEnabled: localStorage.getItem("inkwell-calendar-enabled") === "true",
+  companionEnabled: localStorage.getItem("inkwell-companion-enabled") !== "false",
   canvasLinkedVaultPath: localStorage.getItem("inkwell-canvas-linked-vault"),
   vimModeEnabled: localStorage.getItem("inkwell-vim-mode") === "true",
   abbreviationTrigger: localStorage.getItem("inkwell-abbrev-trigger") ?? ":",
@@ -1591,6 +1595,11 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (!enabled && get().activeView === "brainstorm") {
       set({ activeView: "notes" });
     }
+  },
+
+  setCompanionEnabled: (enabled) => {
+    localStorage.setItem("inkwell-companion-enabled", String(enabled));
+    set({ companionEnabled: enabled });
   },
 
   setCalendarEnabled: (enabled) => {
