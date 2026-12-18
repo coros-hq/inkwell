@@ -8,6 +8,7 @@
 
   [![Latest release](https://img.shields.io/github/v/release/coros-hq/inkwell?style=flat-square)](https://github.com/coros-hq/inkwell/releases/latest)
   ![License](https://img.shields.io/badge/license-MIT-c47d2e?style=flat-square)
+  [![Discord](https://img.shields.io/badge/Discord-join_us-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/7TCdacuFuu)
 
   [Website](https://inkwell-website-five.vercel.app/)
 </div>
