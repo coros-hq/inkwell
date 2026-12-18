@@ -4,7 +4,6 @@ import { InterfaceSection } from './InterfaceSection'
 import { AppIconPicker } from './AppIconPicker'
 import { SettingRow, ToggleSwitch } from './SettingsControls'
 import { getVersion } from '@tauri-apps/api/app'
-import { showOnboarding } from '../../lib/onboarding'
 import { consumePendingSettingsSection, SETTINGS_SECTION_EVENT } from '../../lib/guide/bus'
 import { invoke } from '@tauri-apps/api/core'
 import { ArrowLeft, RefreshCw, Settings, X, Palette, Sun, Moon, Type, Folder, FolderOpen, Info, ChevronRight, Check, Plus, Pencil, Trash2, GitBranch, Eye, EyeOff, ExternalLink, Sparkles, Keyboard, RotateCcw, AlertTriangle, List, PencilIcon, Users, LogOut, Mail, Bot, HardDriveDownload } from 'lucide-react'
@@ -655,20 +654,6 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
                 </button>
               </div>
             )}
-
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3 py-2.5">
-              <div className="text-xs">
-                <p className="font-medium text-foreground">Welcome tour</p>
-                <p className="mt-0.5 text-muted-foreground">Replay the intro to what inkwell can do.</p>
-              </div>
-              <button
-                data-testid="replay-onboarding"
-                onClick={() => { useAppStore.getState().setSettingsOpen(false); showOnboarding() }}
-                className="shrink-0 rounded-md border border-border px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-background"
-              >
-                Show tour
-              </button>
-            </div>
 
             <AboutLink label="Built with Tauri v2" href="https://tauri.app" />
             <AboutLink label="Editor powered by CodeMirror 6" href="https://codemirror.net" />

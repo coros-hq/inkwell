@@ -1,3 +1,4 @@
+import { Resizable } from './SectionBits'
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
@@ -113,7 +114,8 @@ export function ClaudeActivity() {
       </div>
 
       {!collapsed && (
-        <ul className="max-h-[24vh] overflow-y-auto space-y-0.5">
+        <Resizable id="claude" label="Claude activity" maxVh={24} className="space-y-0.5">
+        <ul className="space-y-0.5">
           {groups.map((group, i) => {
             const first = group.items[0]
             const open = toggled[first.at] ?? i === 0
@@ -165,6 +167,7 @@ export function ClaudeActivity() {
             )
           })}
         </ul>
+        </Resizable>
       )}
     </div>
   )

@@ -377,7 +377,12 @@ export interface AppState extends NoteWorkspaceState {
   prompt: NamePromptConfig | null;
   confirm: ConfirmConfig | null;
   updateInfo: Update | null;
-  updateInstallState: "idle" | "installing" | "error";
+  /** idle → downloading (with updateProgress) → installing → restarting; or error. */
+  updateInstallState: "idle" | "downloading" | "installing" | "restarting" | "error";
+  /** Bytes received so far; `total` is null until the server says how big the download is. */
+  updateProgress: { downloaded: number; total: number | null };
+  /** Plays the whole update flow with fake data so the sidebar card can be previewed. */
+  simulateUpdate: () => void;
   /** Running as the unzipped portable build (Windows): updates are a manual download, not an in-app install. */
   isPortable: boolean;
   checkForUpdates: () => Promise<void>;
@@ -1109,6 +1114,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   confirm: null,
   updateInfo: null,
   updateInstallState: "idle",
+  updateProgress: { downloaded: 0, total: null },
   boards: [],
   brainstorms: [],
   activeBrainstormId: null,
@@ -1558,19 +1564,61 @@ export const useAppStore = create<AppState>((set, get) => ({
     const update = get().updateInfo;
     if (!update) return;
     // A portable copy has nothing to install over: send the user to the download page for the new zip.
-    if (get().isPortable) {
+    if (get().isPortable && !(update as unknown as { __simulated?: boolean }).__simulated) {
       openExternalUrl("https://github.com/coros-hq/inkwell/releases/latest");
       return;
     }
-    set({ updateInstallState: "installing" });
+    set({ updateInstallState: "downloading", updateProgress: { downloaded: 0, total: null } });
     try {
-      await update.downloadAndInstall();
+      let downloaded = 0;
+      await update.downloadAndInstall((ev) => {
+        if (ev.event === "Started") {
+          set({ updateProgress: { downloaded: 0, total: ev.data.contentLength ?? null } });
+        } else if (ev.event === "Progress") {
+          downloaded += ev.data.chunkLength;
+          set((s) => ({ updateProgress: { downloaded, total: s.updateProgress.total } }));
+        } else if (ev.event === "Finished") {
+          set({ updateInstallState: "installing" });
+        }
+      });
+      set({ updateInstallState: "restarting" });
+      if ((update as unknown as { __simulated?: boolean }).__simulated) {
+        // Preview only: there is nothing to relaunch into.
+        await new Promise((r) => setTimeout(r, 2600));
+        set({ updateInfo: null, updateInstallState: "idle", updateProgress: { downloaded: 0, total: null } });
+        return;
+      }
       const { relaunch } = await import("@tauri-apps/plugin-process");
       await relaunch();
     } catch (e) {
       console.error("[inkwell] update install failed:", e);
       set({ updateInstallState: "error" });
     }
+  },
+
+  simulateUpdate: () => {
+    if (get().updateInstallState !== "idle") return;
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const fake = {
+      version: "9.9.9",
+      currentVersion: "3.5.0",
+      __simulated: true,
+      close: async () => {},
+      downloadAndInstall: async (cb?: (e: unknown) => void) => {
+        const total = 48 * 1024 * 1024;
+        cb?.({ event: "Started", data: { contentLength: total } });
+        let sent = 0;
+        while (sent < total) {
+          await sleep(90);
+          const chunk = Math.min(total - sent, Math.round(total / 55 * (0.6 + Math.random() * 0.8)));
+          sent += chunk;
+          cb?.({ event: "Progress", data: { chunkLength: chunk } });
+        }
+        cb?.({ event: "Finished" });
+        await sleep(1800);
+      },
+    } as unknown as Update;
+    set({ updateInfo: fake, updateInstallState: "idle", updateProgress: { downloaded: 0, total: null } });
   },
 
   // Session-only — the Update resource is closed and forgotten, so a

@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { Resizable, SectionToggle } from './SectionBits'
+import { useSidebarSections } from '../../store/useSidebarSections'
 import { Check, Pencil, Plus, X } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
 import { FolderIcon } from '../shared/FolderIcon'
@@ -38,6 +40,7 @@ export function TagsSection({ active, onSelect }: SectionProps) {
   }, [folderMeta, notes])
 
   const picking = selectedFolderIds.length > 0
+  const collapsed = useSidebarSections((s) => !!s.collapsed.tags)
 
   const handleClick = (name: string) => {
     if (!picking) { onSelect(active === name ? null : name); return }
@@ -48,7 +51,7 @@ export function TagsSection({ active, onSelect }: SectionProps) {
   return (
     <div>
       <div className="flex items-center px-2 mb-1">
-        <p className="text-[12px] font-semibold text-tertiary flex-1">Tags</p>
+        <SectionToggle id="tags" label="Tags" className="flex-1 text-[12px] font-semibold text-tertiary" />
         <button
           className="w-5 h-5 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"
           onClick={() => setDialog('new')}
@@ -58,7 +61,7 @@ export function TagsSection({ active, onSelect }: SectionProps) {
         </button>
       </div>
 
-      {picking && (
+      {picking && !collapsed && (
         <div className="mx-1 mb-1 flex items-center gap-1.5 rounded-md bg-accent/10 border border-accent/25 px-2 py-1">
           <span className="text-[11px] font-medium text-accent flex-1">
             {selectedFolderIds.length} folder{selectedFolderIds.length > 1 ? 's' : ''} — pick a tag
@@ -69,13 +72,14 @@ export function TagsSection({ active, onSelect }: SectionProps) {
         </div>
       )}
 
-      {tagDefs.length === 0 && (
+      {tagDefs.length === 0 && !collapsed && (
         <p className="text-xs text-muted-foreground px-2 py-1">No tags yet — press + to create one</p>
       )}
 
       {/* Own scroll area (like the folder tree above) so a long tag list doesn't
           push the rest of the sidebar away; the header stays put. */}
-      <div className="max-h-[30vh] overflow-y-auto -mx-1 px-1">
+      {!collapsed && tagDefs.length > 0 && (
+      <Resizable id="tags" label="tags" maxVh={30} className="-mx-1 px-1">
         {tagDefs.map(({ name, color }) => {
           const isActive = active === name
           const applied = picking && selectedFolderIds.every((id) => folderMeta[id]?.tags?.includes(name))
@@ -103,7 +107,8 @@ export function TagsSection({ active, onSelect }: SectionProps) {
             </div>
           )
         })}
-      </div>
+      </Resizable>
+      )}
 
       {dialog && (
         <TagDialog

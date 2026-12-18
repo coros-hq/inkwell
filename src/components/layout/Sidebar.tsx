@@ -13,8 +13,6 @@ import {
   PenLine,
   PenSquare,
   FileInput,
-  ArrowUpCircle,
-  ArrowRight,
   MoreHorizontal,
   Tag as TagIcon,
   Lightbulb,
@@ -24,6 +22,9 @@ import {
 import { TagsSection, TagFolderResults } from './TagsView'
 import { ClaudeActivity } from './ClaudeActivity'
 import { SettingsButton } from '../settings/SettingsDialog'
+import { UpdateCard } from './UpdateCard'
+import { Resizable, ResizeHandle, SectionToggle } from './SectionBits'
+import { useSidebarSections } from '../../store/useSidebarSections'
 import { TagPopover } from '../shared/TagPicker'
 import {
   DndContext,
@@ -742,12 +743,14 @@ export function Sidebar() {
     brainstormEnabled,
     calendarEnabled,
     updateInfo,
-    updateInstallState,
-    installUpdate,
-    isPortable,
     vaultPath,
     // dismissUpdateNotice,
   } = useAppStore();
+  const quickCollapsed = useSidebarSections((st) => !!st.collapsed.quick);
+  const foldersCollapsed = useSidebarSections((st) => !!st.collapsed.folders);
+  const foldersHeight = useSidebarSections((st) => st.heights.folders);
+  const openFilesCollapsed = useSidebarSections((st) => !!st.collapsed.openFiles);
+  const foldersBox = useRef<HTMLDivElement>(null);
 
   // ── Inline rename state ─────────────────────────────────────────────────────
   const [renamingId, setRenamingId] = useState<string | null>(null);
@@ -1349,7 +1352,8 @@ export function Sidebar() {
             below scrolls inside its own box. */}
         <div className="flex-1 min-h-0 flex flex-col gap-5 px-2 overflow-hidden">
           <div className="shrink-0">
-            <p className={sectionHeading}>Quick links</p>
+            <SectionToggle id="quick" label="Quick links" className={sectionHeading} />
+            {!quickCollapsed && (<>
             <QuickLink icon={FileText} label="Notes" guide="nav-notes" active={activeView === "notes"} onClick={() => useAppStore.setState({ selectedFolderId: null, activeView: "notes" })} />
             <QuickLink icon={LayoutGrid} label="Board" guide="nav-board" active={activeView === "board"} onClick={() => setActiveView("board")} />
             {brainstormEnabled && (
@@ -1362,9 +1366,15 @@ export function Sidebar() {
               <QuickLink icon={PenSquare} label="Draw" guide="nav-canvas" active={activeView === "canvas"} onClick={() => setActiveView("canvas")} />
             )}
             <QuickLink icon={Trash2} label="Trash" guide="nav-trash" active={activeView === "trash"} onClick={() => setActiveView("trash")} />
+            </>)}
           </div>
 
-          <div className="flex-1 min-h-[120px] overflow-y-auto space-y-4 -mx-1 px-1" data-nav-list="sidebar" onKeyDown={handleListKeyNav}>
+          <div
+            ref={foldersBox}
+            className={cn("relative flex flex-col min-h-0", foldersCollapsed || foldersHeight != null ? "shrink-0" : "flex-1 min-h-[120px]")}
+            style={!foldersCollapsed && foldersHeight != null ? { height: foldersHeight } : undefined}
+          >
+          <div className={cn("overflow-y-auto space-y-4 -mx-1 px-1", !foldersCollapsed && "flex-1 min-h-0")} data-nav-list="sidebar" onKeyDown={handleListKeyNav}>
           {activeTag && (
             <TagFolderResults
               tag={activeTag}
@@ -1414,16 +1424,16 @@ export function Sidebar() {
               )}
               onClick={clearFolderSelection}
             >
-              <p
+              <SectionToggle
+                id="folders"
+                label="Folders"
                 className={cn(
                   "text-[12px] font-semibold flex-1",
                   selectedFolderId === null
                     ? "text-foreground"
                     : "text-tertiary",
                 )}
-              >
-                Folders
-              </p>
+              />
               {isRootOver && (
                 <span className="text-[9px] text-accent font-medium">
                   drop here
@@ -1432,7 +1442,7 @@ export function Sidebar() {
             </div>
 
             {/* Root (unfiled) notes */}
-            {rootNotes.map((note) => {
+            {!foldersCollapsed && rootNotes.map((note) => {
               const isNoteSelected = selectedNoteIds.includes(note.id);
               const noteId = `note:${note.id}`;
               return (
@@ -1455,7 +1465,7 @@ export function Sidebar() {
             })}
 
             {/* Folders */}
-            {folders.map((folder) => (
+            {!foldersCollapsed && folders.map((folder) => (
               <FolderRow
                 key={folder.id}
                 folder={folder}
@@ -1470,7 +1480,7 @@ export function Sidebar() {
               />
             ))}
 
-            {folders.length === 0 && rootNotes.length === 0 && (
+            {!foldersCollapsed && folders.length === 0 && rootNotes.length === 0 && (
               <p className="text-xs text-muted-foreground px-2 py-1">
                 No notes yet
               </p>
@@ -1478,15 +1488,19 @@ export function Sidebar() {
 
             {/* Fills the leftover space so dropping a folder anywhere below the
                 list moves it back to the library root. */}
-            <div
-              ref={setRootEmptyRef}
-              className={cn(
-                "min-h-[48px] rounded-md transition-colors",
-                isRootEmptyOver && "bg-accent/15 ring-2 ring-accent/50",
-              )}
-            />
+            {!foldersCollapsed && (
+              <div
+                ref={setRootEmptyRef}
+                className={cn(
+                  "min-h-[48px] rounded-md transition-colors",
+                  isRootEmptyOver && "bg-accent/15 ring-2 ring-accent/50",
+                )}
+              />
+            )}
           </div>
 
+          </div>
+          {!foldersCollapsed && <ResizeHandle id="folders" label="folders" targetRef={foldersBox} />}
           </div>
 
           <div className="shrink-0">
@@ -1496,10 +1510,10 @@ export function Sidebar() {
           <ClaudeActivity />
 
           {externalNotes.length > 0 && (
-            <div className="shrink-0 max-h-[20vh] overflow-y-auto -mx-1 px-1">
-              <p className={sectionHeading}>
-                Open Files
-              </p>
+            <div className="shrink-0 -mx-1 px-1">
+              <SectionToggle id="openFiles" label="Open Files" className={sectionHeading} />
+              {!openFilesCollapsed && (
+              <Resizable id="openFiles" label="open files" maxVh={20}>
               {externalNotes.map((note) => {
                 const isNoteSelected = selectedNoteIds.includes(note.id);
                 return (
@@ -1520,44 +1534,14 @@ export function Sidebar() {
                   />
                 );
               })}
+              </Resizable>
+              )}
             </div>
           )}
         </div>
 
-        {/* Update notice — quiet, dismissible, never a modal */}
-        {updateInfo && (
-          <div className="px-2 pt-2 shrink-0">
-            <button
-              onClick={() => { if (updateInstallState !== 'installing') installUpdate() }}
-              disabled={updateInstallState === 'installing'}
-              title={
-                updateInstallState === 'installing'
-                  ? 'Downloading and installing — the app will restart automatically'
-                  : isPortable
-                    ? `Open the download page for version ${updateInfo.version}`
-                    : `Install version ${updateInfo.version}`
-              }
-              className="w-full flex items-center gap-2 rounded-md bg-accent/10 border border-accent/20 px-2 py-2 hover:bg-accent/15 transition-colors disabled:opacity-70 disabled:cursor-default"
-            >
-              <ArrowUpCircle className="w-3.5 h-3.5 text-accent shrink-0" />
-              <span className="flex-1 text-left text-[11px] font-medium text-accent truncate">
-                {updateInstallState === 'installing'
-                  ? 'Installing update…'
-                  : updateInstallState === 'error'
-                    ? 'Update failed — click to retry'
-                    : `Update available · v${updateInfo.version}`}
-              </span>
-              {/* <button
-                onClick={dismissUpdateNotice}
-                title="Dismiss until the next update"
-                className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <X className="w-3.5 h-3.5" />
-                </button> */}
-              <ArrowRight className="w-4 h-4 text-accent shrink-0" />
-            </button>
-          </div>
-        )}
+        {/* Update notice: an invitation, then live progress. Never a modal. */}
+        <UpdateCard />
 
         {/* Settings button */}
         <div className={cn("px-2 py-2 shrink-0", !updateInfo && "mt-auto")}>
