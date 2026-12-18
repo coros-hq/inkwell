@@ -81,12 +81,15 @@ Claude can move and rename notes within the vault (never overwriting), but **can
 inkwell sends Claude a short set of rules over MCP (check the vault first, don't overwrite blindly, link notes, use charts and tables). For fuller guidance on writing, organizing and review workflows, install the skill:
 
 - **Claude Desktop:** download `inkwell-note.zip` from the [docs](https://inkwell-website-five.vercel.app/docs/claude-mcp/) and upload it in **Settings → Capabilities → Skills**.
-- **Claude Code:**
+- **Claude Code:** the plugin adds only the skill, not the MCP server. Add the server too, pointing at the inkwell app with `--mcp` (it follows the vault open in the app):
 
   ```
+  claude mcp add inkwell -- /Applications/inkwell.app/Contents/MacOS/inkwell --mcp
   /plugin marketplace add coros-hq/inkwell
   /plugin install inkwell-note@inkwell
   ```
+
+  On Windows or Linux, use the path to the inkwell executable (or the `.AppImage`) instead.
 
 Other MCP clients get the short rules automatically; the skill is Claude-specific.
 
