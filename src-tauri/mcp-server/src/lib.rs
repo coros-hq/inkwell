@@ -591,7 +591,7 @@ fn resolve_vault(fallback: Option<&PathBuf>) -> Result<PathBuf, String> {
 // ── Server instructions ───────────────────────────────────────────────────────
 
 /// Sent in `initialize` so any MCP client gets the basics without installing the
-/// inkwell-note skill (skills/inkwell-note). Keep it short: every client pays for
+/// inkwell-note skill (plugins/inkwell-note/skills/inkwell-note). Keep it short: every client pays for
 /// it on every session.
 const INSTRUCTIONS: &str = "\
 inkwell notes: plain .md files in a vault folder.

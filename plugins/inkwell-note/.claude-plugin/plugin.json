@@ -1,0 +1,6 @@
+{
+  "name": "inkwell-note",
+  "description": "Teaches Claude to write, organize and review notes in an inkwell vault through the inkwell MCP server.",
+  "version": "3.4.0",
+  "author": { "name": "coros-hq" }
+}

@@ -1,14 +1,13 @@
 {
   "name": "inkwell",
   "owner": { "name": "coros-hq" },
+  "metadata": { "description": "Skills for working with inkwell notes through its MCP server." },
   "plugins": [
     {
       "name": "inkwell-note",
-      "source": "./",
+      "source": "./plugins/inkwell-note",
       "description": "Teaches Claude to write, organize and review notes in an inkwell vault through the inkwell MCP server.",
-      "version": "3.4.0",
-      "strict": false,
-      "skills": ["./skills/inkwell-note"]
+      "version": "3.4.0"
     }
   ]
 }
