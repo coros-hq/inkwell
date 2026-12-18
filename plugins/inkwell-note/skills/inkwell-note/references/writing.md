@@ -7,6 +7,7 @@
 - Start the body with a `# Title` heading, then a one or two line summary, then sections with `##`.
 - Short paragraphs, bullets for lists, `- [ ]` for tasks, bold for the few things that must not be missed.
 - Put decisions and open questions in their own sections so they are easy to find later.
+- No emojis, no em dashes or `--`, and no decorative flourishes. Plain, specific sentences read as written by a person.
 - Do not pad. If the user's note is already clear, leave it alone.
 
 ## Inkwell syntax

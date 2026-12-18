@@ -601,6 +601,7 @@ inkwell notes: plain .md files in a vault folder.
 - move_note moves or renames within the vault and never overwrites. You cannot delete notes; tell the user to do that in the app. [[links]] to a moved note are not rewritten.
 - Confirm with the user before bulk edits (more than 3 notes) or any rewrite that removes content.
 - Search before creating, to avoid duplicate notes.
+- Write plain text: no emojis, and no em dashes or "--" as dashes.
 - Link notes with [[Note name]] or [[Note name|alias]]. Only link notes that exist.
 - Rich blocks are fenced code blocks holding JSON: ```chart (type bar|line|area|pie|donut, labels, datasets), ```table (columns, rows), ```tabs (active, tabs[{id,title,content}]). Copy existing blocks exactly; do not retype them.
 - Pass the optional `request` argument on tool calls: one short line of what the user asked.";

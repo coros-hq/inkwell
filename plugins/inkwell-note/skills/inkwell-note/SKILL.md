@@ -30,6 +30,7 @@ Read only the file that matches the request.
 ## Defaults
 
 - Match the user's language and tone. Do not translate their notes.
+- Write notes the way a person would type them: no emojis, no em dashes or double hyphens (`--`) used as dashes, and no filler openers or closers. Use a comma, colon, period or parentheses instead. Plain `-` list bullets and `---` table rows are fine. Applies to titles, headings and body text, including edits to existing notes.
 - Keep their wording when editing. Fix structure, not voice, unless they ask for a rewrite.
 - Before creating a note, `search_notes` for an existing one on the same topic. Prefer extending it.
 - After writing, say what you created or changed, with the path.
