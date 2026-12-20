@@ -61,6 +61,26 @@ export function extractTitleFromContent(content: string): string {
   return 'Untitled'
 }
 
+// createNote names files `<slug>-<13-digit ms timestamp>.md`. That suffix marks a
+// name the app picked; renaming a note by hand (renameNote) drops it, so the
+// user's own filename is never touched.
+const AUTO_NAMED = /^(.*)-(\d{13})\.md$/
+
+/**
+ * Where an app-named note should move so its filename follows its `# ` heading,
+ * or null when it should stay put (user-named, external, no heading, or already
+ * in step). The timestamp suffix is kept so the note stays "app-named" and keeps
+ * following later heading edits.
+ */
+export function autoNamedPath(path: string, title: string): string | null {
+  if (!title || title === 'Untitled') return null
+  const slash = path.lastIndexOf('/')
+  const match = path.slice(slash + 1).match(AUTO_NAMED)
+  if (!match) return null
+  const next = `${path.slice(0, slash + 1)}${slugifyTitle(title)}-${match[2]}.md`
+  return next === path ? null : next
+}
+
 /** Convert Uint8Array → base64 string without stack-overflowing on large files. */
 export function uint8ToBase64(bytes: Uint8Array): string {
   let str = ''

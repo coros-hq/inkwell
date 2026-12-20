@@ -25,6 +25,7 @@ import {
   extractTitleFromContent,
   countWords,
   setContentTitle,
+  autoNamedPath,
   slugifyTitle,
 } from "../lib/utils";
 import { genId } from "../lib/id";
@@ -913,6 +914,40 @@ function applyNoteTags(set: StoreSet, get: () => AppState, next: (n: Note) => st
 
 function persistNote(n: Note) {
   (n.external ? saveNote(n.path, n.content) : writeNoteFile(n)).catch(console.error);
+}
+
+// A note the app named (`untitled-<ts>.md`) takes its filename from its `# `
+// heading once typing pauses, unless the user renamed it themselves (see
+// autoNamedPath). Debounced so the file isn't renamed on every keystroke.
+const AUTO_RENAME_DELAY_MS = 1200;
+const pendingAutoRenames = new Map<string, ReturnType<typeof setTimeout>>();
+
+function scheduleAutoRename(id: string) {
+  const pending = pendingAutoRenames.get(id);
+  if (pending) clearTimeout(pending);
+  pendingAutoRenames.set(
+    id,
+    setTimeout(() => {
+      pendingAutoRenames.delete(id);
+      const note = useAppStore.getState().notes.find((n) => n.id === id);
+      if (!note || note.external) return;
+      const newPath = autoNamedPath(note.path, note.title);
+      if (!newPath) return;
+      const oldPath = note.path;
+      // Same order as renameNote: point the store at the new path first so any
+      // write that follows lands there, then move the file.
+      const setPath = (path: string) =>
+        useAppStore.setState((s) => ({
+          notes: s.notes.map((n) => (n.id === id ? { ...n, path } : n)),
+          folders: updateFolderNotes(s.folders, id, (n) => ({ ...n, path })),
+        }));
+      setPath(newPath);
+      renameItem(oldPath, newPath).catch((e) => {
+        console.error(e);
+        setPath(oldPath);
+      });
+    }, AUTO_RENAME_DELAY_MS),
+  );
 }
 
 function scheduleNoteWrite(note: Note) {
@@ -2134,7 +2169,10 @@ export const useAppStore = create<AppState>((set, get) => ({
       // External files never get inkwell's frontmatter wrapping — they're saved as
       // plain raw text so a foreign file's existing format is left untouched.
       const updated = updatedNotes.find((n) => n.id === id);
-      if (updated) scheduleNoteWrite(updated);
+      if (updated) {
+        scheduleNoteWrite(updated);
+        if (!updated.external) scheduleAutoRename(id);
+      }
       return {
         notes: updatedNotes,
         folders: updateFolderNotes(s.folders, id, (n) => ({
