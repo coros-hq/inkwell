@@ -40,6 +40,7 @@
       "allow": [
         { "path": "$HOME/**" },
         { "path": "$HOME" },
+        { "path": "**" },
         { "path": "$HOME/**/.inkwell" },
         { "path": "$HOME/**/.inkwell/**" },
         { "path": "$HOME/**/.git" },

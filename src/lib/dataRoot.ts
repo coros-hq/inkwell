@@ -8,7 +8,8 @@ import { invoke } from '@tauri-apps/api/core'
 
 const inTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
-const slashes = (p: string) => p.replace(/\\/g, '/').replace(/\/+$/, '')
+/** Native path → forward slashes, trailing slashes trimmed. Windows dialogs hand back backslashes. */
+export const slashes = (p: string) => p.replace(/\\/g, '/').replace(/\/+$/, '')
 
 let cached: Promise<string | null> | null = null
 
