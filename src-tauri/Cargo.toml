@@ -1,5 +1,5 @@
 [workspace]
-members = [".", "mcp-server", "github-mcp"]
+members = [".", "mcp-server", "github-mcp", "cli"]
 resolver = "2"
 
 [package]
