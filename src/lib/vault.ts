@@ -31,7 +31,7 @@
  * Note.path   = absolute path to the .md file
  */
 
-import { configDir, calendarDir, portableRoot } from './dataRoot'
+import { configDir, calendarDir, portableRoot, slashes } from './dataRoot'
 import type { Folder, Note, Task, Board, BoardColumn, BoardTask, Attachment, LinkedItem, Brainstorm, CalendarEvent } from '../types'
 import { slugifyTitle } from './utils'
 import { genId } from './id'
@@ -859,7 +859,9 @@ export async function pickVaultDirectory(): Promise<string | null> {
   if (!isTauri) return null
   const { open } = await import('@tauri-apps/plugin-dialog')
   const result = await open({ directory: true, multiple: false, title: 'Choose Vault Folder' })
-  if (typeof result === 'string') return result
+  // Normalize to forward slashes: the rest of vault.ts builds child paths with `/`,
+  // and the fs scope globs match on `/`. A raw Windows path (backslashes) breaks both.
+  if (typeof result === 'string') return slashes(result)
   return null
 }
 
@@ -872,7 +874,7 @@ export async function getSuggestedVaultPath(): Promise<string | null> {
     const root = await portableRoot()
     if (root) return `${root}/Vault`
     const docs = await documentDir().catch(async () => join(await homeDir(), 'Documents'))
-    return await join(docs, 'Inkwell', 'Vault')
+    return slashes(await join(docs, 'Inkwell', 'Vault'))
   } catch { return null }
 }
 
@@ -1031,7 +1033,7 @@ export async function pickExternalMarkdownFile(): Promise<string | null> {
     title: 'Open Markdown File',
     filters: [{ name: 'Markdown & text', extensions: ['md', 'markdown', 'mdx', 'txt'] }],
   })
-  if (typeof result === 'string') return result
+  if (typeof result === 'string') return slashes(result)
   return null
 }
 
