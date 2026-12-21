@@ -327,7 +327,7 @@ export function NoteList() {
       {noteMenu && <ContextMenu x={noteMenu.x} y={noteMenu.y} onClose={() => setNoteMenu(null)} items={[
         ...(selectedNoteIds.length > 1 && selectedNoteIds.includes(noteMenu.id) ? [{
           label: `Open ${selectedNoteIds.length} notes as tabs`,
-          onClick: () => { const s = useAppStore.getState(); s.openNotesInPane(orderedIds.filter(id => selectedNoteIds.includes(id)), s.activeNotePaneId) },
+          onClick: () => { const s = useAppStore.getState(); s.setNoteSidebarMode('tabs'); s.openNotesInPane(orderedIds.filter(id => selectedNoteIds.includes(id)), s.activeNotePaneId) },
         }] : []),
         { label: 'Open to the right', onClick: () => useAppStore.getState().openNoteToRight(noteMenu.id) },
       ]} />}
