@@ -15,8 +15,7 @@
       "identifier": "fs:scope",
       "allow": [
         { "path": "$HOME/**" },
-        { "path": "$HOME" },
-        { "path": "**" }
+        { "path": "$HOME" }
       ]
     }
   ]
