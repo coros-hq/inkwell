@@ -164,11 +164,11 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
     <div className="flex min-h-0 flex-1 justify-center overflow-hidden">
     <div className="flex h-full w-full max-w-[920px] min-h-0 gap-2 px-6">
     {/* Left nav */}
-    <div className="w-44 shrink-0 flex flex-col pt-4 pb-8 pr-2 gap-0.5">
+    <div className="w-44 shrink-0 flex flex-col pt-4 pb-8 pe-2 gap-0.5">
       {onBack && (
         <button
           onClick={onBack}
-          className="mb-3 flex items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
+          className="mb-3 flex items-center gap-2.5 rounded-md px-2 py-1.5 text-start text-xs text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
         >
           <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
           {tr('settings.backToApp')}
@@ -180,7 +180,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
           data-guide={`settings-nav-${id}`}
           onClick={() => setSection(id)}
           className={cn(
-            'flex items-center gap-2.5 px-2 py-1.5 rounded-md text-xs transition-colors text-left',
+            'flex items-center gap-2.5 px-2 py-1.5 rounded-md text-xs transition-colors text-start',
             section === id
               ? 'bg-active text-foreground font-medium'
               : 'text-muted-foreground hover:text-foreground hover:bg-surface',
@@ -380,7 +380,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
                     onChange={e => setGlassOpacity(Number(e.target.value))}
                     className="flex-1 accent-accent"
                   />
-                  <span className="text-[10px] text-tertiary w-8 text-right tabular-nums">
+                  <span className="text-[10px] text-tertiary w-8 text-end tabular-nums">
                     {glassOpacity}%
                   </span>
                 </div>
@@ -741,7 +741,7 @@ function ThemeCard({
         </div>
 
         {/* Accent dot in bottom-right */}
-        <div className="absolute bottom-1.5 right-1.5 w-2 h-2 rounded-full" style={{ backgroundColor: theme.preview.accent }} />
+        <div className="absolute bottom-1.5 end-1.5 w-2 h-2 rounded-full" style={{ backgroundColor: theme.preview.accent }} />
       </div>
 
       {/* Label */}
@@ -756,7 +756,7 @@ function ThemeCard({
 
       {/* Selected checkmark */}
       {selected && (
-        <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-accent flex items-center justify-center shadow-sm">
+        <div className="absolute top-1 end-1 w-4 h-4 rounded-full bg-accent flex items-center justify-center shadow-sm">
           <Check className="w-2.5 h-2.5" style={{ color: theme.preview.bg }} />
         </div>
       )}
@@ -1163,7 +1163,7 @@ function VaultSection() {
           <button
             onClick={() => { appActions.openShareVault() }}
             className={cn(
-              'w-full flex items-center gap-2 px-3 py-2.5 rounded-lg border text-left transition-colors hover:bg-surface',
+              'w-full flex items-center gap-2 px-3 py-2.5 rounded-lg border text-start transition-colors hover:bg-surface',
               syncStatus === 'error' ? 'border-red-500/30 bg-red-500/8' : 'border-green-500/30 bg-green-500/8',
             )}
           >
@@ -1252,7 +1252,7 @@ function VaultSection() {
                   <p className="text-xs font-medium text-foreground truncate">{vault.name}</p>
                   <p className="text-[10px] text-tertiary truncate">{vault.path}</p>
                 </div>
-                <span className="text-[10px] text-tertiary shrink-0 mr-1">
+                <span className="text-[10px] text-tertiary shrink-0 me-1">
                   {formatVaultDate(vault.lastOpenedAt)}
                 </span>
                 <button
@@ -1434,7 +1434,7 @@ function GitBranchSection() {
             onChange={e => setToken(e.target.value)}
             placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
             className={cn(
-              'w-full px-3 py-2 pr-9 rounded-lg text-xs bg-surface border border-border',
+              'w-full px-3 py-2 pe-9 rounded-lg text-xs bg-surface border border-border',
               'text-foreground placeholder:text-tertiary',
               'focus:outline-none focus:border-accent/50 transition-colors font-mono',
             )}
@@ -1442,7 +1442,7 @@ function GitBranchSection() {
           <button
             type="button"
             onClick={() => setShowToken(v => !v)}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+            className="absolute end-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
           >
             {showToken ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
           </button>
@@ -2030,20 +2030,20 @@ function CustomThemeCard({
               <div key={i} className="rounded-sm" style={{ height: '2px', width: `${w}%`, backgroundColor: foreground, opacity: 0.25 }} />
             ))}
           </div>
-          <div className="absolute bottom-6 right-1.5 w-2 h-2 rounded-full" style={{ backgroundColor: accent }} />
+          <div className="absolute bottom-6 end-1.5 w-2 h-2 rounded-full" style={{ backgroundColor: accent }} />
         </div>
         <div className="px-2 py-1" style={{ backgroundColor: sidebar, borderTop: `1px solid ${border}` }}>
-          <p className="text-[10px] font-medium truncate text-left" style={{ color: foreground }}>{theme.label}</p>
+          <p className="text-[10px] font-medium truncate text-start" style={{ color: foreground }}>{theme.label}</p>
         </div>
         {selected && (
-          <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-accent flex items-center justify-center shadow-sm">
+          <div className="absolute top-1 end-1 w-4 h-4 rounded-full bg-accent flex items-center justify-center shadow-sm">
             <Check className="w-2.5 h-2.5" style={{ color: background }} />
           </div>
         )}
       </button>
 
       {/* Edit / delete on hover */}
-      <div className="absolute top-1 left-1 flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="absolute top-1 start-1 flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
         <button
           onClick={e => { e.stopPropagation(); onEdit() }}
           className="w-5 h-5 rounded flex items-center justify-center bg-black/50 text-white hover:bg-black/70 transition-colors"
@@ -2085,7 +2085,7 @@ function MacCalendarSync() {
     setMacCalendarHidden(hidden.has(id) ? macCalendar.hiddenIds.filter(x => x !== id) : [...macCalendar.hiddenIds, id])
 
   return (
-    <div className="space-y-3 pl-3 border-l border-border">
+    <div className="space-y-3 ps-3 border-s border-border">
       <SettingRow
         label={tr('settings.macosCalendar')}
         description={macCalendar.enabled

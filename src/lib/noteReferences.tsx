@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useAppStore } from '../store/useAppStore'
 import type { Note } from '../types'
-import { t } from '../i18n'
+import { t, isRtl } from '../i18n'
 
 export const NOTE_REF_RE = /\[@([^\]]+)\]\(note:\/\/([a-zA-Z0-9-]+)\)/g
 
@@ -91,7 +91,7 @@ export function NoteRefAutocomplete({
         const linesUp = inputValue.slice(0, cursorPos).split('\n').length
         setPosition({
           top: rect.top + linesUp * lineHeight + 4,
-          left: rect.left + 8,
+          left: isRtl() ? Math.max(8, rect.right - 264) : rect.left + 8,
         })
       }
     } else {
@@ -162,7 +162,7 @@ export function NoteRefAutocomplete({
             key={note.id}
             onClick={() => handleSelect(note)}
             onMouseEnter={() => setSelectedIndex(i)}
-            className={`w-full text-left px-3 py-1.5 text-sm transition-colors flex items-center gap-2 ${
+            className={`w-full text-start px-3 py-1.5 text-sm transition-colors flex items-center gap-2 ${
               i === selectedIndex
                 ? 'bg-active text-accent'
                 : 'text-foreground hover:bg-surface'

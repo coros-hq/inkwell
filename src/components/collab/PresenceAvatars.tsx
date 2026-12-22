@@ -69,7 +69,7 @@ export function PresenceAvatars({ noteId }: { noteId: string }) {
         <span className="relative">
           <Users className="w-3.5 h-3.5" />
           {sharedVault && (
-            <span className={cn('absolute -right-0.5 -bottom-0.5 w-1.5 h-1.5 rounded-full', STATUS_DOT[syncStatus])} />
+            <span className={cn('absolute -end-0.5 -bottom-0.5 w-1.5 h-1.5 rounded-full', STATUS_DOT[syncStatus])} />
           )}
         </span>
       </button>

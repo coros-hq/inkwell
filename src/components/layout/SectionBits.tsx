@@ -16,7 +16,7 @@ export function SectionToggle({ id, label, className, icon }: { id: string; labe
       type="button"
       aria-expanded={!collapsed}
       onClick={(e) => { e.stopPropagation(); toggle(id) }}
-      className={cn('group/section flex items-center gap-1 rounded text-left hover:text-foreground', className)}
+      className={cn('group/section flex items-center gap-1 rounded text-start hover:text-foreground', className)}
     >
       <ChevronRight className={cn('h-3 w-3 shrink-0 text-tertiary transition-transform duration-150 group-hover/section:text-foreground', !collapsed && 'rotate-90')} />
       {icon}

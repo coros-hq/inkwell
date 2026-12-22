@@ -102,7 +102,7 @@ export function NoteList() {
           onResize: width => setUi({ noteListWidth: width }),
         })}
         onDoubleClick={() => setUi({ noteListWidth: DEFAULT_UI.noteListWidth })}
-        className="absolute top-0 right-0 h-full w-1 z-20 cursor-col-resize hover:bg-accent/40 active:bg-accent/60 transition-colors"
+        className="absolute top-0 end-0 h-full w-1 z-20 cursor-col-resize hover:bg-accent/40 active:bg-accent/60 transition-colors"
       />
       <div
         className={cn(
@@ -176,14 +176,14 @@ export function NoteList() {
                 tabIndex={-1}
                 data-nav="note"
                 data-nav-id={`note:${note.id}`}
-                style={depth > 0 ? { marginLeft: depth * 14 } : undefined}
+                style={depth > 0 ? { marginInlineStart: depth * 14 } : undefined}
                 className={cn(
                   'group relative rounded-lg px-2.5 my-0.5 outline-none focus-visible:bg-accent/25 focus-visible:text-foreground cursor-grab active:cursor-grabbing transition-colors',
                   ROW_PADDING[density],
-                  colorBars && 'pl-4',
+                  colorBars && 'ps-4',
                   noteDividers && 'after:absolute after:inset-x-2.5 after:-bottom-[3px] after:h-px after:bg-border',
                   isSelected ? 'bg-active' : 'hover:bg-surface',
-                  depth > 0 && !colorBars && 'border-l border-border-strong',
+                  depth > 0 && !colorBars && 'border-s border-border-strong',
                   dragOverNoteId === note.id && 'ring-1 ring-inset ring-accent bg-accent/10',
                 )}
                 onClick={e => handleNoteSelect(e, note.id, orderedIds)}
@@ -228,7 +228,7 @@ export function NoteList() {
                   <span
                     aria-hidden
                     data-testid="note-color-bar"
-                    className="absolute left-1.5 top-3 bottom-3 w-0.5 rounded-full bg-accent"
+                    className="absolute start-1.5 top-3 bottom-3 w-0.5 rounded-full bg-accent"
                   />
                 )}
                 <div className="flex items-start justify-between gap-2 mb-1">

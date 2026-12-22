@@ -284,7 +284,7 @@ export const autocompleteTheme = EditorView.theme({
     flexShrink: '0',
     width: '24px',
     height: '24px',
-    marginRight: '10px',
+    marginInlineEnd: '10px',
     borderRadius: '7px',
     display: 'flex',
     alignItems: 'center',
@@ -306,7 +306,7 @@ export const autocompleteTheme = EditorView.theme({
   },
   '.cm-completionDetail': {
     flexBasis: '100%',
-    marginLeft: '34px',
+    marginInlineStart: '34px',
     marginTop: '2px',
     fontSize: '11.5px',
     fontStyle: 'normal',
@@ -830,7 +830,7 @@ class AlertTitleWidget extends WidgetType {
     span.className = 'cm-alert-title'
     span.innerHTML = renderToStaticMarkup(createElement(icon, { size: 16, strokeWidth: 2 }))
     if (this.showLabel) span.append(label)
-    else span.style.marginRight = '0.45rem'
+    else span.style.marginInlineEnd = '0.45rem'
     return span
   }
   ignoreEvent() { return false }

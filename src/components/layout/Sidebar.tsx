@@ -139,7 +139,7 @@ function TreeBranch({ depth, contentStart, children }: { depth: number; contentS
 }
 
 const treeRowClass = cn(
-  "ui-row flex items-center gap-1.5 h-[30px] pr-1.5 rounded-md transition-colors min-w-0 text-[13px] font-medium outline-none focus-visible:bg-accent/25 focus-visible:text-foreground",
+  "ui-row flex items-center gap-1.5 h-[30px] pe-1.5 rounded-md transition-colors min-w-0 text-[13px] font-medium outline-none focus-visible:bg-accent/25 focus-visible:text-foreground",
 );
 
 /** Drop insertion line — dot + rule, like Finder/VSCode. */
@@ -147,11 +147,11 @@ function DropLine({ pos }: { pos: "top" | "bottom" }) {
   return (
     <div
       className={cn(
-        "absolute left-0 right-0 z-10 pointer-events-none flex items-center",
+        "absolute start-0 end-0 z-10 pointer-events-none flex items-center",
         pos === "top" ? "top-0 -translate-y-1/2" : "bottom-0 translate-y-1/2",
       )}
     >
-      <span className="w-2 h-2 rounded-full bg-accent shrink-0 ml-1.5" />
+      <span className="w-2 h-2 rounded-full bg-accent shrink-0 ms-1.5" />
       <div className="flex-1 h-[1.5px] bg-accent" />
     </div>
   );
@@ -264,13 +264,13 @@ function NoteRow({
         ref={setDragRef}
         className={cn(
           treeRowClass,
-          note.external ? "pr-1" : "cursor-grab active:cursor-grabbing pr-1",
+          note.external ? "pe-1" : "cursor-grab active:cursor-grabbing pe-1",
           !isSelected && "hover:bg-surface",
           isSelected && "bg-active",
           isDragging && "opacity-20 pointer-events-none",
           isRenaming && "cursor-default",
         )}
-        style={{ paddingLeft }}
+        style={{ paddingInlineStart: paddingLeft }}
         data-nav="note"
         data-nav-id={`note:${note.id}`}
         onClick={(e) => !isRenaming && handleNoteSelect(e, note.id, orderedIds)}
@@ -311,7 +311,7 @@ function NoteRow({
         )}
 
         {!isRenaming && note.tags.length > 0 && (
-          <span className="flex items-center gap-1 shrink-0 group-hover:hidden pointer-events-none pr-1">
+          <span className="flex items-center gap-1 shrink-0 group-hover:hidden pointer-events-none pe-1">
             {note.tags.map((t) => {
               const def = tagDefs.find((d) => d.name === t);
               return def ? <span key={t} className="w-2 h-2 rounded-full" style={{ background: def.color }} title={t} /> : null;
@@ -549,7 +549,7 @@ function FolderRow({
             dropInto && "ring-2 ring-accent bg-accent/15",
             isDragging && "opacity-20 pointer-events-none",
           )}
-          style={{ paddingLeft }}
+          style={{ paddingInlineStart: paddingLeft }}
           data-nav="folder"
           data-nav-id={`folder:${folder.id}`}
           data-nav-expanded={folder.expanded}
@@ -618,7 +618,7 @@ function FolderRow({
           )}
 
           {!isRenamingThis && (folderMeta?.tags?.length ?? 0) > 0 && (
-            <span className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 group-hover:hidden pointer-events-none">
+            <span className="absolute end-2 top-1/2 -translate-y-1/2 flex items-center gap-1 group-hover:hidden pointer-events-none">
               {folderMeta!.tags!.map((t) => {
                 const def = tagDefs.find((d) => d.name === t);
                 return def ? (
@@ -629,7 +629,7 @@ function FolderRow({
           )}
 
           {!isRenamingThis && (
-            <div className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity shrink-0 flex items-center gap-0.5">
+            <div className="ms-auto opacity-0 group-hover:opacity-100 transition-opacity shrink-0 flex items-center gap-0.5">
               <button
                 className="w-5 h-5 flex items-center justify-center rounded text-muted-foreground/60 hover:text-foreground hover:bg-muted"
                 onClick={(e) => { e.stopPropagation(); createNote(folder.id); }}
@@ -686,7 +686,7 @@ function FolderRow({
                     <TreeBranch depth={depth} contentStart={notePadding(depth)}>
                     <button
                       className="w-full flex items-center gap-1 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
-                      style={{ paddingLeft: notePadding(depth) }}
+                      style={{ paddingInlineStart: notePadding(depth) }}
                       onClick={() =>
                         setCollapsedTags((prev) => {
                           const next = new Set(prev);
@@ -698,7 +698,7 @@ function FolderRow({
                     >
                       {collapsed ? <ChevronRight className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                       <span className="truncate">{g.tag ? `#${g.tag}` : tr('layout.untagged')}</span>
-                      <span className="ml-1 opacity-60">{g.folders.length + g.notes.length}</span>
+                      <span className="ms-1 opacity-60">{g.folders.length + g.notes.length}</span>
                     </button>
                     </TreeBranch>
                     {!collapsed && g.folders.map(renderChild)}
@@ -1263,14 +1263,14 @@ export function Sidebar() {
           onDoubleClick={() => setUi({ sidebarWidth: DEFAULT_UI.sidebarWidth })}
           className={cn(
             "absolute top-0 h-full w-1.5 z-20 cursor-col-resize hover:bg-accent/40 active:bg-accent/60 transition-colors",
-            sidebarSide === "right" ? "left-0" : "right-0",
+            sidebarSide === "right" ? "start-0" : "end-0",
           )}
         />
         {!isWindowsApp && <div className="h-8 shrink-0" data-tauri-drag-region />}
 
         <div className="flex items-center justify-between px-3 pb-3.5">
           <button
-            className="flex items-center gap-1 min-w-0 -ml-1.5 pl-1.5 pr-1 py-0.5 rounded-md hover:bg-surface transition-colors"
+            className="flex items-center gap-1 min-w-0 -ms-1.5 ps-1.5 pe-1 py-0.5 rounded-md hover:bg-surface transition-colors"
             onClick={openVaultMenu}
             title={tr('layout.switchVault', { vaultPath: vaultPath ?? "" })}
           >
@@ -1314,7 +1314,7 @@ export function Sidebar() {
               data-testid="large-new-note"
             >
               <PenLine className="w-3.5 h-3.5" strokeWidth={2.25} />
-              <span className="flex-1 text-left">{tr('layout.newNote')}</span>
+              <span className="flex-1 text-start">{tr('layout.newNote')}</span>
               {newNoteShortcut && <span className="text-[10px] opacity-60">{formatCombo(newNoteShortcut)}</span>}
             </button>
           </div>
@@ -1327,7 +1327,7 @@ export function Sidebar() {
             data-guide="search"
           >
             <Search className="w-3.5 h-3.5" strokeWidth={2.25} />
-            <span className="flex-1 text-left">{tr('layout.search')}</span>
+            <span className="flex-1 text-start">{tr('layout.search')}</span>
             <span className="text-[10px] font-semibold text-tertiary">⌘K</span>
           </button>
         </div>

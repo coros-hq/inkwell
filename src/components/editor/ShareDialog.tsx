@@ -254,7 +254,7 @@ export function ShareDialog({ note, vaultPath }: ShareDialogProps) {
           {/* ── Body ── */}
           <div className="flex flex-1 min-h-0">
             {/* Left: format selector */}
-            <div className="w-[196px] shrink-0 border-r border-border flex flex-col p-3 gap-0.5">
+            <div className="w-[196px] shrink-0 border-e border-border flex flex-col p-3 gap-0.5">
               <p className="text-[10px] font-medium text-tertiary uppercase tracking-wider px-2 mb-2 mt-1">
                 {t('editor.exportAs')}
               </p>
@@ -266,7 +266,7 @@ export function ShareDialog({ note, vaultPath }: ShareDialogProps) {
                     key={id}
                     onClick={() => setFormat(id)}
                     className={cn(
-                      'flex items-center gap-2.5 px-2.5 py-2.5 rounded-lg text-left w-full transition-colors',
+                      'flex items-center gap-2.5 px-2.5 py-2.5 rounded-lg text-start w-full transition-colors',
                       active
                         ? 'bg-active text-foreground'
                         : 'text-muted-foreground hover:bg-surface hover:text-foreground',
@@ -312,7 +312,7 @@ export function ShareDialog({ note, vaultPath }: ShareDialogProps) {
               )}
 
               {/* Format badge */}
-              <div className="absolute top-3 right-3 pointer-events-none">
+              <div className="absolute top-3 end-3 pointer-events-none">
                 <span className="text-[10px] font-medium text-tertiary bg-surface/80 backdrop-blur-sm border border-border/50 rounded px-2 py-1">
                   {preparingExport ? t('editor.loadingMedia') : t('editor.preview', { label: current.label })}
                 </span>

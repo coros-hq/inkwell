@@ -84,7 +84,7 @@ export function BrainstormView() {
       className={cn('flex-1 flex min-w-0', bodyGlass ? 'glass-card' : 'bg-background')}
       style={bodyGlass ? glassBg('background', glassOpacity, theme, 'card') : undefined}
     >
-      <aside className="w-[220px] shrink-0 border-r border-border flex flex-col">
+      <aside className="w-[220px] shrink-0 border-e border-border flex flex-col">
         <div className="flex items-center justify-between px-3 py-3">
           <span className="uppercase text-[10.5px] font-semibold tracking-wider text-tertiary">{t('brainstorm.brainstorms')}</span>
           <div className="flex items-center">
@@ -110,7 +110,7 @@ export function BrainstormView() {
               key={b.id}
               onClick={() => setActiveId(b.id)}
               className={cn(
-                'w-full text-left px-2 py-1.5 rounded-md flex items-center gap-2 text-[13px] hover:bg-surface',
+                'w-full text-start px-2 py-1.5 rounded-md flex items-center gap-2 text-[13px] hover:bg-surface',
                 b.id === activeId ? 'bg-active text-accent font-medium' : 'text-foreground',
               )}
             >
@@ -495,7 +495,7 @@ function OutlineRow({ node, depth, registerInput, onChangeText, onToggle, onZoom
     <div>
       <div
         ref={setDropRef}
-        className={cn('group/row flex items-start gap-1 rounded-md -ml-6 pl-0', isOver && !isDragging && 'bg-accent/10', isDragging && 'opacity-40')}
+        className={cn('group/row flex items-start gap-1 rounded-md -ms-6 ps-0', isOver && !isDragging && 'bg-accent/10', isDragging && 'opacity-40')}
       >
         <button
           ref={setDragRef}
@@ -531,7 +531,7 @@ function OutlineRow({ node, depth, registerInput, onChangeText, onToggle, onZoom
         />
       </div>
       {hasChildren && !node.collapsed && (
-        <div className="ml-[22px] pl-3 border-l border-border/60">
+        <div className="ms-[22px] ps-3 border-s border-border/60">
           {node.children.map(c => (
             <OutlineRow
               key={c.id}

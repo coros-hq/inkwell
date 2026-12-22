@@ -3,7 +3,7 @@ import { Check, Plus } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
 import { TAG_COLORS } from './TagDialog'
 import { cn } from '../../lib/utils'
-import { t as tr } from '../../i18n'
+import { t as tr, isRtl } from '../../i18n'
 
 interface PickerProps {
   /** Whether every target already carries this tag. */
@@ -80,7 +80,7 @@ export function TagPicker({ isOn, onToggle, autoFocus = true }: PickerProps) {
               )}
             >
               <Plus className="w-3 h-3 text-accent shrink-0" />
-              <span className="truncate text-left">{tr('common.createNamed', { name: q })}</span>
+              <span className="truncate text-start">{tr('common.createNamed', { name: q })}</span>
             </button>
           ) : (
             <button
@@ -93,7 +93,7 @@ export function TagPicker({ isOn, onToggle, autoFocus = true }: PickerProps) {
               )}
             >
               <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: row.t.color }} />
-              <span className="flex-1 truncate text-left">{row.t.name}</span>
+              <span className="flex-1 truncate text-start">{row.t.name}</span>
               {isOn(row.t.name) && <Check className="w-3.5 h-3.5 text-accent shrink-0" />}
             </button>
           ),
@@ -132,7 +132,7 @@ export function TagPopover({ x, y, onClose, ...picker }: PopoverProps) {
     const r = ref.current?.getBoundingClientRect()
     if (!r) return
     setPos({
-      left: Math.max(8, Math.min(x, window.innerWidth - r.width - 8)),
+      left: Math.max(8, Math.min(isRtl() ? x - r.width : x, window.innerWidth - r.width - 8)),
       top: Math.max(8, Math.min(y, window.innerHeight - r.height - 8)),
     })
   }, [x, y])

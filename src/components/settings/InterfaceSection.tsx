@@ -191,7 +191,7 @@ function Slider({ label, unit, value, min, max, onChange }: {
           onChange={(e) => onChange(Number(e.target.value))}
           className="flex-1 accent-accent"
         />
-        <span className="w-10 text-right text-[10px] tabular-nums text-tertiary">{value}{unit}</span>
+        <span className="w-10 text-end text-[10px] tabular-nums text-tertiary">{value}{unit}</span>
       </div>
     </SettingRow>
   )
@@ -215,7 +215,7 @@ function TemplateCard({ template, active, onApply, onDelete }: {
         aria-pressed={active}
         title={template.description}
         className={cn(
-          'w-full rounded-lg border p-1.5 text-left transition-colors',
+          'w-full rounded-lg border p-1.5 text-start transition-colors',
           active ? 'border-accent ring-1 ring-accent' : 'border-border hover:border-border-strong',
         )}
       >
@@ -250,7 +250,7 @@ function TemplateCard({ template, active, onApply, onDelete }: {
         <button
           onClick={onDelete}
           aria-label={tr('settings.deleteTemplate', { name: template.name })}
-          className="absolute right-2 top-2 rounded-md border border-border bg-background p-1 text-muted-foreground opacity-0 hover:text-destructive group-hover:opacity-100 focus-visible:opacity-100"
+          className="absolute end-2 top-2 rounded-md border border-border bg-background p-1 text-muted-foreground opacity-0 hover:text-destructive group-hover:opacity-100 focus-visible:opacity-100"
         >
           <Trash2 className="h-3 w-3" />
         </button>

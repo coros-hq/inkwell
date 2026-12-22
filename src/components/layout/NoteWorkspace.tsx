@@ -7,7 +7,7 @@ import { ContextMenu } from '../shared/ContextMenu'
 import { EditorPane } from './EditorPane'
 import { isWindowsApp } from '../../lib/platform'
 import { useUiStore } from '../../store/useUiStore'
-import { t } from '../../i18n'
+import { t, isRtl, logicalKey } from '../../i18n'
 
 /** True when nothing to the left of the workspace clears the macOS traffic lights. */
 function useNeedsTrafficSpacer() {
@@ -31,11 +31,11 @@ function PaneTabs({ pane, split, spacer }: { pane: NotePane; split: boolean; spa
           const note = s.notes.find(n => n.id === id)
           if (!note) return null
           return (
-            <div key={id} className={cn('group flex items-center shrink-0 max-w-[180px] border-r border-border', pane.activeNoteId === id && 'bg-active')}
+            <div key={id} className={cn('group flex items-center shrink-0 max-w-[180px] border-e border-border', pane.activeNoteId === id && 'bg-active')}
               onContextMenu={e => { e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY, noteId: id }) }}>
               <button role="tab" aria-selected={pane.activeNoteId === id} className="text-xs truncate px-3 py-2 min-w-0 text-foreground"
                 onClick={() => s.openNoteInPane(id, pane.id)}>{note.title}</button>
-              <button title={t('layout.closeTab')} aria-label={t('layout.closeTab2', { title: note.title })} className="p-1 mr-1 text-muted-foreground hover:text-foreground rounded hover:bg-surface"
+              <button title={t('layout.closeTab')} aria-label={t('layout.closeTab2', { title: note.title })} className="p-1 me-1 text-muted-foreground hover:text-foreground rounded hover:bg-surface"
                 onClick={() => s.closePaneTab(pane.id, id)}><X size={12} /></button>
             </div>
           )
@@ -84,7 +84,7 @@ export function NoteWorkspace() {
     setDragging(true)
     const move = (e: globalThis.PointerEvent) => {
       const rect = host.current?.getBoundingClientRect()
-      if (rect) resize((e.clientX - rect.left) / available)
+      if (rect) resize((isRtl() ? rect.right - e.clientX : e.clientX - rect.left) / available)
     }
     const stop = () => {
       setDragging(false)
@@ -104,7 +104,7 @@ export function NoteWorkspace() {
     <div ref={host} className="flex-1 flex flex-col min-w-0 overflow-hidden" data-testid="note-workspace">
       {switcher && <div className="h-9 shrink-0 flex items-stretch gap-1 px-1 border-b border-border" role="group" aria-label={t('layout.switchNotePane')}>
         {needsSpacer && <div className="w-20 shrink-0" data-tauri-drag-region />}
-        {notePanes.map((p, i) => <button key={p.id} className={cn('px-3 text-xs border-r border-border text-foreground', activeNotePaneId === p.id ? 'bg-active' : 'text-muted-foreground hover:bg-surface')}
+        {notePanes.map((p, i) => <button key={p.id} className={cn('px-3 text-xs border-e border-border text-foreground', activeNotePaneId === p.id ? 'bg-active' : 'text-muted-foreground hover:bg-surface')}
           aria-pressed={activeNotePaneId === p.id} onClick={() => activate(p.id)}>{t('layout.pane', { n: i + 1 })}</button>)}
       </div>}
       <div className="flex flex-1 min-h-0 min-w-0">
@@ -114,7 +114,7 @@ export function NoteWorkspace() {
             className={cn('w-1.5 shrink-0 cursor-col-resize touch-none hover:bg-accent/30 focus-visible:bg-accent/30 outline-none', dragging && 'bg-accent/30')}
             onPointerDown={startResize} onDoubleClick={() => setNotePaneRatio(0.5)}
             onKeyDown={e => {
-              if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); resize(ratio + (e.key === 'ArrowLeft' ? -0.05 : 0.05)) }
+              if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); resize(ratio + (logicalKey(e.key) === 'ArrowLeft' ? -0.05 : 0.05)) }
               if (e.key === 'Home') { e.preventDefault(); setNotePaneRatio(0.5) }
             }} />}
           <section role="region" aria-label={t('layout.notePane', { value: index + 1 })} data-note-pane={pane.id} data-pane-active={activeNotePaneId === pane.id}

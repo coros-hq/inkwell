@@ -53,7 +53,7 @@ export function MermaidBlock({ source, onEdit }: { source: string; onEdit?: () =
         {onEdit && (
           <button
             onClick={onEdit}
-            className="absolute top-0 right-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[11px] px-2 py-1 rounded-md bg-surface border border-border text-muted-foreground hover:text-foreground"
+            className="absolute top-0 end-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[11px] px-2 py-1 rounded-md bg-surface border border-border text-muted-foreground hover:text-foreground"
           >
             <Pencil size={11} />{' '} {t('editor.edit')}
           </button>
@@ -103,12 +103,12 @@ function MermaidViewer({ svg, onClose }: { svg: string; onClose: () => void }) {
       onPointerUp={() => { drag.current = null }}
     >
       <div
-        className="absolute left-1/2 top-1/2 rounded-lg bg-[#1c1c1c] p-4 pointer-events-none [&_svg]:!w-full [&_svg]:!h-full [&_svg]:!max-w-none"
+        className="absolute start-1/2 top-1/2 rounded-lg bg-[#1c1c1c] p-4 pointer-events-none [&_svg]:!w-full [&_svg]:!h-full [&_svg]:!max-w-none"
         style={{ width: w * scale, height: h * scale, transform: `translate(calc(-50% + ${pos.x}px), calc(-50% + ${pos.y}px))`, boxSizing: 'content-box' }}
         dangerouslySetInnerHTML={{ __html: svg }}
       />
       <div
-        className="absolute top-4 right-4 flex items-center gap-1 rounded-lg bg-black/60 p-1"
+        className="absolute top-4 end-4 flex items-center gap-1 rounded-lg bg-black/60 p-1"
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
       >

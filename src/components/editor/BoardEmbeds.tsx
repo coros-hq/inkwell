@@ -40,14 +40,14 @@ function TaskCardMini({ task, showColumn, onClick }: { task: BoardTask; showColu
     <button
       type="button"
       onClick={onClick}
-      className="w-full text-left rounded-md border border-border bg-card hover:border-accent/50 transition-colors px-2.5 py-2 flex flex-col gap-1.5"
+      className="w-full text-start rounded-md border border-border bg-card hover:border-accent/50 transition-colors px-2.5 py-2 flex flex-col gap-1.5"
     >
       <div className="flex items-start gap-2">
         <span className={cn('w-2 h-2 rounded-full mt-[6px] shrink-0', PRIORITY_DOT[task.priority])} />
         <span className="text-[13.5px] text-foreground leading-snug flex-1">{task.title}</span>
       </div>
       {(showColumn || task.dueDate || task.subtasks.length > 0 || task.tags.length > 0) && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-4 text-[11.5px] text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 ps-4 text-[11.5px] text-muted-foreground">
           {showColumn && <span>{showColumn}</span>}
           {task.dueDate && <span className="flex items-center gap-1"><CalendarDays className="w-3 h-3" />{formatDue(task.dueDate)}</span>}
           {task.subtasks.length > 0 && <span className="flex items-center gap-1"><CheckSquare className="w-3 h-3" />{done}/{task.subtasks.length}</span>}
@@ -75,7 +75,7 @@ export function TaskEmbed({ taskId, onRemove }: { taskId: string; onRemove?: () 
           type="button"
           onClick={onRemove}
           title={tr('editor.removeFromNote')}
-          className="absolute top-1.5 right-1.5 opacity-0 group-hover/embed:opacity-100 p-1 rounded text-muted-foreground hover:text-destructive hover:bg-active"
+          className="absolute top-1.5 end-1.5 opacity-0 group-hover/embed:opacity-100 p-1 rounded text-muted-foreground hover:text-destructive hover:bg-active"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>

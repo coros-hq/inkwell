@@ -93,7 +93,7 @@ function MediaItem({
       {/* Name + size */}
       <button
         onClick={handleOpen}
-        className="flex-1 min-w-0 text-left"
+        className="flex-1 min-w-0 text-start"
       >
         <p className="text-xs text-foreground truncate leading-tight hover:text-accent transition-colors">
           {attachment.name}
@@ -176,7 +176,7 @@ export function MediaPanel({ noteId, onClose }: MediaPanelProps) {
   }
 
   return (
-    <div className="w-[260px] shrink-0 flex flex-col border-l border-border bg-panel overflow-hidden">
+    <div className="w-[260px] shrink-0 flex flex-col border-s border-border bg-panel overflow-hidden">
       {/* Header */}
       <div className="h-10 flex items-center justify-between px-3 border-b border-border shrink-0">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">

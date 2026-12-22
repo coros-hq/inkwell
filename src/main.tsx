@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import { QuickNoteCapture } from "./components/quicknote/QuickNoteCapture";
@@ -10,6 +10,8 @@ import { restoreAppIcon } from "./lib/appIcon";
 import { restoreSavedTheme } from "./lib/restoreTheme";
 import { useAppStore } from "./store/useAppStore";
 import { rebasePortablePaths } from "./lib/dataRoot";
+import { DirectionProvider } from "@radix-ui/react-direction";
+import { LANGUAGES } from "./i18n/config";
 import { applyLanguage, useI18n, watchLanguage } from "./i18n";
 import { syncNativeLabels } from "./i18n/native";
 import "./styles/globals.css";
@@ -33,10 +35,12 @@ if (!isQuickNote && !isWidgetWindow) restoreAppIcon();
 // in the stores and survives it, so nothing needs a restart.
 function Root() {
   const locale = useI18n((s) => s.locale);
+  // Radix menus and selects don't inherit the document direction; they have to be told.
+  const dir = LANGUAGES.find((l) => l.code === locale)?.dir ?? "ltr";
   return (
-    <Fragment key={locale}>
+    <DirectionProvider key={locale} dir={dir}>
       {isWidgetWindow ? <QuickWidget /> : isQuickNote ? <QuickNoteCapture /> : <App />}
-    </Fragment>
+    </DirectionProvider>
   );
 }
 

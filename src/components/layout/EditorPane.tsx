@@ -354,7 +354,7 @@ export function EditorPane({ paneId }: { paneId: NotePaneId }) {
           {/* Right controls */}
           <div className="flex items-center gap-1 min-w-0 max-w-full overflow-x-auto">
             <span
-              className={`text-[11px] mr-1 ${saveError ? "text-red-500" : "text-tertiary"}`}
+              className={`text-[11px] me-1 ${saveError ? "text-red-500" : "text-tertiary"}`}
               title={saveError ?? undefined}
             >
               {saveLabel}

@@ -109,7 +109,7 @@ export function BackupSection() {
             settings.auto ? 'bg-accent' : 'bg-border',
           )}
         >
-          <span className={cn('absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all', settings.auto ? 'left-[18px]' : 'left-0.5')} />
+          <span className={cn('absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all', settings.auto ? 'start-[18px]' : 'start-0.5')} />
         </button>
       </Row>
 

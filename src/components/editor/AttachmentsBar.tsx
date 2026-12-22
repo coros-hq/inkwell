@@ -90,7 +90,7 @@ function AttachmentCard({
       {/* Hover action bar */}
       {hovered && (
         <div
-          className="absolute top-1.5 right-1.5 flex gap-1"
+          className="absolute top-1.5 end-1.5 flex gap-1"
           onClick={e => e.stopPropagation()}
         >
           <button
@@ -172,7 +172,7 @@ export function AttachmentsBar({ noteId }: AttachmentsBarProps) {
           : <ChevronRight className="w-3 h-3 text-muted-foreground shrink-0" />
         }
         <Paperclip className="w-3 h-3 text-muted-foreground shrink-0" />
-        <span className="text-[11px] text-muted-foreground flex-1 text-left">
+        <span className="text-[11px] text-muted-foreground flex-1 text-start">
           {attachments.length} {attachments.length === 1 ? 'attachment' : 'attachments'}
         </span>
         {/* Add button */}

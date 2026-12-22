@@ -421,7 +421,7 @@ export function BoardView() {
 
             {/* Add column form */}
             {addingColumn ? (
-              <div className="w-[260px] shrink-0 ml-3">
+              <div className="w-[260px] shrink-0 ms-3">
                 <input
                   autoFocus
                   value={newColName}

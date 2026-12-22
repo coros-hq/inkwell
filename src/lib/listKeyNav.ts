@@ -1,3 +1,4 @@
+import { logicalKey } from '../i18n'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 
 // Keyboard navigation over rows tagged `data-nav="note" | "folder"` (see Sidebar /
@@ -51,7 +52,7 @@ export function handleListKeyNav(e: ReactKeyboardEvent<HTMLElement>) {
   const isFolder = row.dataset.nav === 'folder'
   const expanded = row.dataset.navExpanded === 'true'
 
-  switch (e.key) {
+  switch (logicalKey(e.key)) {
     case 'ArrowDown': go(rows[Math.min(i + 1, rows.length - 1)]); break
     case 'ArrowUp': go(rows[Math.max(i - 1, 0)]); break
     case 'Home': go(rows[0]); break

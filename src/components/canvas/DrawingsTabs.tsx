@@ -56,7 +56,7 @@ export function DrawingsTabs({ onExport, onSidebar, onHide }: Props) {
   const btn = 'w-7 h-7 shrink-0 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors'
 
   return (
-    <div className={cn('absolute top-2 right-28 z-20 flex items-center pointer-events-none', clearTrafficLights ? 'left-20' : 'left-3')}>
+    <div className={cn('absolute top-2 end-28 z-20 flex items-center pointer-events-none', clearTrafficLights ? 'start-20' : 'start-3')}>
       <div className="flex items-center gap-0.5 max-w-full bg-surface/95 border border-border rounded-xl px-1 py-1 shadow-sm pointer-events-auto select-none">
         <button type="button" title={t('canvas.showDrawingsAsSidebar')} onClick={onSidebar} className={btn}>
           <PanelLeft className="w-3.5 h-3.5" />

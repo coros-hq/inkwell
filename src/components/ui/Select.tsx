@@ -37,7 +37,7 @@ export function Select({ value, onChange, options, placeholder = t('common.selec
           {selected?.label ?? placeholder}
         </RadixSelect.Value>
         <RadixSelect.Icon>
-          <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0 ml-2" />
+          <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0 ms-2" />
         </RadixSelect.Icon>
       </RadixSelect.Trigger>
 
@@ -68,10 +68,10 @@ export function Select({ value, onChange, options, placeholder = t('common.selec
                 <RadixSelect.ItemText>
                   <span className="font-medium">{opt.label}</span>
                   {opt.description && (
-                    <span className="ml-1.5 text-tertiary font-normal">{opt.description}</span>
+                    <span className="ms-1.5 text-tertiary font-normal">{opt.description}</span>
                   )}
                 </RadixSelect.ItemText>
-                <RadixSelect.ItemIndicator className="ml-auto">
+                <RadixSelect.ItemIndicator className="ms-auto">
                   <Check className="w-3 h-3 text-accent" />
                 </RadixSelect.ItemIndicator>
               </RadixSelect.Item>

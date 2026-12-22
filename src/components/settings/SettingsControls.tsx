@@ -14,8 +14,8 @@ export function ToggleSwitch({ checked, onChange, label }: { checked: boolean; o
     >
       <span
         className={cn(
-          'absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform',
-          checked ? 'translate-x-4' : 'translate-x-0',
+          'absolute top-0.5 start-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform',
+          checked ? 'translate-x-4 rtl:-translate-x-4' : 'translate-x-0',
         )}
       />
     </button>

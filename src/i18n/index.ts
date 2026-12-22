@@ -86,3 +86,9 @@ export function tParts<T>(key: MessageKey, nodes: Record<string, T>, values?: Va
     .split('\u0000')
     .map((part, i) => (i % 2 ? nodes[part] : part))
 }
+
+export const isRtl = () => typeof document !== 'undefined' && document.documentElement.dir === 'rtl'
+
+/** The arrow key as it reads in the current direction: in RTL, "left" means forward. */
+export const logicalKey = (key: string) =>
+  !isRtl() ? key : key === 'ArrowLeft' ? 'ArrowRight' : key === 'ArrowRight' ? 'ArrowLeft' : key

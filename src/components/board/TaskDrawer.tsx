@@ -173,7 +173,7 @@ function BoardTaskDrawer() {
       />
 
       {/* Drawer */}
-      <div className="fixed right-0 top-0 bottom-0 z-50 w-[560px] bg-panel border-l border-border flex flex-col shadow-2xl">
+      <div className="fixed end-0 top-0 bottom-0 z-50 w-[560px] bg-panel border-s border-border flex flex-col shadow-2xl">
 
         {/* ── Header ─────────────────────────────────────────────────────────── */}
         <div className="flex items-start gap-3 p-4 border-b border-border shrink-0">
@@ -244,7 +244,7 @@ function BoardTaskDrawer() {
               {statusOpen && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setStatusOpen(false)} />
-                  <div className="absolute top-full left-0 mt-1 z-20 bg-panel border border-border rounded-lg shadow-xl py-1 min-w-[140px]">
+                  <div className="absolute top-full start-0 mt-1 z-20 bg-panel border border-border rounded-lg shadow-xl py-1 min-w-[140px]">
                     {boardCols.map(col => (
                       <button
                         key={col.id}
@@ -253,7 +253,7 @@ function BoardTaskDrawer() {
                           setStatusOpen(false)
                         }}
                         className={cn(
-                          'w-full text-left px-3 py-1.5 text-xs transition-colors flex items-center gap-2',
+                          'w-full text-start px-3 py-1.5 text-xs transition-colors flex items-center gap-2',
                           col.id === task.columnId
                             ? 'text-accent font-medium bg-active'
                             : 'text-foreground hover:bg-surface'
@@ -283,13 +283,13 @@ function BoardTaskDrawer() {
               {priorityOpen && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setPriorityOpen(false)} />
-                  <div className="absolute top-full left-0 mt-1 z-20 bg-panel border border-border rounded-lg shadow-xl py-1 min-w-[120px]">
+                  <div className="absolute top-full start-0 mt-1 z-20 bg-panel border border-border rounded-lg shadow-xl py-1 min-w-[120px]">
                     {(['high', 'medium', 'low'] as const).map(p => (
                       <button
                         key={p}
                         onClick={() => { updateBoardTask(task.id, { priority: p }); setPriorityOpen(false) }}
                         className={cn(
-                          'w-full text-left px-3 py-1.5 text-xs transition-colors flex items-center gap-2',
+                          'w-full text-start px-3 py-1.5 text-xs transition-colors flex items-center gap-2',
                           p === task.priority ? 'bg-active' : 'hover:bg-surface'
                         )}
                       >
@@ -589,9 +589,9 @@ function OldTaskDrawer() {
         className="fixed inset-0 z-40 bg-black/40"
         onClick={() => setActiveTask(null)}
       />
-      <div className="fixed right-0 top-0 bottom-0 z-50 w-[340px] bg-panel border-l border-border flex flex-col shadow-2xl">
+      <div className="fixed end-0 top-0 bottom-0 z-50 w-[340px] bg-panel border-s border-border flex flex-col shadow-2xl">
         <div className="flex items-start justify-between p-4 border-b border-border shrink-0">
-          <h2 className="text-lg font-semibold text-foreground leading-snug pr-4">{task.title}</h2>
+          <h2 className="text-lg font-semibold text-foreground leading-snug pe-4">{task.title}</h2>
           <button
             onClick={() => setActiveTask(null)}
             className="w-7 h-7 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface transition-colors shrink-0"

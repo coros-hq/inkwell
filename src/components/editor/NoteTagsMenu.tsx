@@ -60,7 +60,7 @@ export function NoteTagsMenu({ noteId, tags }: { noteId: string; tags: string[] 
           {!tags.length && tr('editor.addTag')}
         </button>
         {open && (
-          <div className="absolute left-0 top-full mt-1 z-50 w-56 rounded-lg border border-border-strong bg-surface p-1 shadow-lg">
+          <div className="absolute start-0 top-full mt-1 z-50 w-56 rounded-lg border border-border-strong bg-surface p-1 shadow-lg">
             <TagPicker isOn={(t) => tags.includes(t)} onToggle={(t, on) => setNotesTag([noteId], t, on)} />
           </div>
         )}

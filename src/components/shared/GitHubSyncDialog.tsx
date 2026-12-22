@@ -246,14 +246,14 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
 
                 {/* Search */}
                 <div className="relative">
-                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-tertiary pointer-events-none" />
+                  <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-tertiary pointer-events-none" />
                   <input
                     type="text"
                     value={noteSearch}
                     onChange={(e) => setNoteSearch(e.target.value)}
                     placeholder={tr('shared.searchNotes')}
                     className={cn(
-                      "w-full pl-7 pr-3 py-1.5 rounded-lg text-xs bg-surface border border-border",
+                      "w-full ps-7 pe-3 py-1.5 rounded-lg text-xs bg-surface border border-border",
                       "text-foreground placeholder:text-tertiary",
                       "focus:outline-none focus:border-accent/50 transition-colors",
                     )}
@@ -272,7 +272,7 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
                           key={n.id}
                           onClick={() => toggleNote(n.id)}
                           className={cn(
-                            "w-full flex items-center gap-2.5 px-3 py-2 text-left transition-colors",
+                            "w-full flex items-center gap-2.5 px-3 py-2 text-start transition-colors",
                             checked ? "bg-accent/10" : "hover:bg-surface",
                           )}
                         >

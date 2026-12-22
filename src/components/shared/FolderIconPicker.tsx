@@ -46,13 +46,13 @@ export function FolderIconPicker({ current, onSelect, onClose }: Props) {
         </div>
 
         <div className="relative mb-2">
-          <Search className="w-3.5 h-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="w-3.5 h-3.5 absolute start-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('shared.searchIcons', { count: Object.keys(ALL_ICONS).length })}
-            className="w-full text-sm bg-card border border-border rounded-md pl-7 pr-2 py-1 text-foreground placeholder:text-muted-foreground outline-none focus:border-accent/60"
+            className="w-full text-sm bg-card border border-border rounded-md ps-7 pe-2 py-1 text-foreground placeholder:text-muted-foreground outline-none focus:border-accent/60"
           />
         </div>
 

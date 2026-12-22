@@ -107,7 +107,7 @@ export function QuickNoteCapture() {
       {/* Header / drag region — left padding clears the macOS traffic lights */}
       <div
         data-tauri-drag-region
-        className={cn('flex shrink-0 items-center justify-between gap-2 border-b border-border py-2.5 pr-3', isWindowsApp ? 'pl-3' : 'pl-20')}
+        className={cn('flex shrink-0 items-center justify-between gap-2 border-b border-border py-2.5 pe-3', isWindowsApp ? 'ps-3' : 'ps-20')}
       >
         <div className="relative">
           <button
@@ -123,7 +123,7 @@ export function QuickNoteCapture() {
           </button>
 
           {pickerOpen && (
-            <div className="absolute left-0 top-full z-10 mt-1 w-64 overflow-hidden rounded-lg border border-border bg-surface shadow-lg">
+            <div className="absolute start-0 top-full z-10 mt-1 w-64 overflow-hidden rounded-lg border border-border bg-surface shadow-lg">
               {recentVaults.length > 0 && (
                 <div className="max-h-48 overflow-y-auto">
                   {recentVaults.map(v => (
@@ -135,7 +135,7 @@ export function QuickNoteCapture() {
                         editorRef.current?.focus()
                       }}
                       className={cn(
-                        'flex w-full items-center gap-2 px-3 py-2 text-left text-xs transition-colors hover:bg-background/60',
+                        'flex w-full items-center gap-2 px-3 py-2 text-start text-xs transition-colors hover:bg-background/60',
                         v.path === vaultPath && 'text-accent',
                       )}
                     >
@@ -147,7 +147,7 @@ export function QuickNoteCapture() {
               )}
               <button
                 onClick={handleChooseFolder}
-                className="flex w-full items-center gap-2 border-t border-border px-3 py-2 text-left text-xs text-foreground transition-colors hover:bg-background/60"
+                className="flex w-full items-center gap-2 border-t border-border px-3 py-2 text-start text-xs text-foreground transition-colors hover:bg-background/60"
               >
                 <FolderOpen className="h-3 w-3 shrink-0 text-tertiary" />
                 {tr('quicknote.chooseAnotherFolder')}

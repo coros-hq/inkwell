@@ -226,7 +226,7 @@ export function VaultPicker() {
                 <button
                   key={vault.path}
                   className={cn(
-                    'w-full flex items-center gap-3 px-4 py-3 text-left transition-colors',
+                    'w-full flex items-center gap-3 px-4 py-3 text-start transition-colors',
                     'hover:bg-surface group',
                     i > 0 && 'border-t border-border',
                     loading && 'pointer-events-none opacity-50',
@@ -240,7 +240,7 @@ export function VaultPicker() {
                     </p>
                     <p className="text-[11px] text-tertiary truncate">{vault.path}</p>
                   </div>
-                  <span className="text-[11px] text-tertiary shrink-0 mr-1">
+                  <span className="text-[11px] text-tertiary shrink-0 me-1">
                     {formatDate(vault.lastOpenedAt)}
                   </span>
                   <span

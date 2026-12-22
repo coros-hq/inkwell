@@ -402,7 +402,7 @@ function PreviewFileEmbed({
           <button
             title={t('editor.removeFromNoteAndList')}
             onClick={e => { e.stopPropagation(); handleRemove() }}
-            className="absolute top-2 right-2 shrink-0 opacity-0 group-hover/embed:opacity-100 bg-background/80 hover:text-red-400 text-muted-foreground transition-opacity p-1 rounded-md border border-border/40"
+            className="absolute top-2 end-2 shrink-0 opacity-0 group-hover/embed:opacity-100 bg-background/80 hover:text-red-400 text-muted-foreground transition-opacity p-1 rounded-md border border-border/40"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
@@ -415,12 +415,12 @@ function PreviewFileEmbed({
     <div className="group/embed border border-border rounded-lg overflow-hidden my-3 bg-surface/60 not-prose">
       <button
         onClick={() => setExpanded(v => !v)}
-        className="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-surface transition-colors"
+        className="w-full flex items-center gap-2 px-3 py-2 text-start hover:bg-surface transition-colors"
       >
         <span className="text-base leading-none">{icon}</span>
         <span className="flex-1 text-sm text-foreground truncate">{displayName}</span>
         {sizeBytes > 0 && (
-          <span className="text-[11px] text-muted-foreground mr-1 shrink-0">
+          <span className="text-[11px] text-muted-foreground me-1 shrink-0">
             {formatFileSize(sizeBytes)}
           </span>
         )}
@@ -624,7 +624,7 @@ function CopyButton({ getText }: { getText: () => string }) {
         setCopied(true)
         setTimeout(() => setCopied(false), 2000)
       }}
-      className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity text-[11px] px-2 py-0.5 rounded bg-surface border border-border text-muted-foreground hover:text-foreground"
+      className="absolute top-2 end-2 opacity-0 group-hover:opacity-100 transition-opacity text-[11px] px-2 py-0.5 rounded bg-surface border border-border text-muted-foreground hover:text-foreground"
     >
       {copied ? t('editor.copied') : t('editor.copy')}
     </button>
@@ -867,19 +867,19 @@ export function RichPreview({ content, noteId, searchQuery = '', searchMatchInde
           </div>
         )
       }
-      return <blockquote className="border-l-2 border-accent pl-4 my-4 text-muted-foreground italic">{children}</blockquote>
+      return <blockquote className="border-s-2 border-accent ps-4 my-4 text-muted-foreground italic">{children}</blockquote>
     },
 
     table:  ({ children }: any) => <div className="overflow-x-auto mb-4"><table className="w-full border-collapse text-sm">{children}</table></div>,
     thead:  ({ children }: any) => <thead className="border-b border-border">{children}</thead>,
     tbody:  ({ children }: any) => <tbody>{children}</tbody>,
     tr:     ({ children }: any) => <tr className="border-b border-border/50 hover:bg-surface/50 transition-colors">{children}</tr>,
-    th:     ({ children }: any) => <th className="px-3 py-2.5 text-left text-[12px] font-medium text-muted-foreground uppercase tracking-wide">{children}</th>,
+    th:     ({ children }: any) => <th className="px-3 py-2.5 text-start text-[12px] font-medium text-muted-foreground uppercase tracking-wide">{children}</th>,
     td:     ({ children }: any) => <td className="px-3 py-2.5 text-foreground text-[14px]">{children}</td>,
 
     ul: ({ children, className }: any) =>
       className === 'contains-task-list'
-        ? <ul className="mb-4 space-y-1 list-none pl-4">{children}</ul>
+        ? <ul className="mb-4 space-y-1 list-none ps-4">{children}</ul>
         : <ul className="list-disc list-inside mb-4 space-y-1 text-foreground">{children}</ul>,
 
     ol: ({ children }: any) => <ol className="list-decimal list-inside mb-4 space-y-1 text-foreground">{children}</ol>,

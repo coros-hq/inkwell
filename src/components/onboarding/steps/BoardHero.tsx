@@ -138,7 +138,7 @@ export function BoardHero() {
       {overlay && (
         <motion.div
           key="drag"
-          className="pointer-events-none absolute left-0 top-0 z-10 rounded-xl border border-accent/60 bg-background p-2.5"
+          className="pointer-events-none absolute start-0 top-0 z-10 rounded-xl border border-accent/60 bg-background p-2.5"
           style={{ width: overlay.w, height: overlay.h }}
           initial={{ x: overlay.x, y: overlay.y, scale: 1, rotate: 0, boxShadow: '0 1px 2px rgba(0,0,0,0.1)' }}
           animate={{

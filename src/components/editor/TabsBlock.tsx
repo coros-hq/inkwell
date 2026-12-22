@@ -59,7 +59,7 @@ export function TabsBlock({ spec, onChange, onEditAsText }: Props) {
           <div
             key={t.id}
             className={cn(
-              'group/tab flex items-center gap-1.5 pl-4 pr-3 py-2.5 font-mono text-[13px] border-b-2 border-r border-r-border/60 cursor-pointer select-none shrink-0 -mb-px transition-colors',
+              'group/tab flex items-center gap-1.5 ps-4 pe-3 py-2.5 font-mono text-[13px] border-b-2 border-e border-e-border/60 cursor-pointer select-none shrink-0 -mb-px transition-colors',
               i === active
                 ? 'bg-background border-b-accent text-foreground font-medium'
                 : 'border-b-transparent text-muted-foreground hover:text-foreground hover:bg-surface/60',
@@ -96,7 +96,7 @@ export function TabsBlock({ spec, onChange, onEditAsText }: Props) {
         ))}
         {editable && (
           <button
-            className="w-7 h-7 ml-1 shrink-0 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"
+            className="w-7 h-7 ms-1 shrink-0 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"
             onClick={addTab}
             title={tr('editor.addTab')}
           >

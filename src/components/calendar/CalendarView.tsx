@@ -46,7 +46,7 @@ import {
   weekDays,
 } from '../../lib/calendar'
 import type { CalendarEvent } from '../../types'
-import { t as tr } from '../../i18n'
+import { t as tr, isRtl } from '../../i18n'
 import { formatTime, formatDate } from '../../i18n/format'
 
 // Personal weekly planner. Hours run down the left; a card with a start time sits
@@ -242,7 +242,7 @@ export function CalendarView() {
     if (colWidth <= 0) return
     const origEnd = eventEnd(event)
     const endFor = (x: number) => {
-      const delta = Math.round((x - startX) / colWidth)
+      const delta = Math.round((x - startX) / colWidth) * (isRtl() ? -1 : 1)
       const span = Math.min(MAX_SPAN_DAYS, Math.max(0, diffDays(event.date, origEnd) + delta))
       return shiftKey(event.date, span)
     }
@@ -324,7 +324,7 @@ export function CalendarView() {
           {weekEvents.length > 0 && (
             <span className="text-[12px] text-tertiary">{tr('common.doneOfTotal', { done: doneCount, total: weekEvents.length })}</span>
           )}
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ms-auto flex items-center gap-1">
             {macCalendarSupported && <MacSyncButton />}
             <button
               onClick={() => setWeekStart(startOfWeek(new Date()))}
@@ -348,7 +348,7 @@ export function CalendarView() {
             </button>
             <button
               onClick={() => setCreating({ date: weekKeys.includes(todayKey) ? todayKey : weekKeys[0] })}
-              className="ml-2 flex items-center gap-1 px-2.5 py-1 rounded-md bg-accent text-white text-[12px] font-medium hover:opacity-90"
+              className="ms-2 flex items-center gap-1 px-2.5 py-1 rounded-md bg-accent text-white text-[12px] font-medium hover:opacity-90"
             >
               <Plus className="w-3.5 h-3.5" />
               {tr('calendar.new')}
@@ -365,7 +365,7 @@ export function CalendarView() {
         >
           <div className="flex-1 flex flex-col min-h-0">
             {/* Day headers */}
-            <div ref={rowRef} className="grid shrink-0" style={{ ...GRID_COLS, paddingRight: scrollbarW }}>
+            <div ref={rowRef} className="grid shrink-0" style={{ ...GRID_COLS, paddingInlineEnd: scrollbarW }}>
               <div />
               {days.map(d => {
                 const key = toDateKey(d)
@@ -375,7 +375,7 @@ export function CalendarView() {
 
             {/* Multi-day bars */}
             {bars.length > 0 && (
-              <div className="grid auto-rows-min gap-y-1 pb-1.5 shrink-0" style={{ ...GRID_COLS, paddingRight: scrollbarW }}>
+              <div className="grid auto-rows-min gap-y-1 pb-1.5 shrink-0" style={{ ...GRID_COLS, paddingInlineEnd: scrollbarW }}>
                 {bars.map(b => (
                   <div
                     key={b.event.id}
@@ -396,8 +396,8 @@ export function CalendarView() {
             )}
 
             {/* All-day row (reorderable) */}
-            <div className="grid shrink-0 border-y border-border" style={{ ...GRID_COLS, paddingRight: scrollbarW }}>
-              <div className="pt-2 pr-2 text-[10px] tracking-wide text-tertiary text-right whitespace-nowrap">{tr('calendar.allDay')}</div>
+            <div className="grid shrink-0 border-y border-border" style={{ ...GRID_COLS, paddingInlineEnd: scrollbarW }}>
+              <div className="pt-2 pe-2 text-[10px] tracking-wide text-tertiary text-end whitespace-nowrap">{tr('calendar.allDay')}</div>
               {days.map(d => {
                 const key = toDateKey(d)
                 return (
@@ -420,7 +420,7 @@ export function CalendarView() {
                   {Array.from({ length: 24 }, (_, h) => (
                     <div
                       key={h}
-                      className="absolute right-2 text-[10.5px] text-tertiary tabular-nums leading-none"
+                      className="absolute end-2 text-[10.5px] text-tertiary tabular-nums leading-none"
                       style={{ top: h * HOUR_PX, transform: h === 0 ? undefined : 'translateY(-50%)' }}
                     >
                       {String(h).padStart(2, '0')}:00
@@ -502,20 +502,20 @@ function MacSyncButton() {
       disabled={busy}
       title={title}
       className={cn(
-        'relative mr-1 flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-medium hover:bg-surface disabled:opacity-60',
+        'relative me-1 flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-medium hover:bg-surface disabled:opacity-60',
         enabled ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
       )}
     >
       <RefreshCw className={cn('w-3.5 h-3.5', busy && 'animate-spin')} />
       {tr('calendar.sync')}
-      {error && !busy && <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-red-500" />}
+      {error && !busy && <span className="absolute top-1 end-1 w-1.5 h-1.5 rounded-full bg-red-500" />}
     </button>
   )
 }
 
 function DayHeader({ date, isToday, onAdd }: { date: Date; isToday: boolean; onAdd: () => void }) {
   return (
-    <div className="px-3 pt-3 pb-2 flex items-center gap-1.5 border-l border-border">
+    <div className="px-3 pt-3 pb-2 flex items-center gap-1.5 border-s border-border">
       <span className="uppercase text-[10.5px] font-semibold tracking-wider text-tertiary">
         {formatDate(date, { weekday: 'short' })}
       </span>
@@ -532,7 +532,7 @@ function DayHeader({ date, isToday, onAdd }: { date: Date; isToday: boolean; onA
       <button
         onClick={onAdd}
         title={tr('calendar.addToThisDay')}
-        className="ml-auto w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"
+        className="ms-auto w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"
       >
         <Plus className="w-3.5 h-3.5" />
       </button>
@@ -549,7 +549,7 @@ function AllDayCell({ dateKey, events, activeId, onOpen, onResizeStart }: {
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `allday:${dateKey}` })
   return (
-    <div ref={setNodeRef} className={cn('min-h-[40px] px-2 py-1.5 space-y-1.5 border-l border-border', isOver && 'bg-active/40')}>
+    <div ref={setNodeRef} className={cn('min-h-[40px] px-2 py-1.5 space-y-1.5 border-s border-border', isOver && 'bg-active/40')}>
       {events.map(ev => (
         <EventCard
           key={ev.id}
@@ -580,7 +580,7 @@ function GridColumn({ dateKey, blocks, activeId, onOpen, onTimeResize, onPointer
     <div
       ref={el => { setNodeRef(el); setRef(el) }}
       onPointerDown={onPointerDown}
-      className={cn('relative border-l border-border cursor-cell', isOver && 'bg-active/30')}
+      className={cn('relative border-s border-border cursor-cell', isOver && 'bg-active/30')}
       style={{
         backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${HOUR_PX - 1}px, hsl(var(--border)) ${HOUR_PX - 1}px, hsl(var(--border)) ${HOUR_PX}px)`,
       }}
@@ -596,16 +596,16 @@ function GridColumn({ dateKey, blocks, activeId, onOpen, onTimeResize, onPointer
       ))}
       {draft && (
         <div
-          className="absolute left-1 right-1 rounded-md bg-accent/25 border border-accent/60 pointer-events-none text-[11px] text-accent px-1.5 py-0.5"
+          className="absolute start-1 end-1 rounded-md bg-accent/25 border border-accent/60 pointer-events-none text-[11px] text-accent px-1.5 py-0.5"
           style={{ top: (draft.start / 60) * HOUR_PX, height: ((draft.end - draft.start) / 60) * HOUR_PX - 1 }}
         >
           {fromMin(draft.start)} – {fromMin(Math.min(draft.end, DAY_MIN))}
         </div>
       )}
       {nowMin != null && (
-        <div className="absolute left-0 right-0 z-10 pointer-events-none" style={{ top: (nowMin / 60) * HOUR_PX }}>
+        <div className="absolute start-0 end-0 z-10 pointer-events-none" style={{ top: (nowMin / 60) * HOUR_PX }}>
           <div className="h-px bg-red-500" />
-          <div className="absolute -left-1 -top-[3px] w-1.5 h-1.5 rounded-full bg-red-500" />
+          <div className="absolute -start-1 -top-[3px] w-1.5 h-1.5 rounded-full bg-red-500" />
         </div>
       )}
     </div>
@@ -625,7 +625,7 @@ function TimedCard({ block, active, onOpen, onResizeStart }: {
     <div
       onPointerDown={e => { e.stopPropagation(); e.preventDefault(); onResizeStart(edge, e.clientY) }}
       title={edge === 'end' ? tr('calendar.dragToChangeTheEnd') : tr('calendar.dragToChangeTheStart')}
-      className={cn('absolute left-0 right-0 h-2 cursor-ns-resize z-10', edge === 'end' ? 'bottom-0' : 'top-0')}
+      className={cn('absolute start-0 end-0 h-2 cursor-ns-resize z-10', edge === 'end' ? 'bottom-0' : 'top-0')}
     />
   )
   return (
@@ -639,7 +639,7 @@ function TimedCard({ block, active, onOpen, onResizeStart }: {
       style={{
         top: (start / 60) * HOUR_PX + 1,
         height,
-        left: `calc(${(col / cols) * 100}% + 2px)`,
+        insetInlineStart: `calc(${(col / cols) * 100}% + 2px)`,
         width: `calc(${100 / cols}% - 4px)`,
       }}
     >
@@ -683,7 +683,7 @@ function EventCard({ event, active, onOpen, contLeft, contRight, onResizeStart, 
             onResizeStart(e.clientX)
           }}
           title={tr('calendar.dragToStretchAcrossDays')}
-          className="absolute right-0 top-0 bottom-0 w-2.5 cursor-ew-resize flex items-center justify-center opacity-0 group-hover/card:opacity-100"
+          className="absolute end-0 top-0 bottom-0 w-2.5 cursor-ew-resize flex items-center justify-center opacity-0 group-hover/card:opacity-100"
         >
           <span className="w-0.5 h-4 rounded-full bg-foreground/40" />
         </div>
@@ -715,8 +715,8 @@ function EventCardBody({ event, active, lifted, contLeft, contRight, fill, compa
         'rounded-lg border flex gap-2 items-start overflow-hidden transition-[box-shadow,transform,background-color]',
         compact ? 'px-2 py-0.5' : 'px-2.5 py-2',
         (fill || lifted) && 'h-full',
-        contLeft && 'rounded-l-none',
-        contRight && 'rounded-r-none',
+        contLeft && 'rounded-s-none',
+        contRight && 'rounded-e-none',
         event.done && 'opacity-60',
         lifted
           ? 'cursor-grabbing shadow-2xl rotate-2 scale-105'
@@ -747,7 +747,7 @@ function EventCardBody({ event, active, lifted, contLeft, contRight, fill, compa
       <div className="min-w-0 flex-1">
         <p className={cn('font-medium leading-snug', compact ? 'text-[11.5px] truncate' : 'text-[12.5px] break-words', event.done && 'line-through')}>
           {event.title || tr('calendar.untitled')}
-          {compact && time && <span className="ml-1.5 font-normal opacity-75">{event.startTime}</span>}
+          {compact && time && <span className="ms-1.5 font-normal opacity-75">{event.startTime}</span>}
         </p>
         {!compact && time && <p className="text-[11px] mt-0.5 opacity-75">{time}</p>}
       </div>
@@ -958,7 +958,7 @@ function EventSheet({ event, onClose }: { event: CalendarEvent; onClose: () => v
   // stays transparent and simply shows the calendar card's own glass.
   return (
     <aside
-      className="w-[380px] max-w-[45%] shrink-0 border-l border-border flex flex-col"
+      className="w-[380px] max-w-[45%] shrink-0 border-s border-border flex flex-col"
       aria-label={tr('calendar.eventDetails')}
     >
       <div className="flex items-start gap-3 p-4 border-b border-border shrink-0" style={{ borderTop: `3px solid ${color}` }}>

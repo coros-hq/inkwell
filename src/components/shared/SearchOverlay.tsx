@@ -168,7 +168,7 @@ export function SearchOverlay() {
   }
 
   const rowCls = (active: boolean) => cn(
-    'w-full flex items-center gap-3 px-4 py-2.5 cursor-pointer text-left',
+    'w-full flex items-center gap-3 px-4 py-2.5 cursor-pointer text-start',
     active ? 'bg-active' : 'hover:bg-active/60',
   )
   let idx = -1

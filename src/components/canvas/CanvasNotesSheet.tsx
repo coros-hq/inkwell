@@ -129,9 +129,9 @@ export function CanvasNotesSheet({ open, content, onChange, onClose, title = tr(
   const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0
 
   return (
-    <div className="h-full flex flex-col bg-background border-l border-border">
+    <div className="h-full flex flex-col bg-background border-s border-border">
       {/* Header */}
-      <div className="flex items-center justify-between gap-2 pl-4 pr-2 h-11 border-b border-border shrink-0">
+      <div className="flex items-center justify-between gap-2 ps-4 pe-2 h-11 border-b border-border shrink-0">
         <span className="text-[13px] font-medium text-foreground truncate">{title}</span>
         <button
           onClick={onClose}

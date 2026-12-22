@@ -315,7 +315,7 @@ export function CanvasHero() {
 
       {/* the mouse pointer */}
       <motion.div
-        className="pointer-events-none absolute left-0 top-0 z-20"
+        className="pointer-events-none absolute start-0 top-0 z-20"
         style={{ x: cx, y: cy }}
         initial={{ opacity: 0 }}
         animate={{ opacity: cursorOn ? 1 : 0 }}
@@ -323,7 +323,7 @@ export function CanvasHero() {
       >
         <motion.span
           key={clicks}
-          className="absolute -left-3 -top-3 h-6 w-6 rounded-full bg-accent/30"
+          className="absolute -start-3 -top-3 h-6 w-6 rounded-full bg-accent/30"
           initial={{ scale: 0.3, opacity: clicks ? 0.9 : 0 }}
           animate={{ scale: 1.6, opacity: 0 }}
           transition={{ duration: 0.45 }}

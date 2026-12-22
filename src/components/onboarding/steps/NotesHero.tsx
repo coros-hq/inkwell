@@ -31,13 +31,13 @@ export function NotesHero() {
 
   return (
     <div className="grid h-full w-full grid-cols-2 overflow-hidden rounded-3xl border border-border bg-surface shadow-2xl">
-      <div className="relative border-r border-border bg-background/60 p-5">
+      <div className="relative border-e border-border bg-background/60 p-5">
         <div className="mb-3 flex gap-1.5">
           {[0, 1, 2].map((i) => <span key={i} className="h-2.5 w-2.5 rounded-full bg-border-strong/70" />)}
         </div>
         <pre className="whitespace-pre-wrap font-mono text-[12px] leading-relaxed text-muted-foreground">
           {FULL.slice(0, n)}
-          <motion.span className="ml-px inline-block h-3.5 w-[2px] translate-y-0.5 bg-accent" animate={{ opacity: [1, 0, 1] }} transition={{ duration: 1, repeat: Infinity }} />
+          <motion.span className="ms-px inline-block h-3.5 w-[2px] translate-y-0.5 bg-accent" animate={{ opacity: [1, 0, 1] }} transition={{ duration: 1, repeat: Infinity }} />
         </pre>
       </div>
       <div className="space-y-3 p-5">

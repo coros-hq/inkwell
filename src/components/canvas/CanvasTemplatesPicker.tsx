@@ -419,7 +419,7 @@ function TemplateCard({ tpl, onSelect }: { tpl: DiagramTemplate; onSelect: () =>
   return (
     <button
       onClick={onSelect}
-      className="flex flex-col gap-2 p-2.5 rounded-xl border border-border bg-background hover:bg-surface hover:border-border transition-all group text-left"
+      className="flex flex-col gap-2 p-2.5 rounded-xl border border-border bg-background hover:bg-surface hover:border-border transition-all group text-start"
     >
       <div className="w-full aspect-[4/3] rounded-lg bg-accent/8 border border-accent/15 flex items-center justify-center text-accent/70 group-hover:text-accent transition-colors overflow-hidden p-1.5">
         {Preview && <Preview />}
@@ -499,7 +499,7 @@ export function CanvasTemplatesPicker({ onSelect, onClose }: Props) {
               </button>
             ))}
           </div>
-          <span className="ml-auto text-[10px] text-tertiary self-center">
+          <span className="ms-auto text-[10px] text-tertiary self-center">
             {tr('canvas.templateCount', { count: filtered.length })}
           </span>
         </div>

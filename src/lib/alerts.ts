@@ -41,7 +41,7 @@ export const ALERT_CSS = `
 .md-alert {
   margin: 1rem 0;
   padding: 0.6rem 1rem;
-  border-left: 3px solid var(--alert-c);
+  border-inline-start: 3px solid var(--alert-c);
   border-radius: 6px;
   background: color-mix(in srgb, var(--alert-c) 9%, transparent);
 }
@@ -59,10 +59,10 @@ export const ALERT_CSS = `
 
 /* Normal-mode live preview: the same box, drawn line by line. */
 .cm-line.cm-line-alert {
-  border-left: 3px solid var(--alert-c);
+  border-inline-start: 3px solid var(--alert-c);
   background: color-mix(in srgb, var(--alert-c) 9%, transparent);
-  padding-left: 14px !important;
-  padding-right: 14px !important;
+  padding-inline-start: 14px !important;
+  padding-inline-end: 14px !important;
 }
 .cm-line.cm-line-alert-first { border-top-right-radius: 6px; padding-top: 6px !important; }
 .cm-line.cm-line-alert-last { border-bottom-right-radius: 6px; padding-bottom: 6px !important; }

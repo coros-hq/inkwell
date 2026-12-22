@@ -11,7 +11,7 @@ import { CanvasHero } from './steps/CanvasHero'
 import { VaultHero } from './steps/VaultHero'
 import { EASE, SPRING, SPRING_SOFT } from './presets'
 import { getRecentVaults, getLastVaultPath } from '../../lib/vault'
-import { t as tr } from '../../i18n'
+import { t as tr, logicalKey } from '../../i18n'
 
 const ONBOARDED_KEY = 'inkwell-onboarded'
 
@@ -77,8 +77,8 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); next() }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); back() }
+      if (logicalKey(e.key) === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); next() }
+      else if (logicalKey(e.key) === 'ArrowLeft') { e.preventDefault(); back() }
       else if (e.key === 'Escape') finish()
     }
     window.addEventListener('keydown', onKey)
@@ -99,7 +99,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
           >
             <Stage index={index}>
               <button
-                className="absolute right-6 top-5 z-40 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                className="absolute end-6 top-5 z-40 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
                 onClick={finish}
               >
                 {tr('onboarding.skip')}

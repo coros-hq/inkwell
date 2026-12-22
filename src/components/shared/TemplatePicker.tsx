@@ -102,7 +102,7 @@ function PickerDialog() {
                 key={t.id}
                 onMouseMove={() => setCursor(i)}
                 onClick={e => (e.metaKey || e.ctrlKey ? makeNote(t) : insert(t))}
-                className={cn('flex w-full items-center gap-3 px-4 py-2.5 text-left', i === active && 'bg-active')}
+                className={cn('flex w-full items-center gap-3 px-4 py-2.5 text-start', i === active && 'bg-active')}
               >
                 <FileText className="w-4 h-4 shrink-0 text-muted-foreground" />
                 <span className="min-w-0">
@@ -115,7 +115,7 @@ function PickerDialog() {
           {canSave && (
             <button
               onClick={() => { saveAsTemplate(current.id); setQuery('') }}
-              className="w-full truncate border-t border-border px-4 py-2.5 text-left text-xs text-foreground hover:bg-active"
+              className="w-full truncate border-t border-border px-4 py-2.5 text-start text-xs text-foreground hover:bg-active"
             >
               Save “{current.title}” as a template
             </button>
@@ -123,7 +123,7 @@ function PickerDialog() {
           <div className="flex items-center gap-4 border-t border-border px-4 py-2 text-[10px] text-tertiary">
             <span><kbd className="font-mono">↵</kbd> {editor ? tr('shared.insertHere') : tr('shared.newNote')}</span>
             {editor && <span><kbd className="font-mono">⌘/Ctrl ↵</kbd>{' '} {tr('shared.newNote')}</span>}
-            <span className="ml-auto font-mono">{'{{title}} {{date}} {{time}} {{day}}'}</span>
+            <span className="ms-auto font-mono">{'{{title}} {{date}} {{time}} {{day}}'}</span>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

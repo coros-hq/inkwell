@@ -129,7 +129,7 @@ export function ClaudeActivity() {
                   aria-expanded={open}
                   onClick={() => setToggled({ ...toggled, [first.at]: !open })}
                   title={group.request || undefined}
-                  className="w-full flex items-center gap-1 px-1 py-1 rounded-md text-left text-[13px] text-foreground hover:bg-surface"
+                  className="w-full flex items-center gap-1 px-1 py-1 rounded-md text-start text-[13px] text-foreground hover:bg-surface"
                 >
                   <Chevron size={12} className="shrink-0 text-tertiary" />
                   <span className="truncate flex-1">
@@ -140,7 +140,7 @@ export function ClaudeActivity() {
                     : <span className="shrink-0 text-[11px] text-tertiary">{ago(group.at, now)}</span>}
                 </button>
                 {open && (
-                  <ul className="ml-[9px] border-l border-border pl-2">
+                  <ul className="ms-[9px] border-s border-border ps-2">
                     {group.items.slice(-SHOWN_ITEMS).map((a, j) => {
                       const go = opener(a)
                       return (
@@ -151,7 +151,7 @@ export function ClaudeActivity() {
                             onClick={() => go?.()}
                             title={a.label || undefined}
                             className={cn(
-                              'w-full truncate text-left text-[12px] px-1 py-0.5 rounded text-tertiary',
+                              'w-full truncate text-start text-[12px] px-1 py-0.5 rounded text-tertiary',
                               go && 'hover:bg-surface hover:text-foreground',
                             )}
                           >

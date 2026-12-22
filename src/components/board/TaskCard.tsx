@@ -77,12 +77,12 @@ export function TaskCard({ task, columnId, isGhosted = false, isOverlay = false 
     >
       {/* Priority dot */}
       <div
-        className={cn('absolute top-3 right-3 w-2 h-2 rounded-full', PRIORITY_DOT[task.priority])}
+        className={cn('absolute top-3 end-3 w-2 h-2 rounded-full', PRIORITY_DOT[task.priority])}
         title={t('board.priority', { priority: task.priority })}
       />
 
       {/* Title */}
-      <p className="text-sm font-medium text-foreground pr-5 mb-1.5 leading-snug">
+      <p className="text-sm font-medium text-foreground pe-5 mb-1.5 leading-snug">
         {task.title}
       </p>
 

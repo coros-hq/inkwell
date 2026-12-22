@@ -54,7 +54,7 @@ export function BoardBackgroundPicker({ board }: { board: Board }) {
         <div
           role="dialog"
           aria-label={t('board.boardBackground')}
-          className="absolute right-0 top-full z-30 mt-1.5 w-72 rounded-lg border border-border bg-panel p-3 shadow-xl"
+          className="absolute end-0 top-full z-30 mt-1.5 w-72 rounded-lg border border-border bg-panel p-3 shadow-xl"
         >
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-semibold text-foreground">{t('board.background')}</span>

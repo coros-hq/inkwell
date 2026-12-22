@@ -27,7 +27,7 @@ export function TitleBar({ title = 'inkwell', testId = 'titlebar' }: { title?: s
       data-tauri-drag-region
       className="h-8 shrink-0 flex items-stretch justify-between border-b border-border bg-background select-none"
     >
-      <div className="flex items-center gap-2 pl-3 pointer-events-none">
+      <div className="flex items-center gap-2 ps-3 pointer-events-none">
         <img src={inkwellIcon} alt="" className="h-4 w-4" draggable={false} />
         <span className="text-xs font-medium text-muted-foreground">{title}</span>
       </div>

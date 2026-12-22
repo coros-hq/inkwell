@@ -81,7 +81,7 @@ export function LinksPanel({ noteId, onClose }: LinksPanelProps) {
   }
 
   return (
-    <div className="w-[260px] shrink-0 flex flex-col border-l border-border bg-panel overflow-hidden">
+    <div className="w-[260px] shrink-0 flex flex-col border-s border-border bg-panel overflow-hidden">
       {/* Header */}
       <div className="h-10 flex items-center justify-between px-3 border-b border-border shrink-0">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
@@ -104,7 +104,7 @@ export function LinksPanel({ noteId, onClose }: LinksPanelProps) {
         <div>
           {searching ? (
             <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
+              <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
               <input
                 ref={searchRef}
                 value={query}
@@ -113,7 +113,7 @@ export function LinksPanel({ noteId, onClose }: LinksPanelProps) {
                   if (e.key === 'Escape') { setSearching(false); setQuery('') }
                 }}
                 placeholder={t('editor.searchNotesAndBoards')}
-                className="w-full text-xs bg-surface border border-border rounded-md pl-7 pr-3 py-1.5 text-foreground placeholder:text-muted-foreground outline-none focus:border-accent/50 transition-colors"
+                className="w-full text-xs bg-surface border border-border rounded-md ps-7 pe-3 py-1.5 text-foreground placeholder:text-muted-foreground outline-none focus:border-accent/50 transition-colors"
               />
             </div>
           ) : (
@@ -139,7 +139,7 @@ export function LinksPanel({ noteId, onClose }: LinksPanelProps) {
                     <button
                       key={n.id}
                       onClick={() => handleAddLink({ type: 'note', id: n.id })}
-                      className="w-full flex items-center gap-2 px-3 py-2 text-xs text-foreground hover:bg-active transition-colors text-left"
+                      className="w-full flex items-center gap-2 px-3 py-2 text-xs text-foreground hover:bg-active transition-colors text-start"
                     >
                       <FileText className="w-3 h-3 text-muted-foreground shrink-0" />
                       <span className="truncate">{n.title}</span>
@@ -154,7 +154,7 @@ export function LinksPanel({ noteId, onClose }: LinksPanelProps) {
                     <button
                       key={b.id}
                       onClick={() => handleAddLink({ type: 'board', id: b.id })}
-                      className="w-full flex items-center gap-2 px-3 py-2 text-xs text-foreground hover:bg-active transition-colors text-left"
+                      className="w-full flex items-center gap-2 px-3 py-2 text-xs text-foreground hover:bg-active transition-colors text-start"
                     >
                       <LayoutGrid className="w-3 h-3 text-muted-foreground shrink-0" />
                       <span className="truncate">{b.name}</span>
@@ -179,7 +179,7 @@ export function LinksPanel({ noteId, onClose }: LinksPanelProps) {
                   <FileText className="w-3 h-3 text-muted-foreground shrink-0" />
                   <button
                     onClick={() => handleOpenNote(n.id)}
-                    className="flex-1 text-xs text-foreground text-left truncate hover:text-accent transition-colors"
+                    className="flex-1 text-xs text-foreground text-start truncate hover:text-accent transition-colors"
                   >
                     {n.title}
                   </button>
@@ -218,7 +218,7 @@ export function LinksPanel({ noteId, onClose }: LinksPanelProps) {
                   <LayoutGrid className="w-3 h-3 text-muted-foreground shrink-0" />
                   <button
                     onClick={() => handleOpenBoard(b.id)}
-                    className="flex-1 text-xs text-foreground text-left truncate hover:text-accent transition-colors"
+                    className="flex-1 text-xs text-foreground text-start truncate hover:text-accent transition-colors"
                   >
                     {b.name}
                   </button>

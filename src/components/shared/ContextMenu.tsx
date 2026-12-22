@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '../../lib/utils'
+import { isRtl } from '../../i18n'
 
 export interface ContextMenuItem {
   label: string
@@ -32,7 +33,7 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
     const { width, height } = el.getBoundingClientRect()
     const margin = 8
     setPos({
-      left: Math.max(margin, Math.min(x, window.innerWidth - width - margin)),
+      left: Math.max(margin, Math.min(isRtl() ? x - width : x, window.innerWidth - width - margin)),
       top: Math.max(margin, Math.min(y, window.innerHeight - height - margin)),
     })
   }, [x, y, items])
@@ -60,7 +61,7 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
       key={item.label}
       type="button"
       className={cn(
-        'w-full flex items-center gap-2 text-left px-3 py-1.5 text-xs transition-colors',
+        'w-full flex items-center gap-2 text-start px-3 py-1.5 text-xs transition-colors',
         item.separator && 'border-t border-border mt-1 pt-2',
         item.destructive
           ? 'text-red-500 hover:bg-red-500/10'

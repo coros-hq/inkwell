@@ -28,7 +28,7 @@ function ElementCard({
       onClick={handleAdd}
       title={el.hint}
       className={cn(
-        'group flex flex-col gap-1.5 p-2 rounded-xl border transition-all text-left w-full',
+        'group flex flex-col gap-1.5 p-2 rounded-xl border transition-all text-start w-full',
         added
           ? 'border-accent/60 bg-accent/10'
           : 'border-border bg-background hover:bg-surface hover:border-accent/30',
@@ -71,13 +71,13 @@ export function CanvasCategoryPanel({ category, onAdd, onClose }: Props) {
 
   return (
     <div
-      className="absolute right-4 top-1/2 -translate-y-1/2 z-20 flex items-stretch"
+      className="absolute end-4 top-1/2 -translate-y-1/2 z-20 flex items-stretch"
       style={{ maxHeight: 'calc(100vh - 140px)' }}
     >
       {/* Collapse toggle strip */}
       <button
         onClick={() => setExpanded(v => !v)}
-        className="flex flex-col items-center justify-center gap-1 px-1 py-3 rounded-l-xl bg-panel border border-r-0 border-border text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
+        className="flex flex-col items-center justify-center gap-1 px-1 py-3 rounded-s-xl bg-panel border border-e-0 border-border text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
         title={expanded ? t('canvas.collapsePanel') : t('canvas.expandPanel')}
       >
         {expanded
@@ -97,7 +97,7 @@ export function CanvasCategoryPanel({ category, onAdd, onClose }: Props) {
       {/* Main panel */}
       {expanded && (
         <div
-          className="flex flex-col bg-panel border border-border rounded-r-xl shadow-xl overflow-hidden"
+          className="flex flex-col bg-panel border border-border rounded-e-xl shadow-xl overflow-hidden"
           style={{ width: 172 }}
         >
           {/* Header */}

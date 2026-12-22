@@ -681,7 +681,7 @@ function ShortcutsPanel({ onClose }: { onClose: () => void }) {
     <>
       {/* Click-outside backdrop */}
       <div className="fixed inset-0 z-20" onClick={onClose} />
-      <div className="absolute top-14 right-14 z-30 w-80 max-h-[70vh] flex flex-col bg-surface border border-border rounded-2xl shadow-2xl overflow-hidden">
+      <div className="absolute top-14 end-14 z-30 w-80 max-h-[70vh] flex flex-col bg-surface border border-border rounded-2xl shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-4 pt-4 pb-2 flex-shrink-0">
           <p className="text-sm font-semibold text-foreground">{tr('canvas.keyboardShortcuts')}</p>
@@ -2693,7 +2693,7 @@ export function CanvasView() {
       {/* ── Canvas area ── */}
       <div ref={containerRef} className="relative h-full overflow-hidden flex-1">
         {/* Window drag strip — sits above canvas (z-10) but below toolbar buttons (z-20) */}
-        <div className="absolute top-0 left-0 right-0 h-8 z-10" data-tauri-drag-region />
+        <div className="absolute top-0 start-0 end-0 h-8 z-10" data-tauri-drag-region />
 
         {showDrawings && drawingsLayout === 'tabs' && (
           <DrawingsTabs onExport={exportDrawing} onSidebar={() => setDrawingsLayoutPersist('sidebar')} onHide={() => setDrawingsVisible(false)} />
@@ -2798,7 +2798,7 @@ export function CanvasView() {
         <button
           onClick={() => setShowShortcuts(v => !v)}
           title={tr('canvas.keyboardShortcuts')}
-          className={`absolute top-3 right-14 z-20 w-8 h-8 flex items-center justify-center rounded-lg border transition-colors shadow-sm ${
+          className={`absolute top-3 end-14 z-20 w-8 h-8 flex items-center justify-center rounded-lg border transition-colors shadow-sm ${
             showShortcuts
               ? 'bg-accent text-white border-accent'
               : 'bg-surface border-border text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -2812,7 +2812,7 @@ export function CanvasView() {
         <button
           onClick={() => { setNotesTarget('global'); setShowNotes(v => !v) }}
           title={tr('canvas.toggleDiagramNotes', { key: '⌘/' })}
-          className={`absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded-lg border transition-colors shadow-sm ${
+          className={`absolute top-3 end-3 z-20 w-8 h-8 flex items-center justify-center rounded-lg border transition-colors shadow-sm ${
             showNotes
               ? 'bg-accent text-white border-accent'
               : 'bg-surface border-border text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -2937,7 +2937,7 @@ export function CanvasView() {
             onMouseDown={startNotesResize}
             onDoubleClick={() => setNotesWidthPersist(NOTES_DEFAULT_W)}
             title={tr('canvas.dragToResizeDoubleClick')}
-            className="absolute left-0 top-0 bottom-0 w-1.5 -ml-0.5 z-10 cursor-col-resize hover:bg-accent/40 transition-colors"
+            className="absolute start-0 top-0 bottom-0 w-1.5 -ms-0.5 z-10 cursor-col-resize hover:bg-accent/40 transition-colors"
           />
         )}
         {/* Keep mounted so CodeMirror state isn't lost when toggling */}

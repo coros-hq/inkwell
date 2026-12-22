@@ -33,7 +33,7 @@ function Row({ node }: { node: BrainstormNode }) {
         <span className="text-[14px] leading-5 text-foreground whitespace-pre-wrap">{node.text || <span className="text-muted-foreground/50">{t('editor.emptyPoint')}</span>}</span>
       </div>
       {has && open && (
-        <div className="ml-[7px] pl-3 border-l border-border/60">
+        <div className="ms-[7px] ps-3 border-s border-border/60">
           {node.children.map(c => <Row key={c.id} node={c} />)}
         </div>
       )}

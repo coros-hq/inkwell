@@ -24,7 +24,7 @@ function Bar({ value, label }: { value: number | null; label: string }) {
       ) : (
         <>
           <motion.div
-            className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-accent/70 to-accent"
+            className="absolute inset-y-0 start-0 rounded-full bg-gradient-to-r from-accent/70 to-accent"
             initial={false}
             animate={{ width: `${Math.max(2, value)}%` }}
             transition={{ type: 'spring', stiffness: 120, damping: 24 }}
@@ -74,7 +74,7 @@ export function UpdateCard() {
         <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', error ? 'bg-red-500/15 text-red-500' : 'bg-accent/15 text-accent')}>
           <Icon className={cn('h-4 w-4', state === 'installing' && 'animate-spin')} />
         </span>
-        <span className="min-w-0 flex-1 text-left">
+        <span className="min-w-0 flex-1 text-start">
           <span className="block truncate text-xs font-semibold text-foreground">{title}</span>
           <span className="block truncate text-[11px] tabular-nums text-muted-foreground">{subtitle}</span>
         </span>

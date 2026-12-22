@@ -101,14 +101,14 @@ export function BoardRefDialog() {
 
           <div className="overflow-y-auto flex-1 p-3 mt-1">
             {kind === 'board' && boardItems.map(b => (
-              <button key={b.id} onClick={() => insert(b.id, b.name)} className="w-full text-left px-3 py-2 rounded-md hover:bg-surface flex items-center gap-2 text-sm text-foreground">
+              <button key={b.id} onClick={() => insert(b.id, b.name)} className="w-full text-start px-3 py-2 rounded-md hover:bg-surface flex items-center gap-2 text-sm text-foreground">
                 <KanbanSquare className="w-3.5 h-3.5 text-muted-foreground" />
                 <span className="flex-1 truncate">{b.name}</span>
                 <span className="text-[11px] text-tertiary">{tr('editor.taskCount', { count: tasks.filter(t => t.boardId === b.id).length })}</span>
               </button>
             ))}
             {kind === 'task' && taskItems.map(t => (
-              <button key={t.id} onClick={() => insert(t.id, t.title)} className="w-full text-left px-3 py-2 rounded-md hover:bg-surface text-sm text-foreground">
+              <button key={t.id} onClick={() => insert(t.id, t.title)} className="w-full text-start px-3 py-2 rounded-md hover:bg-surface text-sm text-foreground">
                 <div className="truncate">{t.title}</div>
                 <div className="text-[11px] text-tertiary truncate">
                   {boards.find(b => b.id === t.boardId)?.name} · {columns.find(c => c.id === t.columnId)?.name}

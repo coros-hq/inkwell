@@ -173,13 +173,13 @@ export function DatePicker({ value, onChange, placeholder = t('common.pickADate'
         )}
       >
         <CalendarIcon className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-        <span className={cn('flex-1 text-left text-sm', !parsed && 'text-muted-foreground')}>
+        <span className={cn('flex-1 text-start text-sm', !parsed && 'text-muted-foreground')}>
           {parsed ? formatDisplay(parsed) : placeholder}
         </span>
         {parsed && (
           <button
             onClick={handleClear}
-            className="text-muted-foreground hover:text-foreground transition-colors text-xs leading-none ml-auto"
+            className="text-muted-foreground hover:text-foreground transition-colors text-xs leading-none ms-auto"
             title={t('common.clearDate')}
           >
             ×
@@ -190,7 +190,7 @@ export function DatePicker({ value, onChange, placeholder = t('common.pickADate'
       {/* Dropdown */}
       {open && (
         <div className={cn(
-          'absolute z-50 top-full mt-1 left-0',
+          'absolute z-50 top-full mt-1 start-0',
           'bg-panel border border-border rounded-lg shadow-xl',
           'min-w-[240px]',
         )}>

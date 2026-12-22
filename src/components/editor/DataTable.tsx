@@ -90,7 +90,7 @@ function MenuItem({ icon: Icon, children, onClick, danger, active }: {
       type="button"
       onClick={onClick}
       className={cn(
-        'w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-left hover:bg-active transition-colors',
+        'w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-start hover:bg-active transition-colors',
         danger && 'text-destructive',
         active && 'bg-active',
       )}
@@ -132,7 +132,7 @@ function CommitInput({ value, onCommit, type = 'text', align, placeholder, disab
       }}
       className={cn(
         'w-full h-full bg-transparent outline-none px-2.5 py-2 text-[14px] text-foreground placeholder:text-muted-foreground/40 focus:bg-active/60',
-        align === 'right' && 'text-right tabular-nums',
+        align === 'right' && 'text-end tabular-nums',
         disabled && 'cursor-default',
       )}
     />
@@ -172,7 +172,7 @@ function SelectCell({ column, value, readOnly, onChange, onUpdateColumn }: {
         type="button"
         disabled={readOnly}
         onClick={() => setOpen(o => !o)}
-        className="w-full h-full min-h-[38px] px-2.5 py-1.5 flex items-center text-left hover:bg-active/60 disabled:hover:bg-transparent disabled:cursor-default"
+        className="w-full h-full min-h-[38px] px-2.5 py-1.5 flex items-center text-start hover:bg-active/60 disabled:hover:bg-transparent disabled:cursor-default"
       >
         {current && (
           <span className="px-2 py-0.5 rounded text-[12.5px] font-medium truncate" style={chipStyle(current.color)}>
@@ -205,7 +205,7 @@ function SelectCell({ column, value, readOnly, onChange, onUpdateColumn }: {
                 <button
                   type="button"
                   onClick={() => { onChange(o.id); close() }}
-                  className="flex-1 flex items-center py-1.5 px-1 text-left min-w-0"
+                  className="flex-1 flex items-center py-1.5 px-1 text-start min-w-0"
                 >
                   <span className="px-2 py-0.5 rounded text-[12.5px] font-medium truncate" style={chipStyle(o.color)}>{o.label}</span>
                 </button>
@@ -302,13 +302,14 @@ function ColumnHeader({ column, index, count, readOnly, onUpdate, onDelete, onMo
     if (!th) return
     const startX = e.clientX
     const startW = th.getBoundingClientRect().width
+    const sign = getComputedStyle(th).direction === 'rtl' ? -1 : 1
     const move = (ev: PointerEvent) => {
-      th.style.width = `${Math.max(MIN_COL_WIDTH, startW + ev.clientX - startX)}px`
+      th.style.width = `${Math.max(MIN_COL_WIDTH, startW + sign * (ev.clientX - startX))}px`
     }
     const up = (ev: PointerEvent) => {
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
-      onResize(Math.round(Math.max(MIN_COL_WIDTH, startW + ev.clientX - startX)))
+      onResize(Math.round(Math.max(MIN_COL_WIDTH, startW + sign * (ev.clientX - startX))))
     }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
@@ -320,7 +321,7 @@ function ColumnHeader({ column, index, count, readOnly, onUpdate, onDelete, onMo
         type="button"
         disabled={readOnly}
         onClick={() => setOpen(o => !o)}
-        className="w-full h-full flex items-center gap-1.5 px-2.5 py-2 text-left text-[12px] font-medium text-muted-foreground hover:bg-active/60 disabled:hover:bg-transparent disabled:cursor-default"
+        className="w-full h-full flex items-center gap-1.5 px-2.5 py-2 text-start text-[12px] font-medium text-muted-foreground hover:bg-active/60 disabled:hover:bg-transparent disabled:cursor-default"
       >
         <Icon className="w-3.5 h-3.5 shrink-0 opacity-70" />
         <span className="truncate">{column.name || tr('editor.untitled')}</span>
@@ -328,7 +329,7 @@ function ColumnHeader({ column, index, count, readOnly, onUpdate, onDelete, onMo
       {!readOnly && (
         <div
           onPointerDown={startResize}
-          className="absolute top-0 right-0 w-1.5 h-full cursor-col-resize hover:bg-accent/40"
+          className="absolute top-0 end-0 w-1.5 h-full cursor-col-resize hover:bg-accent/40"
         />
       )}
       {open && ref.current && (
@@ -552,7 +553,7 @@ export function DataTable({ spec: raw, onChange, onEditAsText }: DataTableProps)
             <tr className="border-b border-border bg-surface/40">
               {!readOnly && <th />}
               {spec.columns.map((c, i) => (
-                <th key={c.id} className="p-0 font-normal border-r border-border/60 last:border-r-0 align-stretch" style={{ width: c.width ?? DEFAULT_COL_WIDTH }}>
+                <th key={c.id} className="p-0 font-normal border-e border-border/60 last:border-e-0 align-stretch" style={{ width: c.width ?? DEFAULT_COL_WIDTH }}>
                   <ColumnHeader
                     column={c}
                     index={i}
@@ -596,7 +597,7 @@ export function DataTable({ spec: raw, onChange, onEditAsText }: DataTableProps)
                   </td>
                 )}
                 {spec.columns.map(c => (
-                  <td key={c.id} className="p-0 border-r border-border/60 last:border-r-0 align-middle">
+                  <td key={c.id} className="p-0 border-e border-border/60 last:border-e-0 align-middle">
                     {renderCell(c, row.id, row.cells[c.id])}
                   </td>
                 ))}
@@ -626,7 +627,7 @@ export function DataTable({ spec: raw, onChange, onEditAsText }: DataTableProps)
                     ? spec.rows.reduce((s, r) => s + (typeof r.cells[c.id] === 'number' ? (r.cells[c.id] as number) : 0), 0)
                     : null
                   return (
-                    <td key={c.id} className="px-2.5 py-1.5 text-right text-[12px] text-muted-foreground tabular-nums">
+                    <td key={c.id} className="px-2.5 py-1.5 text-end text-[12px] text-muted-foreground tabular-nums">
                       {sum !== null && <>{tr('editor.sum')} {' '}<span className="text-foreground">{Math.round(sum * 1e6) / 1e6}</span></>}
                     </td>
                   )

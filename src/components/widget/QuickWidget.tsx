@@ -276,7 +276,7 @@ export function QuickWidget() {
               type="button"
               onClick={reset}
               aria-label={tr('widget.back')}
-              className="-ml-1 flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
+              className="-ms-1 flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>

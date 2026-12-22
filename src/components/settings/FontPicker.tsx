@@ -50,7 +50,7 @@ export function FontPicker({ value, onChange, presets }: FontPickerProps) {
       onClick={() => select(stack)}
       style={{ fontFamily: stack }}
       className={cn(
-        'flex w-full items-center gap-2 px-3 py-1.5 rounded-md text-xs text-left',
+        'flex w-full items-center gap-2 px-3 py-1.5 rounded-md text-xs text-start',
         'text-foreground hover:bg-surface',
         stack === value && 'text-accent',
       )}
@@ -74,7 +74,7 @@ export function FontPicker({ value, onChange, presets }: FontPickerProps) {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-1 z-[200] w-64 rounded-lg border border-border bg-panel shadow-xl">
+        <div className="absolute end-0 top-full mt-1 z-[200] w-64 rounded-lg border border-border bg-panel shadow-xl">
           <div className="flex items-center gap-2 px-2.5 py-2 border-b border-border">
             <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <input

@@ -3,7 +3,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { loadNoteImage, type NoteImage } from '../../lib/noteImages'
-import { t } from '../../i18n'
+import { t, logicalKey } from '../../i18n'
 
 const MIN_ZOOM = 0.25
 const MAX_ZOOM = 5
@@ -77,8 +77,8 @@ export function ImageViewer({ images, index, onIndexChange, onClose, vaultPath, 
   }, [stage])
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowLeft') step(-1)
-    else if (e.key === 'ArrowRight') step(1)
+    if (logicalKey(e.key) === 'ArrowLeft') step(-1)
+    else if (logicalKey(e.key) === 'ArrowRight') step(1)
     else if (e.key === '+' || e.key === '=') zoomTo(zoom * 1.25)
     else if (e.key === '-') zoomTo(zoom / 1.25)
     else if (e.key === '0') zoomTo(1)
@@ -135,7 +135,7 @@ export function ImageViewer({ images, index, onIndexChange, onClose, vaultPath, 
             )}
           </div>
 
-          <div className="absolute top-3.5 right-3.5 flex items-center gap-2">
+          <div className="absolute top-3.5 end-3.5 flex items-center gap-2">
             <div className="relative">
               <button
                 className={cn(roundButton, 'h-7 gap-1 px-3 text-xs font-medium tabular-nums')}
@@ -147,11 +147,11 @@ export function ImageViewer({ images, index, onIndexChange, onClose, vaultPath, 
                 <ChevronDown className="w-3 h-3" />
               </button>
               {menuOpen && (
-                <div className="absolute right-0 top-full mt-1 w-24 rounded-lg border border-white/15 bg-neutral-900 py-1">
+                <div className="absolute end-0 top-full mt-1 w-24 rounded-lg border border-white/15 bg-neutral-900 py-1">
                   {ZOOM_PRESETS.map((z) => (
                     <button
                       key={z}
-                      className="w-full px-3 py-1 text-left text-xs text-white/80 hover:bg-white/10 hover:text-white tabular-nums"
+                      className="w-full px-3 py-1 text-start text-xs text-white/80 hover:bg-white/10 hover:text-white tabular-nums"
                       onClick={() => { zoomTo(z); setMenuOpen(false) }}
                     >
                       {z * 100}%
@@ -167,10 +167,10 @@ export function ImageViewer({ images, index, onIndexChange, onClose, vaultPath, 
 
           {images.length > 1 && (
             <>
-              <button className={cn(roundButton, 'absolute left-3.5 top-1/2 -translate-y-1/2 w-7 h-7')} onClick={() => step(-1)} aria-label={t('editor.previousImage')}>
+              <button className={cn(roundButton, 'absolute start-3.5 top-1/2 -translate-y-1/2 w-7 h-7')} onClick={() => step(-1)} aria-label={t('editor.previousImage')}>
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
-              <button className={cn(roundButton, 'absolute right-3.5 top-1/2 -translate-y-1/2 w-7 h-7')} onClick={() => step(1)} aria-label={t('editor.nextImage')}>
+              <button className={cn(roundButton, 'absolute end-3.5 top-1/2 -translate-y-1/2 w-7 h-7')} onClick={() => step(1)} aria-label={t('editor.nextImage')}>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </>

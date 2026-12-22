@@ -192,9 +192,9 @@ function DataTable({ spec }: { spec: ChartSpec }) {
       <table className="w-full border-collapse text-[13px]">
         <thead>
           <tr className="border-b border-border">
-            <th className="px-2 py-1.5 text-left text-[11px] font-medium text-muted-foreground uppercase tracking-wide"></th>
+            <th className="px-2 py-1.5 text-start text-[11px] font-medium text-muted-foreground uppercase tracking-wide"></th>
             {spec.datasets.map((d, i) => (
-              <th key={i} className="px-2 py-1.5 text-left text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+              <th key={i} className="px-2 py-1.5 text-start text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
                 {d.label ?? tr('editor.series2', { value: i + 1 })}
               </th>
             ))}
@@ -463,7 +463,7 @@ export function MarkdownChart({ spec: raw, onEditAsText, onEditWithDialog, bare 
         <EditSourceMenu
           onEditAsText={onEditAsText}
           onEditWithDialog={onEditWithDialog}
-          className="absolute top-1.5 right-1.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity text-[11px] px-2 py-1 rounded-md bg-panel border border-border text-muted-foreground hover:text-foreground"
+          className="absolute top-1.5 end-1.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity text-[11px] px-2 py-1 rounded-md bg-panel border border-border text-muted-foreground hover:text-foreground"
         />
       </div>
     )
@@ -480,7 +480,7 @@ export function MarkdownChart({ spec: raw, onEditAsText, onEditWithDialog, bare 
       <EditSourceMenu
         onEditAsText={onEditAsText}
         onEditWithDialog={onEditWithDialog}
-        className="absolute top-2 right-2 z-10 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity text-[11px] px-2 py-1 rounded-md bg-panel border border-border text-muted-foreground hover:text-foreground"
+        className="absolute top-2 end-2 z-10 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity text-[11px] px-2 py-1 rounded-md bg-panel border border-border text-muted-foreground hover:text-foreground"
       />
       {spec.title && <div className="text-[13px] font-medium text-foreground mb-3 text-center">{spec.title}</div>}
       {isPie

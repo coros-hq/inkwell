@@ -40,13 +40,13 @@ function RoleSelect({ value, onChange, allowOwner = false, disabled }: {
         value={value}
         disabled={disabled}
         onChange={e => onChange(e.target.value as VaultRole)}
-        className={cn(inputCls, 'appearance-none pr-7 cursor-pointer disabled:cursor-default disabled:opacity-60')}
+        className={cn(inputCls, 'appearance-none pe-7 cursor-pointer disabled:cursor-default disabled:opacity-60')}
       >
         {allowOwner && <option value="owner">{ROLE_LABEL.owner}</option>}
         <option value="editor">{ROLE_LABEL.editor}</option>
         <option value="viewer">{ROLE_LABEL.viewer}</option>
       </select>
-      <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
+      <ChevronDown className="pointer-events-none absolute end-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
     </div>
   )
 }
@@ -165,13 +165,13 @@ export function ShareVaultDialog({ open, onClose }: Props) {
               <div className="space-y-1.5 mb-4">
                 <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">{tr('collab.access')}</label>
                 <div className="relative">
-                  <select value={teamId} onChange={e => setTeamId(e.target.value)} className={cn(inputCls, 'w-full appearance-none pr-7 cursor-pointer')}>
+                  <select value={teamId} onChange={e => setTeamId(e.target.value)} className={cn(inputCls, 'w-full appearance-none pe-7 cursor-pointer')}>
                     <option value="">{tr('collab.onlyPeopleIInvite')}</option>
                     {teams.map(t => (
                       <option key={t.id} value={t.id}>{tr('collab.everyoneInTeam', { name: t.name })}</option>
                     ))}
                   </select>
-                  <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
+                  <ChevronDown className="pointer-events-none absolute end-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
                 </div>
               </div>
               <button onClick={handleShare} disabled={busy || !vaultPath} className={primaryBtn}>

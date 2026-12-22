@@ -209,7 +209,7 @@ export function ChartInsertDialog() {
                   <table className="w-full text-xs border-collapse">
                     <thead>
                       <tr className="border-b border-border bg-surface/60">
-                        <th className="px-2 py-1.5 text-left font-medium text-muted-foreground w-[30%]">{t('editor.label')}</th>
+                        <th className="px-2 py-1.5 text-start font-medium text-muted-foreground w-[30%]">{t('editor.label')}</th>
                         {(isPie ? [seriesLabels[0] ?? 'Value'] : seriesLabels).map((label, s) => (
                           <th key={s} className="px-2 py-1 font-medium">
                             <div className="flex items-center gap-1">

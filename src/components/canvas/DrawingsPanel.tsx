@@ -119,7 +119,7 @@ export function DrawingsPanel({ onExport, onTabs, onHide }: Props) {
   }
 
   return (
-    <div className="w-56 shrink-0 h-full flex flex-col border-r border-border bg-panel/60 select-none">
+    <div className="w-56 shrink-0 h-full flex flex-col border-e border-border bg-panel/60 select-none">
       <div className="flex items-center gap-0.5 px-3 pt-9 pb-2">
         <span className="flex-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{tr('canvas.drawings')}</span>
         <button
@@ -150,12 +150,12 @@ export function DrawingsPanel({ onExport, onTabs, onHide }: Props) {
 
       <div className="px-2 pb-2">
         <div className="relative">
-          <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
+          <Search className="absolute start-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder={tr('canvas.searchDrawings')}
-            className="w-full h-7 pl-7 pr-2 text-xs bg-background border border-border rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent"
+            className="w-full h-7 ps-7 pe-2 text-xs bg-background border border-border rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent"
           />
         </div>
         {allTags.length > 0 && (
@@ -200,7 +200,7 @@ export function DrawingsPanel({ onExport, onTabs, onHide }: Props) {
                   <span className={cn('truncate', key !== UNFILED && !folderKnown(key) && 'italic opacity-70')}>
                     {key === UNFILED ? tr('canvas.unfiled') : folderName(key)}
                   </span>
-                  <span className="ml-auto text-[10px] opacity-60">{items.length}</span>
+                  <span className="ms-auto text-[10px] opacity-60">{items.length}</span>
                 </button>
               )}
               {isOpen && items.map(d => (
@@ -211,7 +211,7 @@ export function DrawingsPanel({ onExport, onTabs, onHide }: Props) {
                   onContextMenu={e => { e.preventDefault(); setMenu({ kind: 'actions', id: d.id, x: e.clientX, y: e.clientY }) }}
                   className={cn(
                     'group flex flex-col gap-0.5 rounded-md px-2 py-1.5 cursor-pointer transition-colors',
-                    showHeader && 'ml-3',
+                    showHeader && 'ms-3',
                     d.id === activeId ? 'bg-active' : 'hover:bg-surface',
                   )}
                 >
@@ -243,14 +243,14 @@ export function DrawingsPanel({ onExport, onTabs, onHide }: Props) {
                       <MoreHorizontal className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                  <div className="flex items-center gap-1 pl-5 min-h-[14px]">
+                  <div className="flex items-center gap-1 ps-5 min-h-[14px]">
                     {d.tags.slice(0, 4).map(t => (
                       <span key={t} title={t} className="flex items-center gap-1 text-[10px] text-muted-foreground">
                         <span className="w-1.5 h-1.5 rounded-full" style={{ background: tagColor(t) }} />
                         {d.tags.length <= 2 ? t : ''}
                       </span>
                     ))}
-                    <span className="ml-auto text-[10px] text-muted-foreground/70">{formatDate(d.updatedAt)}</span>
+                    <span className="ms-auto text-[10px] text-muted-foreground/70">{formatDate(d.updatedAt)}</span>
                   </div>
                 </div>
               ))}

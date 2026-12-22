@@ -181,10 +181,10 @@ export function TagFolderResults({ tag, onClear, onFolderContextMenu, onOpenFold
     <div
       key={n.id}
       className={cn(
-        'flex items-center gap-1.5 h-[28px] pr-2 rounded-md text-[13px] text-foreground hover:bg-surface cursor-pointer',
+        'flex items-center gap-1.5 h-[28px] pe-2 rounded-md text-[13px] text-foreground hover:bg-surface cursor-pointer',
         selectedNoteIds.includes(n.id) && 'bg-active',
       )}
-      style={{ paddingLeft: 8 + depth * 14 }}
+      style={{ paddingInlineStart: 8 + depth * 14 }}
       onClick={() => selectNote(n.id)}
       onContextMenu={(e) => onNoteContextMenu?.(e, n)}
       title={n.path}
@@ -197,15 +197,15 @@ export function TagFolderResults({ tag, onClear, onFolderContextMenu, onOpenFold
   const renderNode = ({ folder, matched, notes: hits, kids }: TagNode, depth: number): React.ReactNode => (
     <div key={folder.id}>
       <div
-        className="flex items-center gap-1.5 h-[28px] pr-2 rounded-md text-[13px] hover:bg-surface cursor-pointer"
-        style={{ paddingLeft: 8 + depth * 14 }}
+        className="flex items-center gap-1.5 h-[28px] pe-2 rounded-md text-[13px] hover:bg-surface cursor-pointer"
+        style={{ paddingInlineStart: 8 + depth * 14 }}
         onClick={() => onOpenFolder(folder)}
         onContextMenu={(e) => onFolderContextMenu(e, folder)}
         title={folder.path}
       >
         <FolderIcon icon={folderMeta[folder.id]?.icon} className={cn('w-3.5 h-3.5 shrink-0', matched ? 'text-accent' : 'text-muted-foreground')} />
         <span className={cn('truncate', matched ? 'font-medium text-foreground' : 'text-muted-foreground')}>{folder.name}</span>
-        {matched && <span className="w-2 h-2 rounded-full shrink-0 ml-auto" style={{ background: color }} />}
+        {matched && <span className="w-2 h-2 rounded-full shrink-0 ms-auto" style={{ background: color }} />}
       </div>
       {kids.map((k) => renderNode(k, depth + 1))}
       {hits.map((n) => noteRow(n, depth + 1))}

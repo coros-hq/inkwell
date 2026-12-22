@@ -169,7 +169,7 @@ function MenuItem({ icon, label, hint, active, onClick }: { icon: React.ReactNod
       className="w-full flex items-center gap-2.5 px-2 h-8 rounded-lg text-[12px] text-foreground/90 hover:bg-muted transition-colors"
     >
       <span className="w-4 flex justify-center text-muted-foreground">{icon}</span>
-      <span className="flex-1 text-left">{label}</span>
+      <span className="flex-1 text-start">{label}</span>
       {hint && <kbd className="text-[10px] text-muted-foreground font-mono">{hint}</kbd>}
       <span className="w-3.5 flex justify-center text-accent">{active && <Check size={13} />}</span>
     </button>
@@ -335,7 +335,7 @@ export function CanvasToolbar(p: Props) {
                     disabled={!fillable}
                     title={fillable ? (fillOn ? tr('canvas.removeFill') : tr('canvas.addFill')) : tr('canvas.fillWorksOnRectanglesAnd')}
                     className={cn(
-                      'ml-auto h-7 px-2.5 text-[11px] font-medium rounded-lg transition-colors',
+                      'ms-auto h-7 px-2.5 text-[11px] font-medium rounded-lg transition-colors',
                       fillOn ? 'bg-accent text-white' : 'text-muted-foreground hover:bg-muted',
                       !fillable && 'opacity-30 cursor-not-allowed',
                     )}

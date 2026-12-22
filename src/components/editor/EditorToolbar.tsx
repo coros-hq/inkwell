@@ -144,7 +144,7 @@ function ToolbarOptions({ position, vertical }: { position: ToolbarPosition; ver
               className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-active"
             >
               <EyeOff className="w-3.5 h-3.5" />
-              <span className="flex-1 text-left">{t('editor.hideToolbar')}</span>
+              <span className="flex-1 text-start">{t('editor.hideToolbar')}</span>
               {toggleCombo && <span className="text-[10px] text-tertiary font-mono">{formatCombo(toggleCombo)}</span>}
             </button>
           </div>

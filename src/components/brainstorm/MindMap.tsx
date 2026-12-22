@@ -323,10 +323,10 @@ export function MindMap({ title, root, relations, commit }: Props) {
       style={{ backgroundImage: 'radial-gradient(hsl(var(--border)) 1px, transparent 1px)', backgroundSize: '22px 22px' }}
     >
       <div
-        className="absolute left-0 top-0 origin-top-left"
+        className="absolute start-0 top-0 origin-top-left"
         style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})`, width: width + 2, height }}
       >
-        <svg className="absolute left-0 top-0 overflow-visible pointer-events-none" width={width} height={height}>
+        <svg className="absolute start-0 top-0 overflow-visible pointer-events-none" width={width} height={height}>
           <defs>
             <marker id="bs-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
               <path d="M0,0 L10,5 L0,10 z" fill="hsl(var(--accent))" />
@@ -400,8 +400,8 @@ export function MindMap({ title, root, relations, commit }: Props) {
                 ...(isDragged && drag ? { transform: `translate(${drag.dx / view.k}px, ${drag.dy / view.k}px)` } : null),
               }}
             >
-              {dropPos === 'before' && <span className="absolute left-0 right-0 -top-[7px] h-[3px] rounded bg-accent pointer-events-none" />}
-              {dropPos === 'after' && <span className="absolute left-0 right-0 -bottom-[7px] h-[3px] rounded bg-accent pointer-events-none" />}
+              {dropPos === 'before' && <span className="absolute start-0 end-0 -top-[7px] h-[3px] rounded bg-accent pointer-events-none" />}
+              {dropPos === 'after' && <span className="absolute start-0 end-0 -bottom-[7px] h-[3px] rounded bg-accent pointer-events-none" />}
               {isEditing ? (
                 <textarea
                   autoFocus
@@ -437,7 +437,7 @@ export function MindMap({ title, root, relations, commit }: Props) {
                   onDoubleClick={e => e.stopPropagation()}
                   title={b.collapsed ? t('brainstorm.expandHidden', { childCount: b.childCount }) : t('brainstorm.collapse')}
                   className={cn(
-                    'absolute top-1/2 -right-3 -translate-y-1/2 z-10 h-5 min-w-5 px-1 rounded-full border text-[10.5px] leading-none flex items-center justify-center tabular-nums',
+                    'absolute top-1/2 -end-3 -translate-y-1/2 z-10 h-5 min-w-5 px-1 rounded-full border text-[10.5px] leading-none flex items-center justify-center tabular-nums',
                     b.collapsed
                       ? 'bg-accent text-white border-accent'
                       : 'bg-panel text-muted-foreground border-border hover:text-foreground hover:border-accent/50',
@@ -454,7 +454,7 @@ export function MindMap({ title, root, relations, commit }: Props) {
                     onClick={e => { e.stopPropagation(); addChild(b.id) }}
                     onDoubleClick={e => e.stopPropagation()}
                     title={t('brainstorm.addChild', { key: 'Tab' })}
-                    className="absolute top-1/2 -right-9 -translate-y-1/2 z-10 w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center shadow hover:opacity-90"
+                    className="absolute top-1/2 -end-9 -translate-y-1/2 z-10 w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center shadow hover:opacity-90"
                   >
                     <Plus className="w-3 h-3" />
                   </button>
@@ -523,7 +523,7 @@ export function MindMap({ title, root, relations, commit }: Props) {
         })}
       </div>
 
-      <div className="absolute left-4 top-3 flex items-center gap-0.5 rounded-lg border border-border bg-panel p-1 shadow-md" onPointerDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
+      <div className="absolute start-4 top-3 flex items-center gap-0.5 rounded-lg border border-border bg-panel p-1 shadow-md" onPointerDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
         <button className={iconBtn} disabled={!!selRelation} onClick={() => addChild(sel)} title={t('brainstorm.addChild', { key: 'Tab' })}>
           <CornerDownRight className="w-3.5 h-3.5" />{t('brainstorm.child')}
         </button>
@@ -548,14 +548,14 @@ export function MindMap({ title, root, relations, commit }: Props) {
         </button>
       </div>
 
-      <div className="absolute right-4 bottom-4 flex items-center gap-1 rounded-lg border border-border bg-panel p-1 shadow-md" onPointerDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
+      <div className="absolute end-4 bottom-4 flex items-center gap-1 rounded-lg border border-border bg-panel p-1 shadow-md" onPointerDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
         <button onClick={() => zoomBy(1 / 1.2)} title={t('brainstorm.zoomOut')} className="w-7 h-7 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"><Minus className="w-3.5 h-3.5" /></button>
         <span className="w-10 text-center text-[11px] text-muted-foreground tabular-nums">{Math.round(view.k * 100)}%</span>
         <button onClick={() => zoomBy(1.2)} title={t('brainstorm.zoomIn')} className="w-7 h-7 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"><Plus className="w-3.5 h-3.5" /></button>
         <button onClick={fit} title={t('brainstorm.fitToScreen')} className="w-7 h-7 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"><Maximize2 className="w-3.5 h-3.5" /></button>
       </div>
 
-      <p className={cn('absolute left-8 bottom-4 text-[11.5px] pointer-events-none', linkFrom ? 'text-accent font-medium' : 'text-tertiary')}>
+      <p className={cn('absolute start-8 bottom-4 text-[11.5px] pointer-events-none', linkFrom ? 'text-accent font-medium' : 'text-tertiary')}>
         {hint}
       </p>
     </div>
