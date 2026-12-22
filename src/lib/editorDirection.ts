@@ -1,12 +1,14 @@
 import { syntaxTree } from '@codemirror/language'
 import type { Extension, Range } from '@codemirror/state'
 import { Decoration, type DecorationSet, Direction, EditorView, ViewPlugin, type ViewUpdate } from '@codemirror/view'
+import { isRtl } from '../i18n'
 
 // Per-line text direction. Each line takes the direction of its first letter, so an Arabic or
 // Hebrew line starts at the right edge (with its list marker, quote bar and checkbox) while the
 // English lines around it are untouched. Code stays left to right, and URLs, inline code and
 // inline math inside a right-to-left line are kept as left-to-right runs so they do not scramble
-// the sentence. A document with no right-to-left letters gets no extra decorations.
+// the sentence. In a left-to-right interface, a document with no right-to-left letters gets no
+// extra decorations; in a right-to-left one, English lines have to be marked left to right.
 
 const RTL_CHARS = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/
 const CODE_NODES = new Set(['FencedCode', 'CodeBlock'])
@@ -54,7 +56,7 @@ function lineDecorations(view: EditorView): DecorationSet {
       const line = state.doc.lineAt(pos)
       pos = line.to + 1
       // Plain left-to-right lines are the default direction already: no decoration, no cost.
-      if (!RTL_CHARS.test(line.text)) { if (code.has(line.number)) decos.push(ltrLine.range(line.from)); continue }
+      if (!RTL_CHARS.test(line.text) && !isRtl()) { if (code.has(line.number)) decos.push(ltrLine.range(line.from)); continue }
       const dir = code.has(line.number) ? 'ltr' : lineDirectionOf(line.text)
       if (dir) decos.push((dir === 'ltr' ? ltrLine : rtlLine).range(line.from))
     }
@@ -95,7 +97,7 @@ function isolateRanges(view: EditorView): DecorationSet {
   let end = -1
   for (const [from, to] of found) {
     if (from < end || to <= from || inCode.some(([a, b]) => from < b && to > a)) continue
-    if (!RTL_CHARS.test(state.doc.lineAt(from).text)) continue // English lines stay untouched
+    if (!isRtl() && !RTL_CHARS.test(state.doc.lineAt(from).text)) continue // English lines stay untouched
     decos.push(isolate.range(from, to))
     end = to
   }

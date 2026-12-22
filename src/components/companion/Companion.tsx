@@ -9,7 +9,7 @@ import { search } from '../../lib/guide/match'
 import { planFor, waitForTarget, type GuidePlan } from '../../lib/guide/plans'
 import { CompanionSprite, type SpriteState } from './CompanionSprite'
 import { cn } from '../../lib/utils'
-import { t as tr } from '../../i18n'
+import { t as tr, isRtl } from '../../i18n'
 
 type Corner = 'br' | 'bl' | 'tr' | 'tl'
 const CORNER_KEY = 'inkwell-companion-corner'
@@ -21,7 +21,7 @@ const SPRING = { type: 'spring', stiffness: 70, damping: 14 } as const
 const loadCorner = (): Corner => {
   try {
     const c = localStorage.getItem(CORNER_KEY)
-    return c === 'bl' || c === 'tr' || c === 'tl' ? c : 'br'
+    return c === 'br' || c === 'bl' || c === 'tr' || c === 'tl' ? c : isRtl() ? 'bl' : 'br' // away from the sidebar
   } catch { return 'br' }
 }
 const home = (c: Corner) => {
@@ -263,7 +263,7 @@ export function Companion() {
   }
   const askShortcut = shortcuts.askCompanion
 
-  const bubblePos = cn(placement.above ? 'bottom-full mb-3' : 'top-full mt-3', placement.right ? 'end-0' : 'start-0')
+  const bubblePos = cn(placement.above ? 'bottom-full mb-3' : 'top-full mt-3', placement.right ? 'right-0' : 'left-0')
   const rect = pointing?.rect
 
   return (
@@ -284,7 +284,7 @@ export function Companion() {
         )}
       </AnimatePresence>
 
-      <motion.div data-testid="companion" className="fixed start-0 top-0 z-[40]" style={{ x, y, width: SZ_W, height: SZ_H }}>
+      <motion.div data-testid="companion" className="fixed left-0 top-0 z-[40]" style={{ x, y, width: SZ_W, height: SZ_H }}>
         <button
           ref={btn}
           aria-label={tr('companion.askTheInkwellCompanion')}

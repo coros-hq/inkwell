@@ -184,7 +184,7 @@ export function SearchOverlay() {
       >
         {/* Mode tabs */}
         <div className="flex items-center gap-1 px-3 pt-2.5">
-          {([['notes', 'Notes', Search], ['tags', 'Tags', Hash], ['commands', 'Shortcuts', Command]] as const).map(([m, label, Icon]) => (
+          {([['notes', tr('catalog.notes'), Search], ['tags', tr('shared.tags'), Hash], ['commands', tr('catalog.shortcuts'), Command]] as const).map(([m, label, Icon]) => (
             <button
               key={m}
               onClick={() => { setSearchMode(m); inputRef.current?.focus() }}
@@ -351,7 +351,7 @@ export function SearchOverlay() {
         </div>
 
         <div className="px-4 py-2 border-t border-border flex items-center gap-4 text-[10px] text-tertiary">
-          <span><kbd className="font-mono">↵</kbd> {commandMode ? 'run' : 'open'}</span>
+          <span><kbd className="font-mono">↵</kbd> {commandMode ? tr('shared.run') : tr('shared.openHint')}</span>
           <span><kbd className="font-mono">↑↓</kbd>{' '} {tr('shared.navigate')}</span>
           <span><kbd className="font-mono">{tr('shared.tab')}</kbd>{' '} {tr('shared.switch')}</span>
           <span><kbd className="font-mono">{tr('shared.esc')}</kbd>{' '} {tr('shared.close')}</span>

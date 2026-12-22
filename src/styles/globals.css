@@ -27,6 +27,12 @@
   direction: ltr;
   unicode-bidi: isolate;
 }
+/* The user's own words (titles, previews, paths) take their direction from what they say. */
+[dir='rtl'] :is(.truncate, [class*='line-clamp'], input, textarea, .canvas-notes-preview :is(p, li, h1, h2, h3)) {
+  unicode-bidi: plaintext;
+}
+/* ...while still lining up with the rest of the interface. */
+[dir='rtl'] :is(.truncate, [class*='line-clamp']):not(.text-center) { text-align: right; }
 /* Drawings and charts are laid out by coordinates, not by reading order. */
 [dir='rtl'] svg { direction: ltr; }
 
