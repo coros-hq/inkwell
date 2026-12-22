@@ -3,6 +3,7 @@ import { LayoutDashboard } from 'lucide-react'
 import { InterfaceSection } from './InterfaceSection'
 import { AppIconPicker } from './AppIconPicker'
 import { SettingRow, ToggleSwitch } from './SettingsControls'
+import { LanguageSetting } from './LanguageSetting'
 import { getVersion } from '@tauri-apps/api/app'
 import { consumePendingSettingsSection, SETTINGS_SECTION_EVENT } from '../../lib/guide/bus'
 import { invoke } from '@tauri-apps/api/core'
@@ -301,6 +302,8 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
         {/* ── Appearance ── */}
         {section === 'appearance' && (
           <>
+            <LanguageSetting />
+
             <SettingRow label={tr('settings.fontFamily')} description={tr('settings.theTypefaceForTheWhole')}>
               <FontPicker
                 value={editorFontFamily}
@@ -561,7 +564,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
                 label={tr('settings.canvasStorage')}
                 description={
                   canvasLinkedVaultPath
-                    ? tr('settings.linkedToDrawingsAreStored', { pop: canvasLinkedVaultPath.split('/').pop() ?? '' })
+                    ? tr('settings.linkedToDrawingsAreStored', { vault: canvasLinkedVaultPath.split('/').pop() ?? '' })
                     : tr('settings.notLinkedToAVault')
                 }
               >
@@ -1677,7 +1680,7 @@ function SyncSection() {
 
           <p className="text-[10px] text-tertiary">
             {lastSyncedAt
-              ? tr('settings.lastSynced', { toLocaleString0: formatDateTime(lastSyncedAt) })
+              ? tr('settings.lastSynced', { time: formatDateTime(lastSyncedAt) })
               : tr('settings.notSyncedYet')}
           </p>
 
@@ -2136,7 +2139,7 @@ function MacCalendarSync() {
             </button>
             {macCalendarLastSync && (
               <span className="text-[11px] text-tertiary">
-                {tr('settings.lastSynced', { toLocaleString0: formatTime(macCalendarLastSync) })}
+                {tr('settings.lastSynced', { time: formatTime(macCalendarLastSync) })}
               </span>
             )}
           </div>

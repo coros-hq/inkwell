@@ -46,8 +46,8 @@ export const TOUR_ENTRIES: GuideEntry[] = [
 export function shortcutEntries(defs: Array<{ id: string; label: string; description: string }>): GuideEntry[] {
   return defs.map((d) => ({
     id: `shortcut:${d.id}`,
-    title: d.label,
+    get title() { return d.label },
     keywords: ['shortcut', 'keyboard', 'key', 'hotkey'],
-    description: d.description,
+    get description() { return d.description },
   }))
 }

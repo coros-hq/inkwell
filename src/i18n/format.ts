@@ -20,7 +20,7 @@ export const compareText = (a: string, b: string, options?: Intl.CollatorOptions
 
 export function formatBytes(bytes: number): string {
   const [value, unit] = bytes < 1024 ? [bytes, 'byte'] : bytes < 1024 ** 2 ? [bytes / 1024, 'kilobyte'] : [bytes / 1024 ** 2, 'megabyte']
-  return formatNumber(value, { style: 'unit', unit, unitDisplay: 'short', maximumFractionDigits: 1 })
+  return formatNumber(value, { style: 'unit', unit, unitDisplay: 'short', minimumFractionDigits: unit === 'byte' ? 0 : 1, maximumFractionDigits: 1 })
 }
 
 /** A compact duration such as "5m" or "2h", for tight spaces. */

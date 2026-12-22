@@ -38,32 +38,32 @@ export function planFor(id: string): GuidePlan {
   }
 
   if (VIEW_IDS.includes(id)) {
-    return { target: `nav-${id}`, where: ['Sidebar', titleOf(id)], tip: t('plans.itIsInTheQuick'), prepare: showSidebar }
+    return { target: `nav-${id}`, where: [t('catalog.sidebar'), titleOf(id)], tip: t('plans.itIsInTheQuick'), prepare: showSidebar }
   }
 
   if ((FEATURE_IDS as readonly string[]).includes(id)) {
     const enabled = id === 'canvas' ? s.canvasEnabled : id === 'calendar' ? s.calendarEnabled : s.brainstormEnabled
     if (enabled) {
-      return { target: `nav-${id}`, where: ['Sidebar', titleOf(id)], tip: t('plans.itIsInTheQuick'), prepare: showSidebar }
+      return { target: `nav-${id}`, where: [t('catalog.sidebar'), titleOf(id)], tip: t('plans.itIsInTheQuick'), prepare: showSidebar }
     }
     return {
       target: `feature-${id}`,
-      where: ['Settings', 'Features', titleOf(id)],
+      where: [t('catalog.settings'), t('catalog.features'), titleOf(id)],
       tip: t('plans.itIsSwitchedOffTurn', { id: titleOf(id) }),
       prepare: () => openSettingsSection('features'),
     }
   }
 
   if (id === 'settings') {
-    return { target: 'settings', where: ['Sidebar', 'Settings'], tip: t('plans.theButtonAtTheBottom'), prepare: showSidebar }
+    return { target: 'settings', where: [t('catalog.sidebar'), t('catalog.settings')], tip: t('plans.theButtonAtTheBottom'), prepare: showSidebar }
   }
 
   if (id === 'companion') {
-    return { target: 'feature-companion', where: ['Settings', 'Features', 'Companion'], tip: t('plans.switchMeOffHereAny'), prepare: () => openSettingsSection('features') }
+    return { target: 'feature-companion', where: [t('catalog.settings'), t('catalog.features'), t('catalog.companion')], tip: t('plans.switchMeOffHereAny'), prepare: () => openSettingsSection('features') }
   }
 
   if (SETTINGS_IDS.includes(id)) {
-    return { target: `settings-nav-${id}`, where: ['Settings', titleOf(id)], prepare: () => openSettingsSection(id) }
+    return { target: `settings-nav-${id}`, where: [t('catalog.settings'), titleOf(id)], prepare: () => openSettingsSection(id) }
   }
 
   return { where: [titleOf(id)] }

@@ -96,6 +96,11 @@ export async function applyWidgetShortcut(combo: string): Promise<string | null>
     await invoke('set_widget_shortcut', { accelerator: comboToAccelerator(combo) })
     return null
   } catch (e) {
+    const [code, ...rest] = String(e).split(':')
+    const detail = rest.join(':')
+    if (code === 'shortcut-reserved') return t('shortcuts.error.reserved')
+    if (code === 'shortcut-invalid') return t('shortcuts.error.invalid', { detail })
+    if (code === 'shortcut-taken') return t('shortcuts.error.taken', { detail })
     return String(e)
   }
 }

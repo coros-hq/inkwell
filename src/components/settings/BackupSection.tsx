@@ -72,7 +72,7 @@ export function BackupSection() {
 
       <Row
         label={t('settings.backUpNow')}
-        description={lastAt ? t('settings.lastBackup', { toLocaleString0: formatDateTime(lastAt) }) : t('settings.thisVaultHasNotBeen')}
+        description={lastAt ? t('settings.lastBackup', { time: formatDateTime(lastAt) }) : t('settings.thisVaultHasNotBeen')}
       >
         <button
           onClick={backUp}

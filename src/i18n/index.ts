@@ -12,9 +12,6 @@ type Values = Record<string, string | number>
 export const LANGUAGE_KEY = 'inkwell-language'
 export const SYSTEM = 'system'
 
-// Lazy: each language is its own chunk, and only the active one is loaded.
-const loaders = import.meta.glob<{ default: Messages }>('./locales/*.ts')
-
 let messages: Partial<Messages> = {}
 let pseudo = false
 const cache = new Map<MessageKey, IntlMessageFormat>()
@@ -33,7 +30,12 @@ export function t(key: MessageKey, values?: Values): string {
     format = pseudo ? pseudoMessage(message) : new IntlMessageFormat(message, activeLocale(), undefined, { ignoreTag: true })
     cache.set(key, format)
   }
-  return String(format.format(values))
+  try {
+    return String(format.format(values))
+  } catch (e) {
+    console.error(`[inkwell] message "${key}" could not be formatted`, e)
+    return message // a wrong variable must never take the app down
+  }
 }
 
 export function languageSetting(): string {
@@ -41,7 +43,7 @@ export function languageSetting(): string {
 }
 
 function resolve(setting: string): string {
-  if (import.meta.env.DEV && setting === PSEUDO_LANGUAGE) return setting
+  if (import.meta.env?.DEV && setting === PSEUDO_LANGUAGE) return setting
   if (LANGUAGES.some((l) => l.code === setting)) return setting
   return systemLanguage(navigator.languages)
 }
@@ -53,13 +55,16 @@ export async function applyLanguage(setting = languageSetting()) {
   const request = ++latest
   const locale = resolve(setting)
   const isPseudo = locale === PSEUDO_LANGUAGE
-  const loaded = await loaders[`./locales/${isPseudo ? SOURCE_LANGUAGE : locale}.ts`]()
+  const code = isPseudo ? SOURCE_LANGUAGE : locale
+  const loaded = await LANGUAGES.find((l) => l.code === code)!.load()
   if (request !== latest) return // a newer choice won
   messages = loaded.default
   pseudo = isPseudo
   cache.clear()
-  document.documentElement.lang = locale
-  document.documentElement.dir = LANGUAGES.find((l) => l.code === locale)?.dir ?? 'ltr'
+  if (typeof document !== 'undefined') { // absent when specs import app modules into Node
+    document.documentElement.lang = locale
+    document.documentElement.dir = LANGUAGES.find((l) => l.code === locale)?.dir ?? 'ltr'
+  }
   useI18n.setState({ setting, locale })
 }
 

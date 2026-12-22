@@ -33,7 +33,7 @@ export function UploadProgress() {
         <span className="tabular-nums text-muted-foreground">{percent}%</span>
       </div>
       <p className={cn('mt-1 truncate text-[11px]', finished && failed.length ? 'text-red-500' : 'text-muted-foreground')}>
-        {finished && failed.length ? t('shared.failed', { join: failed.join(', ') }) : current}
+        {finished && failed.length ? t('shared.failed', { names: failed.join(', ') }) : current}
       </p>
       <div
         role="progressbar"

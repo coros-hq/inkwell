@@ -169,7 +169,7 @@ export function CanvasExportDialog({ title, shapes, selected, appIsDark, initial
                 onClick={doExport}
                 className="px-3 py-1.5 text-xs font-medium rounded-md bg-accent text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
               >
-                {busy ? t('canvas.exporting') : t('canvas.export', { toUpperCase: format.toUpperCase() })}
+                {busy ? t('canvas.exporting') : t('canvas.export', { format: format.toUpperCase() })}
               </button>
             </div>
           </div>

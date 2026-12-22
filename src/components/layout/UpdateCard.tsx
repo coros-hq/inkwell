@@ -63,7 +63,7 @@ export function UpdateCard() {
     : t('layout.updateAvailable')
   const subtitle = error ? t('layout.checkYourConnectionAndRetry')
     : state === 'downloading'
-      ? (progress.total ? `${formatNumber(Math.round(pct ?? 0) / 100, { style: 'percent' })} · ${t('layout.downloadedOf', { done: formatBytes(progress.downloaded), total: formatBytes(progress.total) })}` : formatBytes(progress.downloaded))
+      ? (progress.total ? `${formatNumber(Math.round(pct ?? 0) / 100, { style: 'percent' })} · ${t('layout.downloadedOf', { done: formatNumber(progress.downloaded / 1024 ** 2, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), total: formatBytes(progress.total) })}` : formatBytes(progress.downloaded))
     : state === 'installing' ? t('layout.almostThere')
     : state === 'restarting' ? t('layout.backInAMoment')
     : portable ? t('layout.onDownloadPage', { version: info.version }) : t('layout.clickToInstall', { version: info.version })

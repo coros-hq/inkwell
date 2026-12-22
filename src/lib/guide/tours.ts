@@ -1,6 +1,6 @@
 import { useAppStore } from '../../store/useAppStore'
 import { openSettingsSection } from './bus'
-import { t } from '../../i18n'
+import { t, type MessageKey } from '../../i18n'
 
 export interface TourStep {
   /** `data-guide` of the control to point at. Omit for a talk-only step. */
@@ -35,11 +35,11 @@ const settingsOpen = () => useAppStore.getState().settingsOpen
 
 /** The "Settings" button, skipped when Settings is already showing. */
 const goSettings = (): TourStep => ({
-  target: 'settings', title: t('tours.openSettings'), say: t('tours.everythingYouCanChangeLives'), mode: 'click',
+  target: 'settings', get title() { return t('tours.openSettings') }, get say() { return t('tours.everythingYouCanChangeLives') }, mode: 'click',
   prepare: showSidebar, skipIf: settingsOpen,
 })
-const goSection = (id: string, label: string): TourStep => ({
-  target: `settings-nav-${id}`, title: label, say: t('tours.open', { label }), mode: 'click',
+const goSection = (id: string, label: MessageKey): TourStep => ({
+  target: `settings-nav-${id}`, get title() { return t(label) }, get say() { return t('tours.open', { label: t(label) }) }, mode: 'click',
   prepare: () => { if (!settingsOpen()) useAppStore.getState().setSettingsOpen(true) },
 })
 
@@ -73,7 +73,7 @@ export const TOURS: Tour[] = [
     get blurb() { return t('tours.drawDiagramsAndSketchesOn') },
     steps: [
       goSettings(),
-      goSection('features', 'Features'),
+      goSection('features', 'catalog.features'),
       {
         target: 'feature-canvas', get title() { return t('tours.switchOnCanvas') }, get say() { return t('tours.turnThisOnToAdd') }, mode: 'click',
         skipIf: () => useAppStore.getState().canvasEnabled,
@@ -88,7 +88,7 @@ export const TOURS: Tour[] = [
     get blurb() { return t('tours.pickADarkOrLight') },
     steps: [
       goSettings(),
-      goSection('themes', 'Themes'),
+      goSection('themes', 'catalog.themes'),
       { target: 'themes-grid', get title() { return t('tours.pickATheme') }, get say() { return t('tours.clickAnyCardAndIt') }, mode: 'next', prepare: () => openSettingsSection('themes') },
     ],
   },
@@ -98,7 +98,7 @@ export const TOURS: Tour[] = [
     get blurb() { return t('tours.keepASafeCopyOf') },
     steps: [
       goSettings(),
-      goSection('backup', 'Backup'),
+      goSection('backup', 'catalog.backup'),
       { target: 'backup-now', get title() { return t('tours.backUpNow') }, get say() { return t('tours.chooseABackupFolderFirst') }, mode: 'next', prepare: () => openSettingsSection('backup') },
     ],
   },
@@ -108,7 +108,7 @@ export const TOURS: Tour[] = [
     get blurb() { return t('tours.letClaudeDesktopReadAnd') },
     steps: [
       goSettings(),
-      goSection('claude', 'Claude'),
+      goSection('claude', 'catalog.claude'),
       { target: 'claude-connect', get title() { return t('tours.connect') }, get say() { return t('tours.switchThisOnToAdd') }, mode: 'next', prepare: () => openSettingsSection('claude') },
     ],
   },

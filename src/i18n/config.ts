@@ -1,11 +1,11 @@
-// The one list of interface languages. To add one: add an entry here and a
-// matching file in ./locales/ (see docs/i18n.md).
+// The one list of interface languages. To add one: add a file in ./locales/ and
+// an entry here (see docs/i18n.md). `load` is lazy, so only the active one is fetched.
 export const LANGUAGES = [
-  { code: 'en', name: 'English', dir: 'ltr', excalidraw: 'en' },
-  { code: 'fr', name: 'Français', dir: 'ltr', excalidraw: 'fr-FR' },
-  { code: 'ar', name: 'العربية', dir: 'rtl', excalidraw: 'ar-SA' },
-  { code: 'zh-CN', name: '简体中文', dir: 'ltr', excalidraw: 'zh-CN' },
-  { code: 'ja', name: '日本語', dir: 'ltr', excalidraw: 'ja-JP' },
+  { code: 'en', load: () => import('./locales/en'), name: 'English', dir: 'ltr' },
+  { code: 'fr', load: () => import('./locales/fr'), name: 'Français', dir: 'ltr' },
+  { code: 'ar', load: () => import('./locales/ar'), name: 'العربية', dir: 'rtl' },
+  { code: 'zh-CN', load: () => import('./locales/zh-CN'), name: '简体中文', dir: 'ltr' },
+  { code: 'ja', load: () => import('./locales/ja'), name: '日本語', dir: 'ltr' },
 ] as const
 
 export const SOURCE_LANGUAGE = 'en'

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Fragment } from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import { QuickNoteCapture } from "./components/quicknote/QuickNoteCapture";
@@ -10,6 +10,8 @@ import { restoreAppIcon } from "./lib/appIcon";
 import { restoreSavedTheme } from "./lib/restoreTheme";
 import { useAppStore } from "./store/useAppStore";
 import { rebasePortablePaths } from "./lib/dataRoot";
+import { applyLanguage, useI18n, watchLanguage } from "./i18n";
+import { syncNativeLabels } from "./i18n/native";
 import "./styles/globals.css";
 
 installExternalLinkHandler();
@@ -27,12 +29,26 @@ if (isWidgetWindow) useAppStore.setState(restoreSavedTheme());
 // Only the main window does this; the popups share its saved settings.
 if (!isQuickNote && !isWidgetWindow) restoreAppIcon();
 
+// Strings are read while rendering, so a new language re-mounts the tree. App state lives
+// in the stores and survives it, so nothing needs a restart.
+function Root() {
+  const locale = useI18n((s) => s.locale);
+  return (
+    <Fragment key={locale}>
+      {isWidgetWindow ? <QuickWidget /> : isQuickNote ? <QuickNoteCapture /> : <App />}
+    </Fragment>
+  );
+}
+
 // A portable folder that was moved remembers vaults by their old absolute path; fix those
-// before anything reads them (a no-op for normal installs).
-rebasePortablePaths().finally(() => {
+// before anything reads them (a no-op for normal installs). The language loads first too,
+// so nothing renders untranslated.
+Promise.allSettled([rebasePortablePaths(), applyLanguage()]).then(() => {
+  watchLanguage();
+  if (!isQuickNote && !isWidgetWindow) syncNativeLabels();
   ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     <React.StrictMode>
-      {isWidgetWindow ? <QuickWidget /> : isQuickNote ? <QuickNoteCapture /> : <App />}
+      <Root />
     </React.StrictMode>,
   );
 });
