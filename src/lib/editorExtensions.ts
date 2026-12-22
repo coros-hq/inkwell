@@ -1271,6 +1271,7 @@ class TableWidget extends WidgetType {
   toDOM(view: EditorView) {
     const wrap = document.createElement('div')
     wrap.className = 'cm-md-table-wrap'
+    wrap.dir = 'auto' // an Arabic table reads from the right; English tables are unchanged
     const table = document.createElement('table')
     table.className = 'cm-md-table'
     const cols = Math.max(this.header.cells.length, this.aligns.length)

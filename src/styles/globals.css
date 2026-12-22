@@ -784,8 +784,8 @@ html[data-theme="finder_blue"] {
 }
 
 .cm-line.cm-line-blockquote {
-  border-left: 3px solid hsl(var(--border));
-  padding-left: 14px !important;
+  border-inline-start: 3px solid hsl(var(--border));
+  padding-inline-start: 14px !important;
   font-style: italic;
 }
 
