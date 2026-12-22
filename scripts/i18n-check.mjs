@@ -6,8 +6,9 @@
 //   1. text written directly in JSX;
 //   2. a user-facing JSX attribute or object property (title, placeholder, aria-label,
 //      alt, label, description, hint, tooltip, message, heading, ...);
-//   3. a string rendered by a JSX expression, including ?:, ??, || and && branches;
-//   4. an argument to set…Error/Message/Status/Notice/Toast, alert, confirm, toast or notify;
+//   3. a string rendered by a JSX expression (any case), including ?:, ??, || and && branches;
+//      also the label half of an options={[[value, label]]} pair;
+//   4. an argument to set…Error/Message/Status/Notice/Toast, alert, confirm, toast, notify or tip;
 //   5. any other string or template that starts like a sentence (capital word, then a space).
 // Not seen: single lowercase words built in plain code, text assigned through the DOM
 // (el.textContent = 'x' without a capital and a space), and Rust strings.
@@ -86,9 +87,9 @@ for (const code of codes) {
 }
 
 // ── Hard-coded strings ──────────────────────────────────────────────────────
-const UI_NAME = /^(title|placeholder|aria-label|alt|label|description|hint|tooltip|confirmLabel|cancelLabel|message|subtitle|heading|emptyText|desc|body|actionLabel|submitLabel|detail|say|blurb|tip|waitMsg)$/
+const UI_NAME = /^(title|placeholder|aria-label|data-tip|alt|label|description|hint|tooltip|confirmLabel|cancelLabel|message|subtitle|heading|emptyText|desc|body|actionLabel|submitLabel|detail|say|blurb|tip|waitMsg)$/
 const CODE_ATTR = /^(className|class|style|d|viewBox|key|id|type|name|value|href|src|fill|stroke|transform|variant|size|side|align|role|data-.*)$/
-const UI_CALL = /^(set\w*(Error|Message|Status|Notice|Toast)|confirm|alert|toast|notify|showToast|window\.confirm|window\.alert)$/
+const UI_CALL = /^(set\w*(Error|Message|Status|Notice|Toast)|confirm|alert|toast|notify|showToast|tip|window\.confirm|window\.alert)$/
 const CODE_CALL = /^console\.|querySelector|classList|^cn$|^cva$|Error$|includes|startsWith|endsWith|matches|replace|split|join|addEventListener|invoke|listen|emit/
 
 const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -109,7 +110,11 @@ function context(node) {
   if (!parent) return null
   const attr = ts.isJsxAttribute(parent) ? parent : ts.isJsxExpression(parent) && ts.isJsxAttribute(parent.parent) ? parent.parent : null
   if (attr) { const a = attr.name.getText(); return UI_NAME.test(a) ? 'ui' : CODE_ATTR.test(a) ? 'code' : null }
-  if (ts.isJsxExpression(parent)) return 'ui'
+  if (ts.isJsxExpression(parent)) return 'child' // rendered as is, so even a lowercase word shows
+  // the second half of an options pair: options={[['value', 'Shown']]}
+  if (ts.isArrayLiteralExpression(parent) && parent.elements.length === 2 && parent.elements[1] === child) {
+    for (let up = parent.parent; up; up = up.parent) if (ts.isJsxAttribute(up)) return up.name.getText() === 'options' ? 'ui' : null
+  }
   if (ts.isPropertyAssignment(parent) && parent.initializer === child) return UI_NAME.test(parent.name.getText().replace(/['"]/g, '')) ? 'ui' : null
   if (ts.isCallExpression(parent)) {
     const callee = parent.expression.getText()
@@ -140,7 +145,7 @@ for (const path of files(src)) {
       const isName = ts.isPropertyAssignment(node.parent) && node.parent.name === node
       const where = context(node)
       const looksTechnical = /^[a-z0-9_-]+$|^https?:|^[\w./-]+\.\w+$|^#|^var\(/.test(text)
-      if (!isName && where !== 'code' && letters(text) && (where === 'ui' ? !looksTechnical : sentence)) report(node, text)
+      if (!isName && where !== 'code' && letters(text) && (where === 'child' ? true : where === 'ui' ? !looksTechnical : sentence)) report(node, text)
     }
     ts.forEachChild(node, visit)
   }

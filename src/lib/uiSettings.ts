@@ -61,10 +61,10 @@ export const DEFAULT_UI: UiSettings = {
 }
 
 export const BUILT_IN_UI_TEMPLATES: UiTemplate[] = [
-  { id: 'builtin:classic', name: 'Classic', get description() { return t('uiSettings.theStandardInkwellLayout') }, settings: DEFAULT_UI },
+  { id: 'builtin:classic', get name() { return t('uiSettings.name.classic') }, get description() { return t('uiSettings.theStandardInkwellLayout') }, settings: DEFAULT_UI },
   {
     id: 'builtin:mail',
-    name: 'Mail',
+    get name() { return t('uiSettings.name.mail') },
     get description() { return t('uiSettings.floatingPanelsColourBarsAnd') },
     settings: {
       ...DEFAULT_UI,
@@ -83,13 +83,13 @@ export const BUILT_IN_UI_TEMPLATES: UiTemplate[] = [
   },
   {
     id: 'builtin:compact',
-    name: 'Compact',
+    get name() { return t('uiSettings.name.compact') },
     get description() { return t('uiSettings.tightRowsTitlesOnly') },
     settings: { ...DEFAULT_UI, density: 'compact', previewLines: 0, noteDividers: true, sidebarWidth: 200, noteListWidth: 240 },
   },
   {
     id: 'builtin:writer',
-    name: 'Writer',
+    get name() { return t('uiSettings.name.writer') },
     get description() { return t('uiSettings.aWidePageWithNotes') },
     settings: { ...DEFAULT_UI, panelStyle: 'floating', panelGap: 14, panelRadius: 14, noteList: 'tabs', sidebarWidth: 200 },
   },

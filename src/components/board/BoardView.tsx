@@ -354,7 +354,7 @@ export function BoardView() {
           </button>
         </div>
 
-        <span className="text-xs text-muted-foreground shrink-0">{totalTasks} {totalTasks === 1 ? 'task' : 'tasks'}</span>
+        <span className="text-xs text-muted-foreground shrink-0">{tr('editor.taskCount', { count: totalTasks })}</span>
 
         <div className="flex-1" />
 

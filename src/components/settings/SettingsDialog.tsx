@@ -471,7 +471,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
                           : 'border-border text-muted-foreground hover:text-foreground hover:bg-surface',
                       )}
                     >
-                      {p}
+                      {tr(`settings.option.${p}`)}
                     </button>
                   ))}
                 </div>
@@ -498,7 +498,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
                         : 'text-muted-foreground hover:text-foreground',
                     )}
                   >
-                    {mode}
+                    {tr(`settings.option.${mode}`)}
                   </button>
                 ))}
               </div>
@@ -1524,7 +1524,7 @@ function GitBranchSection() {
                     ? 'text-tertiary border-border'
                     : 'text-accent/70 border-accent/20',
                 )}>
-                  {repo.private ? 'private' : 'public'}
+                  {repo.private ? tr('settings.repoPrivate') : tr('settings.repoPublic')}
                 </span>
               </div>
             ))}

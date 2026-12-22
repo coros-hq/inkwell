@@ -148,7 +148,7 @@ export function CanvasNotesSheet({ open, content, onChange, onClose, title = tr(
       {/* Footer */}
       <div className="px-4 py-1.5 border-t border-border shrink-0 flex items-center justify-between">
         <span className="text-[10px] text-muted-foreground tabular-nums">
-          {wordCount} {wordCount === 1 ? 'word' : 'words'}
+          {tr('common.wordCount', { count: wordCount })}
         </span>
         <span className="text-[10px] text-muted-foreground/60">{tr('canvas.markdownForCommands')}</span>
       </div>

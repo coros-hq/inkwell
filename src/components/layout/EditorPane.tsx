@@ -371,7 +371,7 @@ export function EditorPane({ paneId }: { paneId: NotePaneId }) {
               onClick={() => toggleNoteViewMode(note.id, paneId)}
               aria-pressed={editorMode === "view"}
               aria-label={t('layout.readingView')}
-              data-tip={editorMode === "view" ? "Back to editing (⌘E)" : "Reading view (⌘E)"}
+              data-tip={editorMode === "view" ? t("editor.backToEditing", { key: "⌘E" }) : t("editor.readingView", { key: "⌘E" })}
             >
               <Eye className="w-3.5 h-3.5" />
             </button>
@@ -410,7 +410,7 @@ export function EditorPane({ paneId }: { paneId: NotePaneId }) {
                   : "text-muted-foreground hover:text-foreground hover:bg-surface",
               )}
               onClick={() => pinNote(note.id)}
-              {...tip(note.pinned ? "Unpin" : "Pin")}
+              {...tip(note.pinned ? t("editor.unpin") : t("editor.pin"))}
             >
               <Pin className={cn("w-3.5 h-3.5", note.pinned && "fill-accent")} />
             </button>
@@ -423,7 +423,7 @@ export function EditorPane({ paneId }: { paneId: NotePaneId }) {
                   ? "text-accent bg-active"
                   : "text-muted-foreground hover:text-foreground hover:bg-surface",
               )}
-              {...tip("Links")}
+              {...tip(t("editor.links"))}
             >
               <Link2 className="w-3.5 h-3.5" />
             </button>

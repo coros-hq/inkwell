@@ -218,7 +218,7 @@ export function ShareDialog({ note, vaultPath }: ShareDialogProps) {
       <Dialog.Trigger asChild>
         <button
           className="w-7 h-7 flex items-center justify-center rounded text-muted-foreground hover:text-foreground transition-colors"
-          data-tip="Share note (export)"
+          data-tip={t("editor.shareNoteExport")}
           aria-label={t('editor.shareNoteExport')}
         >
           <Share2 className="w-4 h-4" />

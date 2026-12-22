@@ -173,7 +173,7 @@ export function AttachmentsBar({ noteId }: AttachmentsBarProps) {
         }
         <Paperclip className="w-3 h-3 text-muted-foreground shrink-0" />
         <span className="text-[11px] text-muted-foreground flex-1 text-start">
-          {attachments.length} {attachments.length === 1 ? 'attachment' : 'attachments'}
+          {t('editor.attachmentCount', { count: attachments.length })}
         </span>
         {/* Add button */}
         <span

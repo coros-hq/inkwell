@@ -59,7 +59,7 @@ export function InterfaceSection() {
           <Segmented
             label={tr('settings.panelStyle')}
             value={ui.panelStyle}
-            options={[['flat', 'Flat'], ['floating', 'Floating']]}
+            options={[['flat', tr('settings.option.flat')], ['floating', tr('settings.option.floating')]]}
             onChange={(panelStyle) => setUi({ panelStyle })}
           />
         </SettingRow>
@@ -72,7 +72,7 @@ export function InterfaceSection() {
               <Segmented
                 label={tr('settings.shadow')}
                 value={ui.panelShadow}
-                options={[['none', 'None'], ['soft', 'Soft'], ['strong', 'Strong']]}
+                options={[['none', tr('settings.option.none')], ['soft', tr('settings.option.soft')], ['strong', tr('settings.option.strong')]]}
                 onChange={(panelShadow) => setUi({ panelShadow })}
               />
             </SettingRow>
@@ -85,7 +85,7 @@ export function InterfaceSection() {
           <Segmented
             label={tr('settings.density')}
             value={ui.density}
-            options={[['compact', 'Compact'], ['default', 'Default'], ['comfortable', 'Comfortable']]}
+            options={[['compact', tr('settings.option.compact')], ['default', tr('settings.option.default')], ['comfortable', tr('settings.option.comfortable')]]}
             onChange={(density) => setUi({ density })}
           />
         </SettingRow>
@@ -93,7 +93,7 @@ export function InterfaceSection() {
           <Segmented
             label={tr('settings.previewLines')}
             value={ui.previewLines}
-            options={[[0, 'None'], [1, '1'], [2, '2'], [3, '3']]}
+            options={[[0, tr('settings.option.none')], [1, '1'], [2, '2'], [3, '3']]}
             onChange={(previewLines) => setUi({ previewLines })}
           />
         </SettingRow>
@@ -116,7 +116,7 @@ export function InterfaceSection() {
           <Segmented
             label={tr('settings.sidebarPosition')}
             value={ui.sidebarSide}
-            options={[['left', 'Left'], ['right', 'Right']]}
+            options={[['left', tr('settings.option.left')], ['right', tr('settings.option.right')]]}
             onChange={(sidebarSide) => setUi({ sidebarSide })}
           />
         </SettingRow>
@@ -124,7 +124,7 @@ export function InterfaceSection() {
           <Segmented
             label={tr('settings.openNotesAs')}
             value={ui.noteList}
-            options={[['list', 'List'], ['tabs', 'Tabs']]}
+            options={[['list', tr('settings.option.list')], ['tabs', tr('settings.option.tabs')]]}
             onChange={(noteList) => setUi({ noteList })}
           />
         </SettingRow>
