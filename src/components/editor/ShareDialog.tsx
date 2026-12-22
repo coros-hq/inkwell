@@ -48,7 +48,7 @@ const FORMATS: Array<{
     ext: 'html',
     Icon: Code2,
     get tagline() { return t('editor.webPage') },
-    tip: 'Self-contained .html file with embedded styles. Share by email or open in any browser.',
+    get tip() { return t('editor.htmlExportTip') },
   },
   {
     id: 'pdf',

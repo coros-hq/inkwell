@@ -42,7 +42,7 @@ export function VaultPicker() {
       // null seeds the welcome note, so a brand-new or empty folder starts with it
       openVault(path, isEmptyVault(data) ? null : data)
     } catch (e) {
-      setError('Could not create the vault there. Please choose another location.')
+      setError(t('shared.couldNotCreateThere'))
       console.error(e)
     } finally {
       setLoading(false)
@@ -68,7 +68,7 @@ export function VaultPicker() {
       addRecentVault(path)
       openVault(path, data)
     } catch (e) {
-      setError('Could not open vault. Please try again.')
+      setError(t('shared.couldNotOpenVault'))
       console.error(e)
     } finally {
       setLoading(false)
@@ -84,7 +84,7 @@ export function VaultPicker() {
       addRecentVault(path)
       openVault(path, null)
     } catch (e) {
-      setError('Could not create vault. Please try again.')
+      setError(t('shared.couldNotCreateVault'))
       console.error(e)
     } finally {
       setLoading(false)
@@ -105,7 +105,7 @@ export function VaultPicker() {
       setRecentVaults(getRecentVaults())
       openVault(vault.path, data)
     } catch (e) {
-      setError(`Could not open "${vault.name}". The folder may have moved or been deleted.`)
+      setError(t('shared.couldNotOpenNamed', { name: vault.name }))
       console.error(e)
     } finally {
       setLoading(false)

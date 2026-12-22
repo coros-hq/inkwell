@@ -10,7 +10,8 @@
     "tauri": "tauri",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "test:e2e:report": "playwright show-report"
+    "test:e2e:report": "playwright show-report",
+    "i18n:check": "node scripts/i18n-check.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.3",

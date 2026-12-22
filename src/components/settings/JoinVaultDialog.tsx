@@ -41,7 +41,7 @@ export function JoinVaultDialog({ open, onClose, initialLink }: Props) {
     setLoading(true)
     Promise.all([listSharedVaults(), linkedVaultIds()])
       .then(([v, l]) => { setVaults(v); setLinked(l) })
-      .catch(e => setError(e instanceof Error ? e.message : 'Failed to load shared vaults.'))
+      .catch(e => setError(e instanceof Error ? e.message : t('settings.failedToLoadShared')))
       .finally(() => setLoading(false))
   }
 
@@ -70,7 +70,7 @@ export function JoinVaultDialog({ open, onClose, initialLink }: Props) {
       const role = (await getMyVaultRole(vault.id)) ?? 'viewer'
       if (await downloadInto(vault, role)) onClose()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to join vault.')
+      setError(e instanceof Error ? e.message : t('settings.failedToJoinVault'))
     } finally {
       setJoining(null)
     }
@@ -85,7 +85,7 @@ export function JoinVaultDialog({ open, onClose, initialLink }: Props) {
       if (await downloadInto({ id: accepted.vaultId, team_id: null }, accepted.role)) onClose()
       else refresh() // folder picker cancelled — the vault now shows in the list
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to accept invite.')
+      setError(e instanceof Error ? e.message : t('settings.failedToAcceptInvite'))
     } finally {
       setJoining(null)
     }

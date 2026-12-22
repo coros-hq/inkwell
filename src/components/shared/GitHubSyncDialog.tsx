@@ -92,7 +92,7 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
       note ? `${slugifyTitle(note.title) || "note"}.md` : "note.md",
     );
     if (!isGithubConfigured()) {
-      setReposError("GitHub not configured. Go to Settings → GitHub.");
+      setReposError(tr('shared.githubNotConfigured'));
       return;
     }
     setLoadingRepos(true);
@@ -109,7 +109,7 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
         }
       })
       .catch((e) =>
-        setReposError(e instanceof Error ? e.message : "Failed to load repos"),
+        setReposError(e instanceof Error ? e.message : tr('shared.failedToLoadRepos')),
       )
       .finally(() => setLoadingRepos(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps

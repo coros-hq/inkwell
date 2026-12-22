@@ -83,14 +83,14 @@ export function ShareVaultDialog({ open, onClose }: Props) {
     } else {
       listVaultMembers(sharedVault.vaultId)
         .then(setMembers)
-        .catch(e => setError(e instanceof Error ? e.message : 'Failed to load members.'))
+        .catch(e => setError(e instanceof Error ? e.message : tr('collab.failedToLoadMembers')))
     }
   }, [open, sharedVault?.vaultId])
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true)
     setError(null)
-    try { await fn() } catch (e) { setError(e instanceof Error ? e.message : 'Something went wrong.') } finally { setBusy(false) }
+    try { await fn() } catch (e) { setError(e instanceof Error ? e.message : tr('common.somethingWentWrong')) } finally { setBusy(false) }
   }
 
   const handleShare = () => run(async () => {

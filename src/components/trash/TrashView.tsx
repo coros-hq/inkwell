@@ -28,7 +28,7 @@ export function TrashView() {
     try {
       setEntries(await listTrash(vaultPath))
     } catch (e) {
-      setError(`Couldn't read the trash: ${e instanceof Error ? e.message : String(e)}`)
+      setError(t('trash.couldNotRead', { error: e instanceof Error ? e.message : String(e) }))
       setEntries([])
     }
   }, [vaultPath])
@@ -42,7 +42,7 @@ export function TrashView() {
       await restoreFromTrash(vaultPath, entry)
       await useAppStore.getState().refreshVaultFromDisk()
     } catch (e) {
-      setError(`Couldn't restore "${entry.name}": ${e instanceof Error ? e.message : String(e)}`)
+      setError(t('trash.couldNotRestore', { name: entry.name, error: e instanceof Error ? e.message : String(e) }))
     }
     await reload()
   }
@@ -59,7 +59,7 @@ export function TrashView() {
       onConfirm: async () => {
         setError(null)
         try { await purgeTrash(vaultPath, entry) }
-        catch (e) { setError(`Couldn't delete: ${e instanceof Error ? e.message : String(e)}`) }
+        catch (e) { setError(t('trash.couldNotDelete', { error: e instanceof Error ? e.message : String(e) })) }
         await reload()
       },
     })

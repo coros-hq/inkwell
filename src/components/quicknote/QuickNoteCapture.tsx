@@ -85,7 +85,7 @@ export function QuickNoteCapture() {
       setTimeout(closeThisWindow, 550)
     } catch (e) {
       console.error('[inkwell] quick note save failed:', e)
-      setError('Could not save — try a different vault folder.')
+      setError(tr('quicknote.couldNotSave'))
       setSaving(false)
     }
   }

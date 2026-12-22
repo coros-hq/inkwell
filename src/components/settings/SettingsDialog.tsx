@@ -793,17 +793,17 @@ function ShortcutsSection() {
       const combo = isGlobal ? eventToGlobalCombo(e) : eventToCombo(e)
       // A system-wide Shift+letter would hijack typing in every app.
       if (isGlobal && !/(^|\+)(mod|alt)\+/.test(combo)) {
-        setError('A global shortcut must include ⌘/Ctrl or Alt.')
+        setError(tr('settings.globalShortcutNeedsModifier', { key1: '⌘', key2: 'Ctrl', key3: 'Alt' }))
         return
       }
       if (!hasModifier(combo)) {
-        setError("Shortcut must include ⌘/Ctrl, Shift, or Alt so it doesn't fire while typing.")
+        setError(tr('settings.shortcutNeedsModifier', { key1: '⌘', key2: 'Ctrl', key3: 'Shift', key4: 'Alt' }))
         return
       }
       const conflict = Object.entries(shortcuts).find(([id, c]) => id !== recordingId && c === combo)
       if (conflict) {
         const label = [...SHORTCUT_DEFS, ...GLOBAL_SHORTCUT_DEFS].find(d => d.id === conflict[0])?.label ?? conflict[0]
-        setError(`${formatCombo(combo)} is already used by "${label}".`)
+        setError(tr('settings.shortcutAlreadyUsed', { combo: formatCombo(combo), label }))
         return
       }
       const id = recordingId
@@ -1106,7 +1106,7 @@ function VaultSection() {
     try {
       await switchVault(path, empty)
     } catch {
-      setError("Couldn't open this vault. The folder may have moved or been deleted.")
+      setError(tr('settings.couldNotOpenThisVault'))
     } finally {
       setSwitching(null)
     }
@@ -1177,7 +1177,7 @@ function VaultSection() {
                 : tr('settings.syncedWithYourTeam')}
             </span>
             <span className="text-[10px] text-muted-foreground shrink-0">
-              {sharedVault.role === 'owner' ? tr('settings.owner') : sharedVault.role === 'editor' ? tr('settings.canEdit') : tr('settings.canView')} · Manage
+              {tr('settings.roleManage', { role: sharedVault.role === 'owner' ? tr('settings.owner') : sharedVault.role === 'editor' ? tr('settings.canEdit') : tr('settings.canView') })}
             </span>
           </button>
         ) : (

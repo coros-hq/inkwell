@@ -117,7 +117,7 @@ function PickerDialog() {
               onClick={() => { saveAsTemplate(current.id); setQuery('') }}
               className="w-full truncate border-t border-border px-4 py-2.5 text-start text-xs text-foreground hover:bg-active"
             >
-              Save “{current.title}” as a template
+              {tr('shared.saveAsTemplateNamed', { title: current.title })}
             </button>
           )}
           <div className="flex items-center gap-4 border-t border-border px-4 py-2 text-[10px] text-tertiary">
