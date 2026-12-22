@@ -48,6 +48,7 @@
     "codemirror": "^6.0.2",
     "fflate": "^0.8.3",
     "highlight.js": "^11.11.1",
+    "intl-messageformat": "^13.0.0",
     "katex": "^0.18.7",
     "lucide-react": "^1.18.0",
     "mermaid": "^11.15.0",
