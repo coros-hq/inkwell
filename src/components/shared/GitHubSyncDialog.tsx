@@ -32,6 +32,12 @@ interface Props {
 
 type PushResult = { noteId: string; ok: boolean; url?: string; error?: string };
 
+const LAST_REPO_KEY = "inkwell-github-last-repo";
+const normPrefix = (p: string) => {
+  const t = p.trim().replace(/^\/+/, "");
+  return !t || t.endsWith("/") ? t : `${t}/`;
+};
+
 export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
   const { notes, updateNote } = useAppStore();
   const note = notes.find((n) => n.id === noteId);
@@ -60,9 +66,9 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
   const isMulti = selectedIds.size > 1;
 
   const [filePath, setFilePath] = useState(
-    note ? `docs/${slugifyTitle(note.title) || "note"}.md` : "docs/note.md",
+    note ? `${slugifyTitle(note.title) || "note"}.md` : "note.md",
   );
-  const [folderPrefix, setFolderPrefix] = useState("docs/");
+  const [folderPrefix, setFolderPrefix] = useState("");
   const [commitMsg, setCommitMsg] = useState("");
 
   // ── Push state ─────────────────────────────────────────────────────────────
@@ -82,7 +88,7 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
     setPushResults([]);
     setPullResult(null);
     setFilePath(
-      note ? `docs/${slugifyTitle(note.title) || "note"}.md` : "docs/note.md",
+      note ? `${slugifyTitle(note.title) || "note"}.md` : "note.md",
     );
     if (!isGithubConfigured()) {
       setReposError("GitHub not configured. Go to Settings → GitHub.");
@@ -94,7 +100,10 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
       .then((r) => {
         setRepos(r);
         if (!selectedRepo && r.length > 0) {
-          const match = r.find((repo) => repo.name === "inkwell");
+          const saved = localStorage.getItem(LAST_REPO_KEY);
+          const match =
+            r.find((repo) => repo.full_name === saved) ??
+            r.find((repo) => repo.name === "inkwell");
           setSelectedRepo(match?.full_name ?? r[0].full_name);
         }
       })
@@ -128,7 +137,7 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
   const getNotePath = (n: typeof note) => {
     if (isMulti) {
       const slug = slugifyTitle(n!.title) || "note";
-      const prefix = folderPrefix.endsWith("/") ? folderPrefix : `${folderPrefix}/`;
+      const prefix = normPrefix(folderPrefix);
       return `${prefix}${slug}.md`;
     }
     return filePath;
@@ -308,7 +317,10 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
                 ) : (
                   <Select
                     value={selectedRepo}
-                    onChange={setSelectedRepo}
+                    onChange={(v) => {
+                      setSelectedRepo(v);
+                      localStorage.setItem(LAST_REPO_KEY, v);
+                    }}
                     options={repos.map((r) => ({
                       value: r.full_name,
                       label: r.full_name,
@@ -329,7 +341,7 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
                     type="text"
                     value={folderPrefix}
                     onChange={(e) => setFolderPrefix(e.target.value)}
-                    placeholder="docs/"
+                    placeholder="(repo root)"
                     className={cn(
                       "w-full px-3 py-2 rounded-lg text-xs bg-surface border border-border",
                       "text-foreground placeholder:text-tertiary font-mono",
@@ -339,7 +351,7 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
                   <p className="text-[10px] text-muted-foreground">
                     Each note will be saved as{" "}
                     <span className="font-mono text-foreground/70">
-                      {folderPrefix.endsWith("/") ? folderPrefix : `${folderPrefix}/`}
+                      {normPrefix(folderPrefix)}
                       {"<slug>.md"}
                     </span>
                   </p>
@@ -353,7 +365,7 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
                     type="text"
                     value={filePath}
                     onChange={(e) => setFilePath(e.target.value)}
-                    placeholder="docs/my-note.md"
+                    placeholder="my-note.md"
                     className={cn(
                       "w-full px-3 py-2 rounded-lg text-xs bg-surface border border-border",
                       "text-foreground placeholder:text-tertiary font-mono",
