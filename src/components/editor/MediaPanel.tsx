@@ -10,6 +10,7 @@ import {
   makeAttachmentMarkdown,
 } from '../../lib/attachments'
 import { cn } from '../../lib/utils'
+import { t } from '../../i18n'
 
 // ─── File-type icon (Lucide) ──────────────────────────────────────────────────
 
@@ -108,14 +109,14 @@ function MediaItem({
         <button
           onClick={handleOpen}
           className="w-5 h-5 flex items-center justify-center rounded text-muted-foreground hover:text-foreground transition-colors"
-          title="Open with system app"
+          title={t('editor.openWithSystemApp')}
         >
           <ExternalLink className="w-3 h-3" />
         </button>
         <button
           onClick={handleDelete}
           className="w-5 h-5 flex items-center justify-center rounded text-muted-foreground hover:text-red-400 transition-colors"
-          title="Remove attachment"
+          title={t('editor.removeAttachment')}
         >
           <Trash2 className="w-3 h-3" />
         </button>
@@ -180,12 +181,12 @@ export function MediaPanel({ noteId, onClose }: MediaPanelProps) {
       <div className="h-10 flex items-center justify-between px-3 border-b border-border shrink-0">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
           <Paperclip className="w-3.5 h-3.5 text-accent" />
-          Media
+          {t('editor.media')}
         </div>
         <button
           onClick={onClose}
           className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
-          title="Close media panel"
+          title={t('editor.closeMediaPanel')}
         >
           <X className="w-3.5 h-3.5" />
         </button>
@@ -204,7 +205,7 @@ export function MediaPanel({ noteId, onClose }: MediaPanelProps) {
           )}
         >
           <Paperclip className="w-3 h-3" />
-          {adding ? 'Adding files…' : 'Add files or documents'}
+          {adding ? t('editor.addingFiles') : t('editor.addFilesOrDocuments')}
         </button>
       </div>
 
@@ -213,16 +214,16 @@ export function MediaPanel({ noteId, onClose }: MediaPanelProps) {
         {!hasAny && (
           <div className="flex flex-col items-center gap-2 py-8 text-center">
             <Paperclip className="w-8 h-8 text-tertiary" />
-            <p className="text-xs text-muted-foreground">No attachments yet.</p>
+            <p className="text-xs text-muted-foreground">{t('editor.noAttachmentsYet')}</p>
             <p className="text-[11px] text-tertiary">
-              Add images, PDFs, or other files<br/>to keep them with this note.
+              {t('editor.addImagesPdfsOrOther')}<br/>{t('editor.toKeepThemWithThis')}
             </p>
           </div>
         )}
 
         {images.length > 0 && (
           <div>
-            <SectionLabel label="Images" />
+            <SectionLabel label={t('editor.images')} />
             {images.map(a => (
               <MediaItem
                 key={a.id}
@@ -236,7 +237,7 @@ export function MediaPanel({ noteId, onClose }: MediaPanelProps) {
 
         {videos.length > 0 && (
           <div>
-            <SectionLabel label="Video" />
+            <SectionLabel label={t('editor.video')} />
             {videos.map(a => (
               <MediaItem
                 key={a.id}
@@ -250,7 +251,7 @@ export function MediaPanel({ noteId, onClose }: MediaPanelProps) {
 
         {docs.length > 0 && (
           <div>
-            <SectionLabel label="Documents & Files" />
+            <SectionLabel label={t('editor.documentsFiles')} />
             {docs.map(a => (
               <MediaItem
                 key={a.id}

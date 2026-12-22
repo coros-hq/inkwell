@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { TEMPLATES, TEMPLATE_CATEGORIES, type DiagramTemplate, type TemplateCategory } from './canvasTemplates'
 import { cn } from '../../lib/utils'
+import { t as tr } from '../../i18n'
 
 // ── SVG previews ──────────────────────────────────────────────────────────────
 
@@ -469,8 +470,8 @@ export function CanvasTemplatesPicker({ onSelect, onClose }: Props) {
         {/* Header */}
         <div className="flex items-center justify-between px-5 pt-5 pb-3 flex-shrink-0">
           <div>
-            <p className="text-sm font-semibold text-foreground">Templates</p>
-            <p className="text-[10px] text-muted-foreground mt-0.5">Pick a template to add to the canvas</p>
+            <p className="text-sm font-semibold text-foreground">{tr('canvas.templates')}</p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">{tr('canvas.pickATemplateToAdd')}</p>
           </div>
           <button
             onClick={onClose}

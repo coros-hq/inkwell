@@ -2,6 +2,7 @@ import { useAppStore } from '../../store/useAppStore'
 import { BASE_ENTRIES } from './catalog'
 import { openSettingsSection } from './bus'
 import { formatCombo, SHORTCUT_DEFS } from '../shortcuts'
+import { t } from '../../i18n'
 
 export interface GuidePlan {
   /** `data-guide` value of the control to point at. Omitted for shortcut-only answers. */
@@ -33,32 +34,32 @@ export function planFor(id: string): GuidePlan {
     const sid = id.slice('shortcut:'.length)
     const def = SHORTCUT_DEFS.find((d) => d.id === sid)
     const combo = s.shortcuts[sid] ?? def?.defaultCombo
-    return { where: ['Keyboard shortcut'], combo: combo ? formatCombo(combo) : undefined, tip: def?.description }
+    return { where: [t('plans.keyboardShortcut')], combo: combo ? formatCombo(combo) : undefined, tip: def?.description }
   }
 
   if (VIEW_IDS.includes(id)) {
-    return { target: `nav-${id}`, where: ['Sidebar', titleOf(id)], tip: 'It is in the quick links at the top of the sidebar.', prepare: showSidebar }
+    return { target: `nav-${id}`, where: ['Sidebar', titleOf(id)], tip: t('plans.itIsInTheQuick'), prepare: showSidebar }
   }
 
   if ((FEATURE_IDS as readonly string[]).includes(id)) {
     const enabled = id === 'canvas' ? s.canvasEnabled : id === 'calendar' ? s.calendarEnabled : s.brainstormEnabled
     if (enabled) {
-      return { target: `nav-${id}`, where: ['Sidebar', titleOf(id)], tip: 'It is in the quick links at the top of the sidebar.', prepare: showSidebar }
+      return { target: `nav-${id}`, where: ['Sidebar', titleOf(id)], tip: t('plans.itIsInTheQuick'), prepare: showSidebar }
     }
     return {
       target: `feature-${id}`,
       where: ['Settings', 'Features', titleOf(id)],
-      tip: `It is switched off. Turn it on to add ${titleOf(id)} to the sidebar.`,
+      tip: t('plans.itIsSwitchedOffTurn', { id: titleOf(id) }),
       prepare: () => openSettingsSection('features'),
     }
   }
 
   if (id === 'settings') {
-    return { target: 'settings', where: ['Sidebar', 'Settings'], tip: 'The button at the bottom of the sidebar.', prepare: showSidebar }
+    return { target: 'settings', where: ['Sidebar', 'Settings'], tip: t('plans.theButtonAtTheBottom'), prepare: showSidebar }
   }
 
   if (id === 'companion') {
-    return { target: 'feature-companion', where: ['Settings', 'Features', 'Companion'], tip: 'Switch me off here any time.', prepare: () => openSettingsSection('features') }
+    return { target: 'feature-companion', where: ['Settings', 'Features', 'Companion'], tip: t('plans.switchMeOffHereAny'), prepare: () => openSettingsSection('features') }
   }
 
   if (SETTINGS_IDS.includes(id)) {

@@ -196,6 +196,7 @@ import {
   applyCustomThemeVars,
   clearCustomThemeVars,
 } from "../lib/themeUtils";
+import { t as tr } from '../i18n'
 
 export const TOOLBAR_POSITIONS = ["bottom", "top", "left", "right"] as const;
 export type ToolbarPosition = (typeof TOOLBAR_POSITIONS)[number];
@@ -1278,8 +1279,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       const more = unreadable.length > 5 ? `\n…and ${unreadable.length - 5} more` : "";
       get().openConfirm({
         title: `${unreadable.length} note${unreadable.length === 1 ? "" : "s"} couldn't be loaded`,
-        description: `These files exist on disk but could not be read, so they are not shown. They have not been modified or deleted:\n${shown}${more}`,
-        confirmLabel: "OK",
+        description: tr('store.theseFilesExistOnDisk', { shown, more }),
+        confirmLabel: tr('store.ok'),
         destructive: false,
         onConfirm: () => {},
       });
@@ -1848,10 +1849,10 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (!vaultPath) return;
     const showOpenError = (path: string | null, reason: string) =>
       get().openConfirm({
-        title: "Couldn't open file",
+        title: tr('store.couldntOpenFile'),
         description: path ? `${path}\n\n${reason}` : reason,
-        confirmLabel: "OK",
-        cancelLabel: "Close",
+        confirmLabel: tr('store.ok'),
+        cancelLabel: tr('store.close'),
         onConfirm: () => {},
       });
 
@@ -2588,7 +2589,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       return;
     }
     if (!macCalendarSupported) {
-      set({ macCalendarError: "Syncing with Calendar is only available in the macOS app." });
+      set({ macCalendarError: tr('store.syncingWithCalendarIsOnly') });
       return;
     }
     try {
@@ -2599,7 +2600,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
       set({ macCalendarAccess: access });
       if (access !== "authorized") {
-        set({ macCalendarError: "Calendar access wasn't granted. Allow inkwell in System Settings › Privacy & Security › Calendars." });
+        set({ macCalendarError: tr('store.calendarAccessWasntGrantedAllow') });
         return;
       }
       const [calendars, mine] = await Promise.all([macListCalendars(), macEnsureInkwellCalendar()]);
@@ -3253,7 +3254,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ gitSyncStatus: "syncing", gitSyncError: null });
     try {
       if (!(await isGitRepo(vaultPath))) {
-        set({ gitSyncStatus: "error", gitSyncError: "Not a git repository yet." });
+        set({ gitSyncStatus: "error", gitSyncError: tr('store.notAGitRepositoryYet') });
         return;
       }
 

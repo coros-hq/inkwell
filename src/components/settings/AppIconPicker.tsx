@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { cn } from '../../lib/utils'
 import { APP_ICONS, savedAppIcon, setAppIcon } from '../../lib/appIcon'
+import { t } from '../../i18n'
 
 export function AppIconPicker() {
   const [selected, setSelected] = useState(savedAppIcon)
@@ -14,12 +15,12 @@ export function AppIconPicker() {
   return (
     <div className="space-y-2">
       <div>
-        <p className="text-xs font-medium text-foreground">App icon</p>
+        <p className="text-xs font-medium text-foreground">{t('settings.appIcon')}</p>
         <p className="text-xs text-muted-foreground mt-0.5">
-          Shown in the Dock or taskbar and the tray while inkwell is running
+          {t('settings.shownInTheDockOr')}
         </p>
       </div>
-      <div role="group" aria-label="App icon" className="grid grid-cols-4 gap-2">
+      <div role="group" aria-label={t('settings.appIcon')} className="grid grid-cols-4 gap-2">
         {APP_ICONS.map((icon) => (
           <button
             key={icon.id}

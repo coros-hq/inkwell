@@ -1,4 +1,5 @@
 import { nanoid } from 'nanoid'
+import { t as tr } from '../i18n'
 
 // ```table fenced blocks hold a small JSON spec — user-defined columns (each
 // with a type) and rows of cell values, Notion-database style:
@@ -22,11 +23,11 @@ import { nanoid } from 'nanoid'
 export type ColumnType = 'text' | 'number' | 'select' | 'checkbox' | 'date' | 'url'
 
 export const COLUMN_TYPES: { value: ColumnType; label: string }[] = [
-  { value: 'text', label: 'Text' },
-  { value: 'number', label: 'Number' },
-  { value: 'select', label: 'Select' },
-  { value: 'checkbox', label: 'Checkbox' },
-  { value: 'date', label: 'Date' },
+  { value: 'text', get label() { return tr('dataTable.text') } },
+  { value: 'number', get label() { return tr('dataTable.number') } },
+  { value: 'select', get label() { return tr('dataTable.select') } },
+  { value: 'checkbox', get label() { return tr('dataTable.checkbox') } },
+  { value: 'date', get label() { return tr('dataTable.date') } },
   { value: 'url', label: 'URL' },
 ]
 
@@ -61,11 +62,11 @@ export function parseTableSpec(raw: string): { spec: TableSpec } | { error: stri
   try {
     data = JSON.parse(raw)
   } catch (e) {
-    return { error: e instanceof Error ? e.message : 'Invalid JSON' }
+    return { error: e instanceof Error ? e.message : tr('dataTable.invalidJson') }
   }
-  if (!data || typeof data !== 'object') return { error: 'Table spec must be an object' }
+  if (!data || typeof data !== 'object') return { error: tr('dataTable.tableSpecMustBeAn') }
   const obj = data as Record<string, unknown>
-  if (!Array.isArray(obj.columns)) return { error: 'Missing "columns" array' }
+  if (!Array.isArray(obj.columns)) return { error: tr('dataTable.missingColumnsArray') }
 
   const seen = new Set<string>()
   const uniq = (id: unknown) => {

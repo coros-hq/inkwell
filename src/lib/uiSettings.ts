@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 // What Settings → Interface can change, and the ready-made looks. Colours and
 // fonts are deliberately not here: they come from the theme and font settings.
 
@@ -60,11 +61,11 @@ export const DEFAULT_UI: UiSettings = {
 }
 
 export const BUILT_IN_UI_TEMPLATES: UiTemplate[] = [
-  { id: 'builtin:classic', name: 'Classic', description: 'The standard Inkwell layout', settings: DEFAULT_UI },
+  { id: 'builtin:classic', name: 'Classic', get description() { return t('uiSettings.theStandardInkwellLayout') }, settings: DEFAULT_UI },
   {
     id: 'builtin:mail',
     name: 'Mail',
-    description: 'Floating panels, colour bars and a bold New note button',
+    get description() { return t('uiSettings.floatingPanelsColourBarsAnd') },
     settings: {
       ...DEFAULT_UI,
       panelStyle: 'floating',
@@ -83,13 +84,13 @@ export const BUILT_IN_UI_TEMPLATES: UiTemplate[] = [
   {
     id: 'builtin:compact',
     name: 'Compact',
-    description: 'Tight rows, titles only',
+    get description() { return t('uiSettings.tightRowsTitlesOnly') },
     settings: { ...DEFAULT_UI, density: 'compact', previewLines: 0, noteDividers: true, sidebarWidth: 200, noteListWidth: 240 },
   },
   {
     id: 'builtin:writer',
     name: 'Writer',
-    description: 'A wide page with notes as tabs',
+    get description() { return t('uiSettings.aWidePageWithNotes') },
     settings: { ...DEFAULT_UI, panelStyle: 'floating', panelGap: 14, panelRadius: 14, noteList: 'tabs', sidebarWidth: 200 },
   },
 ]

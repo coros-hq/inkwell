@@ -10,6 +10,7 @@ import {
   COLUMN_TYPES, compareCells, newId, parseTableSpec, serializeTableSpec,
   type CellValue, type ColumnType, type TableColumn, type TableSpec,
 } from '../../lib/dataTable'
+import { t as tr } from '../../i18n'
 
 // Interactive, Notion-style table rendered from a ```table block. The spec
 // string is the source of truth: every committed edit serializes the new spec
@@ -195,7 +196,7 @@ function SelectCell({ column, value, readOnly, onChange, onUpdateColumn }: {
               }
               e.stopPropagation()
             }}
-            placeholder="Search or create an option…"
+            placeholder={tr('editor.searchOrCreateAnOption')}
             className="w-full bg-transparent outline-none px-2 py-1.5 mb-1 border-b border-border placeholder:text-muted-foreground/50"
           />
           <div className="max-h-56 overflow-y-auto">
@@ -219,12 +220,12 @@ function SelectCell({ column, value, readOnly, onChange, onUpdateColumn }: {
               <MenuItem icon={Plus} onClick={create}>Create “{q}”</MenuItem>
             )}
             {!filtered.length && !q && (
-              <div className="px-2 py-1.5 text-muted-foreground">Type to create an option</div>
+              <div className="px-2 py-1.5 text-muted-foreground">{tr('editor.typeToCreateAnOption')}</div>
             )}
           </div>
           {current && (
             <div className="border-t border-border mt-1 pt-1">
-              <MenuItem icon={X} onClick={() => { onChange(null); close() }}>Clear</MenuItem>
+              <MenuItem icon={X} onClick={() => { onChange(null); close() }}>{tr('editor.clear')}</MenuItem>
             </div>
           )}
         </Popover>
@@ -246,7 +247,7 @@ function OptionColorButton({ color, onPick, onDelete }: {
       <button
         ref={ref}
         type="button"
-        title="Option color"
+        title={tr('editor.optionColor')}
         onClick={() => setOpen(o => !o)}
         className="opacity-0 group-hover:opacity-100 w-6 h-6 flex items-center justify-center rounded hover:bg-border/60"
       >
@@ -268,7 +269,7 @@ function OptionColorButton({ color, onPick, onDelete }: {
             ))}
           </div>
           <div className="border-t border-border mt-1 pt-1">
-            <MenuItem icon={Trash2} danger onClick={() => { onDelete(); close() }}>Delete option</MenuItem>
+            <MenuItem icon={Trash2} danger onClick={() => { onDelete(); close() }}>{tr('editor.deleteOption')}</MenuItem>
           </div>
         </Popover>
       )}
@@ -322,7 +323,7 @@ function ColumnHeader({ column, index, count, readOnly, onUpdate, onDelete, onMo
         className="w-full h-full flex items-center gap-1.5 px-2.5 py-2 text-left text-[12px] font-medium text-muted-foreground hover:bg-active/60 disabled:hover:bg-transparent disabled:cursor-default"
       >
         <Icon className="w-3.5 h-3.5 shrink-0 opacity-70" />
-        <span className="truncate">{column.name || 'Untitled'}</span>
+        <span className="truncate">{column.name || tr('editor.untitled')}</span>
       </button>
       {!readOnly && (
         <div
@@ -342,7 +343,7 @@ function ColumnHeader({ column, index, count, readOnly, onUpdate, onDelete, onMo
             }}
             className="w-full bg-transparent outline-none px-2 py-1.5 mb-1 border-b border-border font-medium"
           />
-          <div className="px-2 pt-1 pb-0.5 text-[11px] uppercase tracking-wide text-muted-foreground">Type</div>
+          <div className="px-2 pt-1 pb-0.5 text-[11px] uppercase tracking-wide text-muted-foreground">{tr('editor.type')}</div>
           {COLUMN_TYPES.map(t => (
             <MenuItem
               key={t.value}
@@ -361,12 +362,12 @@ function ColumnHeader({ column, index, count, readOnly, onUpdate, onDelete, onMo
             </MenuItem>
           ))}
           <div className="border-t border-border my-1" />
-          <MenuItem icon={ArrowUpAZ} onClick={() => { onSort(1); close() }}>Sort ascending</MenuItem>
-          <MenuItem icon={ArrowDownAZ} onClick={() => { onSort(-1); close() }}>Sort descending</MenuItem>
-          {index > 0 && <MenuItem icon={ArrowLeft} onClick={() => { onMove(-1); close() }}>Move left</MenuItem>}
-          {index < count - 1 && <MenuItem icon={ArrowRight} onClick={() => { onMove(1); close() }}>Move right</MenuItem>}
+          <MenuItem icon={ArrowUpAZ} onClick={() => { onSort(1); close() }}>{tr('editor.sortAscending')}</MenuItem>
+          <MenuItem icon={ArrowDownAZ} onClick={() => { onSort(-1); close() }}>{tr('editor.sortDescending')}</MenuItem>
+          {index > 0 && <MenuItem icon={ArrowLeft} onClick={() => { onMove(-1); close() }}>{tr('editor.moveLeft')}</MenuItem>}
+          {index < count - 1 && <MenuItem icon={ArrowRight} onClick={() => { onMove(1); close() }}>{tr('editor.moveRight')}</MenuItem>}
           <div className="border-t border-border my-1" />
-          <MenuItem icon={Trash2} danger onClick={() => { onDelete(); close() }}>Delete column</MenuItem>
+          <MenuItem icon={Trash2} danger onClick={() => { onDelete(); close() }}>{tr('editor.deleteColumn')}</MenuItem>
         </Popover>
       )}
     </div>
@@ -399,10 +400,10 @@ export function DataTable({ spec: raw, onChange, onEditAsText }: DataTableProps)
   if ('error' in parsed && !spec) {
     return (
       <div className="my-4 rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-[13px]">
-        <div className="font-medium text-destructive mb-1">Couldn’t read this table</div>
+        <div className="font-medium text-destructive mb-1">{tr('editor.couldntReadThisTable')}</div>
         <div className="text-muted-foreground font-mono text-[12px] mb-2">{parsed.error}</div>
         {onEditAsText && (
-          <button type="button" onClick={onEditAsText} className="text-accent hover:underline">Edit as text</button>
+          <button type="button" onClick={onEditAsText} className="text-accent hover:underline">{tr('editor.editAsText')}</button>
         )}
       </div>
     )
@@ -520,7 +521,7 @@ export function DataTable({ spec: raw, onChange, onEditAsText }: DataTableProps)
               <input
                 defaultValue={spec.title ?? ''}
                 key={spec.title ?? ''}
-                placeholder="Untitled table"
+                placeholder={tr('editor.untitledTable')}
                 onBlur={e => { if (e.target.value !== (spec.title ?? '')) commit({ ...spec, title: e.target.value || undefined }) }}
                 onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); e.stopPropagation() }}
                 className="w-full bg-transparent outline-none text-[15px] font-semibold text-foreground placeholder:text-muted-foreground/40"
@@ -530,7 +531,7 @@ export function DataTable({ spec: raw, onChange, onEditAsText }: DataTableProps)
           {onEditAsText && !readOnly && (
             <button
               type="button"
-              title="Edit as text"
+              title={tr('editor.editAsText')}
               onClick={onEditAsText}
               className="opacity-0 group-hover/table:opacity-100 transition-opacity text-muted-foreground hover:text-foreground p-1 rounded hover:bg-active"
             >
@@ -569,7 +570,7 @@ export function DataTable({ spec: raw, onChange, onEditAsText }: DataTableProps)
                 <th className="p-0 font-normal">
                   <button
                     type="button"
-                    title="Add column"
+                    title={tr('editor.addColumn')}
                     onClick={addColumn}
                     className="w-full h-full min-h-[34px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-active/60"
                   >
@@ -586,7 +587,7 @@ export function DataTable({ spec: raw, onChange, onEditAsText }: DataTableProps)
                   <td className="p-0 align-middle">
                     <button
                       type="button"
-                      title="Delete row"
+                      title={tr('editor.deleteRow')}
                       onClick={() => deleteRow(row.id)}
                       className="opacity-0 group-hover/row:opacity-100 w-full flex items-center justify-center text-muted-foreground hover:text-destructive"
                     >
@@ -610,7 +611,7 @@ export function DataTable({ spec: raw, onChange, onEditAsText }: DataTableProps)
                     onClick={addRow}
                     className="w-full flex items-center gap-1.5 px-3 py-2 text-[13px] text-muted-foreground hover:text-foreground hover:bg-active/60"
                   >
-                    <Plus className="w-3.5 h-3.5" /> New row
+                    <Plus className="w-3.5 h-3.5" />{' '} {tr('editor.newRow')}
                   </button>
                 </td>
               </tr>
@@ -626,7 +627,7 @@ export function DataTable({ spec: raw, onChange, onEditAsText }: DataTableProps)
                     : null
                   return (
                     <td key={c.id} className="px-2.5 py-1.5 text-right text-[12px] text-muted-foreground tabular-nums">
-                      {sum !== null && <>Sum <span className="text-foreground">{Math.round(sum * 1e6) / 1e6}</span></>}
+                      {sum !== null && <>{tr('editor.sum')} {' '}<span className="text-foreground">{Math.round(sum * 1e6) / 1e6}</span></>}
                     </td>
                   )
                 })}

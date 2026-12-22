@@ -1,6 +1,7 @@
 import { AlertTriangle } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
 import { cn } from '../../lib/utils'
+import { t } from '../../i18n'
 
 /**
  * Shown when the vault watcher sees the currently-open note change on disk
@@ -13,7 +14,7 @@ export function ConflictBanner() {
   if (!conflictNoteId) return null
 
   const note = notes.find((n) => n.id === conflictNoteId)
-  const title = note?.title ?? 'This note'
+  const title = note?.title ?? t('editor.thisNote')
 
   return (
     <div
@@ -29,7 +30,7 @@ export function ConflictBanner() {
           &ldquo;{title}&rdquo; changed on disk
         </p>
         <p className="text-[11px] text-muted-foreground mt-0.5">
-          It was edited outside inkwell while open here. Keep your version, or reload the one on disk?
+          {t('editor.itWasEditedOutsideInkwell')}
         </p>
       </div>
       <div className="flex items-center gap-1.5 shrink-0">
@@ -37,13 +38,13 @@ export function ConflictBanner() {
           onClick={resolveConflictReloadFromDisk}
           className="px-2.5 py-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
         >
-          Reload from disk
+          {t('editor.reloadFromDisk')}
         </button>
         <button
           onClick={resolveConflictKeepMine}
           className="px-2.5 py-1.5 rounded-md text-xs font-medium bg-accent text-accent-foreground hover:opacity-90 transition-opacity"
         >
-          Keep mine
+          {t('editor.keepMine')}
         </button>
       </div>
     </div>

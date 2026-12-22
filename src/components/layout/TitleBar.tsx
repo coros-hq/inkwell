@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { cn } from '../../lib/utils'
 import inkwellIcon from '../../assets/inkwell-icon.svg'
+import { t } from '../../i18n'
 
 // Windows frameless titlebar: the native frame is disabled on Windows, so the
 // app draws its own drag area and minimize / maximize / close controls.
@@ -32,10 +33,10 @@ export function TitleBar({ title = 'inkwell', testId = 'titlebar' }: { title?: s
       </div>
 
       <div className="flex items-stretch" data-tauri-no-drag>
-        <ControlButton label="Minimize" onClick={() => win().minimize()}>
+        <ControlButton label={t('layout.minimize')} onClick={() => win().minimize()}>
           <svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor" strokeWidth="1" /></svg>
         </ControlButton>
-        <ControlButton label={maximized ? 'Restore' : 'Maximize'} onClick={() => win().toggleMaximize()}>
+        <ControlButton label={maximized ? t('layout.restore') : t('layout.maximize')} onClick={() => win().toggleMaximize()}>
           {maximized ? (
             <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1">
               <rect x="0.5" y="2.5" width="7" height="7" />
@@ -47,7 +48,7 @@ export function TitleBar({ title = 'inkwell', testId = 'titlebar' }: { title?: s
             </svg>
           )}
         </ControlButton>
-        <ControlButton label="Close" danger onClick={() => win().close()}>
+        <ControlButton label={t('layout.close')} danger onClick={() => win().close()}>
           <svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor" strokeWidth="1" /></svg>
         </ControlButton>
       </div>

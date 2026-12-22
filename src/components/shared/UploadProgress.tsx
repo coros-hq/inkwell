@@ -1,6 +1,7 @@
 import { AlertCircle, Check, Loader2 } from 'lucide-react'
 import { useUploads } from '../../lib/uploads'
 import { cn } from '../../lib/utils'
+import { t } from '../../i18n'
 
 /** Bottom-right card shown while files are being copied into the vault. */
 export function UploadProgress() {
@@ -24,19 +25,19 @@ export function UploadProgress() {
         )}
         <span className="flex-1">
           {!finished
-            ? `Uploading ${done + 1} of ${total}`
+            ? t('shared.uploadingOf', { value: done + 1, total })
             : failed.length
-              ? `Uploaded ${uploaded} of ${files(total)}`
-              : `Uploaded ${files(total)}`}
+              ? t('shared.uploadedOf', { uploaded, total: files(total) })
+              : t('shared.uploaded', { total: files(total) })}
         </span>
         <span className="tabular-nums text-muted-foreground">{percent}%</span>
       </div>
       <p className={cn('mt-1 truncate text-[11px]', finished && failed.length ? 'text-red-500' : 'text-muted-foreground')}>
-        {finished && failed.length ? `Failed: ${failed.join(', ')}` : current}
+        {finished && failed.length ? t('shared.failed', { join: failed.join(', ') }) : current}
       </p>
       <div
         role="progressbar"
-        aria-label="Upload progress"
+        aria-label={t('shared.uploadProgress')}
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}

@@ -27,6 +27,7 @@ import { cn } from '../../lib/utils'
 import { useAppStore } from '../../store/useAppStore'
 import { formatFileSize } from '../../lib/attachments'
 import { navigateToNote, navigateToWikiLink, WIKILINK_RE } from '../../lib/noteReferences'
+import { t } from '../../i18n'
 // No external hljs stylesheet — token colors come from CSS variables in globals.css
 
 // ─── Embed helpers ────────────────────────────────────────────────────────────
@@ -119,7 +120,7 @@ function VideoEmbedPlayer({ embed }: { embed: VideoEmbed }) {
             <div style={{ position: 'relative', paddingBottom: '56.25%', background: '#000' }}>
               <img
                 src={embed.thumbUrl}
-                alt={`${label} video thumbnail`}
+                alt={t('editor.videoThumbnail', { label })}
                 style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85 }}
               />
               <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -150,7 +151,7 @@ function VideoEmbedPlayer({ embed }: { embed: VideoEmbed }) {
           className="absolute inset-0 w-full h-full border-none"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
           allowFullScreen
-          title={`${label} video`}
+          title={t('editor.video2', { label })}
         />
       </div>
     </div>
@@ -394,12 +395,12 @@ function PreviewFileEmbed({
         {imgUrl
           ? <img src={imgUrl} alt={displayName} data-note-image={relativePath} className="max-w-full rounded-lg border border-border/40 block cursor-zoom-in" />
           : <div className="h-32 w-full min-w-[200px] flex items-center justify-center text-sm text-muted-foreground border border-border/40 rounded-lg">
-              {notFound ? `Image not found: ${displayName}` : 'Loading…'}
+              {notFound ? t('editor.imageNotFound2', { displayName }) : t('editor.loading')}
             </div>
         }
         {noteId && (
           <button
-            title="Remove from note and list"
+            title={t('editor.removeFromNoteAndList')}
             onClick={e => { e.stopPropagation(); handleRemove() }}
             className="absolute top-2 right-2 shrink-0 opacity-0 group-hover/embed:opacity-100 bg-background/80 hover:text-red-400 text-muted-foreground transition-opacity p-1 rounded-md border border-border/40"
           >
@@ -425,7 +426,7 @@ function PreviewFileEmbed({
         )}
         {noteId && (
           <button
-            title="Remove from note and list"
+            title={t('editor.removeFromNoteAndList')}
             onClick={e => { e.stopPropagation(); handleRemove() }}
             className="shrink-0 opacity-0 group-hover/embed:opacity-100 hover:text-red-400 text-muted-foreground transition-opacity p-0.5 rounded"
           >
@@ -457,21 +458,21 @@ function PreviewFileEmbed({
                       </div>
                     : <iframe src={pdfUrl} className="w-full block border-none" style={{ height: 560 }} title={displayName} />
                 )
-              : <div className="flex items-center justify-center h-16 text-sm text-muted-foreground">{notFound ? `File not found: ${displayName}` : 'Loading PDF…'}</div>
+              : <div className="flex items-center justify-center h-16 text-sm text-muted-foreground">{notFound ? t('editor.fileNotFound', { displayName }) : t('editor.loadingPdf')}</div>
           )}
           {type === 'video' && (
             videoUrl
               ? <video controls src={videoUrl} className="w-full block bg-black" style={{ maxHeight: 400 }} />
-              : <div className="flex items-center justify-center h-16 text-sm text-muted-foreground">{notFound ? `File not found: ${displayName}` : 'Loading…'}</div>
+              : <div className="flex items-center justify-center h-16 text-sm text-muted-foreground">{notFound ? t('editor.fileNotFound', { displayName }) : t('editor.loading')}</div>
           )}
           {type === 'other' && (
             <div className="flex flex-col items-center gap-3 py-6">
-              <p className="text-sm text-muted-foreground">No inline preview for this file type.</p>
+              <p className="text-sm text-muted-foreground">{t('editor.noInlinePreviewForThis')}</p>
               <button
                 onClick={openExternally}
                 className="text-xs px-3 py-1.5 rounded border border-border bg-surface text-accent hover:opacity-80 transition-opacity"
               >
-                ↗ Open with system app
+                {t('editor.openWithSystemApp2')}
               </button>
             </div>
           )}
@@ -480,7 +481,7 @@ function PreviewFileEmbed({
               onClick={openExternally}
               className="text-[11px] px-2 py-1 rounded border border-border bg-surface text-foreground hover:opacity-80 transition-opacity"
             >
-              ↗ Open in Preview
+              {t('editor.openInPreview')}
             </button>
           </div>
         </div>
@@ -513,7 +514,7 @@ function ExternalImage({ src, alt }: { src: string; alt: string }) {
   if (failed) {
     return (
       <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground border border-border/40 rounded-md px-2 py-1 my-2">
-        <span className="opacity-60">⚠</span> Could not load image — make sure the URL points directly to an image, not a webpage.
+        <span className="opacity-60">⚠</span>{' '} {t('editor.couldNotLoadImageMake')}
       </span>
     )
   }
@@ -625,7 +626,7 @@ function CopyButton({ getText }: { getText: () => string }) {
       }}
       className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity text-[11px] px-2 py-0.5 rounded bg-surface border border-border text-muted-foreground hover:text-foreground"
     >
-      {copied ? 'Copied!' : 'Copy'}
+      {copied ? t('editor.copied') : t('editor.copy')}
     </button>
   )
 }

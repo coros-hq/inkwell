@@ -5,6 +5,7 @@ import { useAppStore } from '../../store/useAppStore'
 import { useUiStore } from '../../store/useUiStore'
 import { BUILT_IN_UI_TEMPLATES, RANGES, sameUi, type UiSettings, type UiTemplate } from '../../lib/uiSettings'
 import { SettingRow, ToggleSwitch } from './SettingsControls'
+import { t as tr } from '../../i18n'
 
 /** Settings → Interface: panel style, sidebar and note list, layout, and templates. */
 export function InterfaceSection() {
@@ -22,7 +23,7 @@ export function InterfaceSection() {
 
   return (
     <div className="space-y-7">
-      <Group title="Templates">
+      <Group title={tr('settings.templates')}>
         <div className="grid grid-cols-4 gap-2">
           {[...BUILT_IN_UI_TEMPLATES, ...templates].map((t) => (
             <TemplateCard
@@ -38,8 +39,8 @@ export function InterfaceSection() {
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Name this look…"
-            aria-label="Template name"
+            placeholder={tr('settings.nameThisLook')}
+            aria-label={tr('settings.templateName')}
             maxLength={40}
             className="flex-1 min-w-0 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-accent/60"
           />
@@ -48,15 +49,15 @@ export function InterfaceSection() {
             disabled={!name.trim()}
             className="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-accent-foreground hover:opacity-90 disabled:opacity-40"
           >
-            Save as template
+            {tr('settings.saveAsTemplate')}
           </button>
         </form>
       </Group>
 
-      <Group title="Panels">
-        <SettingRow label="Style" description="Flat columns, or separate floating cards">
+      <Group title={tr('settings.panels')}>
+        <SettingRow label={tr('settings.style')} description={tr('settings.flatColumnsOrSeparateFloating')}>
           <Segmented
-            label="Panel style"
+            label={tr('settings.panelStyle')}
             value={ui.panelStyle}
             options={[['flat', 'Flat'], ['floating', 'Floating']]}
             onChange={(panelStyle) => setUi({ panelStyle })}
@@ -64,12 +65,12 @@ export function InterfaceSection() {
         </SettingRow>
         {ui.panelStyle === 'floating' && (
           <>
-            <Slider label="Spacing" unit="px" value={ui.panelGap} {...RANGES.panelGap} onChange={(panelGap) => setUi({ panelGap })} />
-            <Slider label="Corner radius" unit="px" value={ui.panelRadius} {...RANGES.panelRadius} onChange={(panelRadius) => setUi({ panelRadius })} />
-            <Slider label="Sidebar opacity" unit="%" value={ui.panelOpacity} {...RANGES.panelOpacity} onChange={(panelOpacity) => setUi({ panelOpacity })} />
-            <SettingRow label="Shadow">
+            <Slider label={tr('settings.spacing')} unit="px" value={ui.panelGap} {...RANGES.panelGap} onChange={(panelGap) => setUi({ panelGap })} />
+            <Slider label={tr('settings.cornerRadius')} unit="px" value={ui.panelRadius} {...RANGES.panelRadius} onChange={(panelRadius) => setUi({ panelRadius })} />
+            <Slider label={tr('settings.sidebarOpacity')} unit="%" value={ui.panelOpacity} {...RANGES.panelOpacity} onChange={(panelOpacity) => setUi({ panelOpacity })} />
+            <SettingRow label={tr('settings.shadow')}>
               <Segmented
-                label="Shadow"
+                label={tr('settings.shadow')}
                 value={ui.panelShadow}
                 options={[['none', 'None'], ['soft', 'Soft'], ['strong', 'Strong']]}
                 onChange={(panelShadow) => setUi({ panelShadow })}
@@ -79,57 +80,57 @@ export function InterfaceSection() {
         )}
       </Group>
 
-      <Group title="Sidebar & note list">
-        <SettingRow label="Density" description="How much room each row gets">
+      <Group title={tr('settings.sidebarNoteList')}>
+        <SettingRow label={tr('settings.density')} description={tr('settings.howMuchRoomEachRow')}>
           <Segmented
-            label="Density"
+            label={tr('settings.density')}
             value={ui.density}
             options={[['compact', 'Compact'], ['default', 'Default'], ['comfortable', 'Comfortable']]}
             onChange={(density) => setUi({ density })}
           />
         </SettingRow>
-        <SettingRow label="Preview lines" description="Lines of text shown under each note title">
+        <SettingRow label={tr('settings.previewLines')} description={tr('settings.linesOfTextShownUnder')}>
           <Segmented
-            label="Preview lines"
+            label={tr('settings.previewLines')}
             value={ui.previewLines}
             options={[[0, 'None'], [1, '1'], [2, '2'], [3, '3']]}
             onChange={(previewLines) => setUi({ previewLines })}
           />
         </SettingRow>
-        <SettingRow label="Colour bars" description="A stripe beside each note, in your theme's accent colour">
-          <ToggleSwitch label="Colour bars" checked={ui.colorBars} onChange={(colorBars) => setUi({ colorBars })} />
+        <SettingRow label={tr('settings.colourBars')} description={tr('settings.aStripeBesideEachNote')}>
+          <ToggleSwitch label={tr('settings.colourBars')} checked={ui.colorBars} onChange={(colorBars) => setUi({ colorBars })} />
         </SettingRow>
-        <SettingRow label="Dividers" description="A line between notes in the list">
-          <ToggleSwitch label="Dividers" checked={ui.noteDividers} onChange={(noteDividers) => setUi({ noteDividers })} />
+        <SettingRow label={tr('settings.dividers')} description={tr('settings.aLineBetweenNotesIn')}>
+          <ToggleSwitch label={tr('settings.dividers')} checked={ui.noteDividers} onChange={(noteDividers) => setUi({ noteDividers })} />
         </SettingRow>
-        <SettingRow label="Large New note button" description="A prominent button at the top of the sidebar">
-          <ToggleSwitch label="Large New note button" checked={ui.newNoteButton} onChange={(newNoteButton) => setUi({ newNoteButton })} />
+        <SettingRow label={tr('settings.largeNewNoteButton')} description={tr('settings.aProminentButtonAtThe')}>
+          <ToggleSwitch label={tr('settings.largeNewNoteButton')} checked={ui.newNoteButton} onChange={(newNoteButton) => setUi({ newNoteButton })} />
         </SettingRow>
       </Group>
 
-      <Group title="Layout">
-        <SettingRow label="Show sidebar">
-          <ToggleSwitch label="Show sidebar" checked={ui.showSidebar} onChange={(showSidebar) => setUi({ showSidebar })} />
+      <Group title={tr('settings.layout')}>
+        <SettingRow label={tr('settings.showSidebar')}>
+          <ToggleSwitch label={tr('settings.showSidebar')} checked={ui.showSidebar} onChange={(showSidebar) => setUi({ showSidebar })} />
         </SettingRow>
-        <SettingRow label="Sidebar position">
+        <SettingRow label={tr('settings.sidebarPosition')}>
           <Segmented
-            label="Sidebar position"
+            label={tr('settings.sidebarPosition')}
             value={ui.sidebarSide}
             options={[['left', 'Left'], ['right', 'Right']]}
             onChange={(sidebarSide) => setUi({ sidebarSide })}
           />
         </SettingRow>
-        <SettingRow label="Open notes as" description="A column listing your notes, or tabs above the editor">
+        <SettingRow label={tr('settings.openNotesAs')} description={tr('settings.aColumnListingYourNotes')}>
           <Segmented
-            label="Open notes as"
+            label={tr('settings.openNotesAs')}
             value={ui.noteList}
             options={[['list', 'List'], ['tabs', 'Tabs']]}
             onChange={(noteList) => setUi({ noteList })}
           />
         </SettingRow>
-        <Slider label="Sidebar width" unit="px" value={ui.sidebarWidth} {...RANGES.sidebarWidth} onChange={(sidebarWidth) => setUi({ sidebarWidth })} />
+        <Slider label={tr('settings.sidebarWidth')} unit="px" value={ui.sidebarWidth} {...RANGES.sidebarWidth} onChange={(sidebarWidth) => setUi({ sidebarWidth })} />
         {ui.noteList === 'list' && (
-          <Slider label="Note list width" unit="px" value={ui.noteListWidth} {...RANGES.noteListWidth} onChange={(noteListWidth) => setUi({ noteListWidth })} />
+          <Slider label={tr('settings.noteListWidth')} unit="px" value={ui.noteListWidth} {...RANGES.noteListWidth} onChange={(noteListWidth) => setUi({ noteListWidth })} />
         )}
       </Group>
     </div>
@@ -248,7 +249,7 @@ function TemplateCard({ template, active, onApply, onDelete }: {
       {onDelete && (
         <button
           onClick={onDelete}
-          aria-label={`Delete template ${template.name}`}
+          aria-label={tr('settings.deleteTemplate', { name: template.name })}
           className="absolute right-2 top-2 rounded-md border border-border bg-background p-1 text-muted-foreground opacity-0 hover:text-destructive group-hover:opacity-100 focus-visible:opacity-100"
         >
           <Trash2 className="h-3 w-3" />

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown, Search } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { listSystemFonts, localFontStack, primaryFamily } from '../../lib/systemFonts'
+import { t } from '../../i18n'
 
 interface FontPickerProps {
   value: string
@@ -87,22 +88,22 @@ export function FontPicker({ value, onChange, presets }: FontPickerProps) {
                   if (first) select(first)
                 }
               }}
-              placeholder="Search fonts…"
+              placeholder={t('settings.searchFonts')}
               className="flex-1 bg-transparent text-xs text-foreground placeholder:text-tertiary focus:outline-none"
             />
           </div>
           <div className="max-h-72 overflow-y-auto p-1">
             {filteredPresets.length > 0 && (
               <>
-                <p className="px-3 pt-1.5 pb-1 text-[10px] uppercase tracking-wider text-tertiary">Built-in</p>
+                <p className="px-3 pt-1.5 pb-1 text-[10px] uppercase tracking-wider text-tertiary">{t('settings.builtIn')}</p>
                 {filteredPresets.map(p => item(p.label, p.label, p.value))}
               </>
             )}
-            <p className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-tertiary">Installed fonts</p>
+            <p className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-tertiary">{t('settings.installedFonts')}</p>
             {systemFonts === null ? (
-              <p className="px-3 py-1.5 text-xs text-muted-foreground">Loading…</p>
+              <p className="px-3 py-1.5 text-xs text-muted-foreground">{t('settings.loading')}</p>
             ) : filteredSystem.length === 0 ? (
-              <p className="px-3 py-1.5 text-xs text-muted-foreground">No matching fonts</p>
+              <p className="px-3 py-1.5 text-xs text-muted-foreground">{t('settings.noMatchingFonts')}</p>
             ) : (
               filteredSystem.map(f => item(f, f, localFontStack(f)))
             )}

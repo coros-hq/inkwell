@@ -6,6 +6,7 @@ import {
   KEEP_OPTIONS, getBackupSettings, getLastBackup, pickBackupDirectory, revealBackupFolder,
   runBackup, setBackupAuto, setBackupDir, setBackupKeep, type BackupResult,
 } from '../../lib/backup'
+import { t } from '../../i18n'
 
 const fmtBytes = (n: number) =>
   n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`
@@ -44,36 +45,35 @@ export function BackupSection() {
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-sm font-medium text-foreground">Local backup</p>
+        <p className="text-sm font-medium text-foreground">{t('settings.localBackup')}</p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Saves a zip of the open vault to a folder on this computer — nothing is uploaded.
-          Choose an external drive or a cloud-synced folder to keep copies somewhere safe.
+          {t('settings.savesAZipOfThe')}
         </p>
       </div>
 
-      <Row label="Backup folder" description={settings.dir ?? 'No folder chosen yet'}>
+      <Row label={t('settings.backupFolder')} description={settings.dir ?? t('settings.noFolderChosenYet')}>
         <div className="flex items-center gap-2">
           {settings.dir && (
             <button
               onClick={() => revealBackupFolder(settings.dir!).catch(console.error)}
               className="flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
-              title="Open in file manager"
+              title={t('settings.openInFileManager')}
             >
-              <FolderOpen className="h-3.5 w-3.5" /> Show
+              <FolderOpen className="h-3.5 w-3.5" />{' '} {t('settings.show')}
             </button>
           )}
           <button
             onClick={chooseFolder}
             className="rounded-md border border-border px-2.5 py-1.5 text-xs text-foreground transition-colors hover:bg-surface"
           >
-            {settings.dir ? 'Change…' : 'Choose folder…'}
+            {settings.dir ? t('settings.change') : t('settings.chooseFolder')}
           </button>
         </div>
       </Row>
 
       <Row
-        label="Back up now"
-        description={lastAt ? `Last backup: ${lastAt.toLocaleString()}` : 'This vault has not been backed up yet'}
+        label={t('settings.backUpNow')}
+        description={lastAt ? t('settings.lastBackup', { toLocaleString0: lastAt.toLocaleString() }) : t('settings.thisVaultHasNotBeen')}
       >
         <button
           onClick={backUp}
@@ -85,7 +85,7 @@ export function BackupSection() {
           )}
         >
           {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <HardDriveDownload className="h-3.5 w-3.5" />}
-          {busy ? 'Backing up…' : 'Back up now'}
+          {busy ? t('settings.backingUp') : t('settings.backUpNow')}
         </button>
       </Row>
 
@@ -98,11 +98,11 @@ export function BackupSection() {
       )}
       {error && <p role="alert" className="text-xs text-red-500">{error}</p>}
 
-      <Row label="Automatic backups" description="Back up when the app opens a vault, at most once a day">
+      <Row label={t('settings.automaticBackups')} description={t('settings.backUpWhenTheApp')}>
         <button
           role="switch"
           aria-checked={settings.auto}
-          aria-label="Automatic backups"
+          aria-label={t('settings.automaticBackups')}
           disabled={!settings.dir}
           onClick={() => { setBackupAuto(!settings.auto); refresh() }}
           className={cn(
@@ -114,7 +114,7 @@ export function BackupSection() {
         </button>
       </Row>
 
-      <Row label="Keep" description="Older backups of this vault are deleted automatically">
+      <Row label={t('settings.keep')} description={t('settings.olderBackupsOfThisVault')}>
         <div className="flex items-center gap-1">
           {KEEP_OPTIONS.map(n => (
             <button
@@ -128,7 +128,7 @@ export function BackupSection() {
                   : 'border-border text-muted-foreground hover:bg-surface hover:text-foreground',
               )}
             >
-              {n === 0 ? 'All' : `Last ${n}`}
+              {n === 0 ? t('settings.all') : t('settings.last', { n })}
             </button>
           ))}
         </div>

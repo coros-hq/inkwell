@@ -3,6 +3,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { loadNoteImage, type NoteImage } from '../../lib/noteImages'
+import { t } from '../../i18n'
 
 const MIN_ZOOM = 0.25
 const MAX_ZOOM = 5
@@ -130,7 +131,7 @@ export function ImageViewer({ images, index, onIndexChange, onClose, vaultPath, 
                 onPointerCancel={() => { drag.current = null }}
               />
             ) : (
-              <span className="text-sm text-white/60">{failed ? `Image not found: ${image.name}` : 'Loading…'}</span>
+              <span className="text-sm text-white/60">{failed ? t('editor.imageNotFound', { name: image.name }) : t('editor.loading')}</span>
             )}
           </div>
 
@@ -139,7 +140,7 @@ export function ImageViewer({ images, index, onIndexChange, onClose, vaultPath, 
               <button
                 className={cn(roundButton, 'h-7 gap-1 px-3 text-xs font-medium tabular-nums')}
                 onClick={() => setMenuOpen((v) => !v)}
-                aria-label="Zoom level"
+                aria-label={t('editor.zoomLevel')}
                 aria-expanded={menuOpen}
               >
                 {Math.round(zoom * 100)}%
@@ -159,17 +160,17 @@ export function ImageViewer({ images, index, onIndexChange, onClose, vaultPath, 
                 </div>
               )}
             </div>
-            <Dialog.Close className={cn(roundButton, 'w-7 h-7')} aria-label="Close">
+            <Dialog.Close className={cn(roundButton, 'w-7 h-7')} aria-label={t('editor.close')}>
               <X className="w-3.5 h-3.5" />
             </Dialog.Close>
           </div>
 
           {images.length > 1 && (
             <>
-              <button className={cn(roundButton, 'absolute left-3.5 top-1/2 -translate-y-1/2 w-7 h-7')} onClick={() => step(-1)} aria-label="Previous image">
+              <button className={cn(roundButton, 'absolute left-3.5 top-1/2 -translate-y-1/2 w-7 h-7')} onClick={() => step(-1)} aria-label={t('editor.previousImage')}>
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
-              <button className={cn(roundButton, 'absolute right-3.5 top-1/2 -translate-y-1/2 w-7 h-7')} onClick={() => step(1)} aria-label="Next image">
+              <button className={cn(roundButton, 'absolute right-3.5 top-1/2 -translate-y-1/2 w-7 h-7')} onClick={() => step(1)} aria-label={t('editor.nextImage')}>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </>
@@ -219,7 +220,7 @@ function Thumbnail({ image, active, onSelect, vaultPath, searchRoot }: {
     <button
       ref={button}
       onClick={onSelect}
-      aria-label={`Show ${image.name}`}
+      aria-label={t('editor.show', { name: image.name })}
       aria-current={active}
       className={cn(
         'shrink-0 overflow-hidden rounded-lg bg-white/10 transition-all',

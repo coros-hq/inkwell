@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useAppStore } from '../store/useAppStore'
 import type { Note } from '../types'
+import { t } from '../i18n'
 
 export const NOTE_REF_RE = /\[@([^\]]+)\]\(note:\/\/([a-zA-Z0-9-]+)\)/g
 
@@ -176,7 +177,7 @@ export function NoteRefAutocomplete({
           </button>
         ))}
         {filtered.length === 0 && (
-          <div className="px-3 py-2 text-sm text-tertiary">No matching notes</div>
+          <div className="px-3 py-2 text-sm text-tertiary">{t('noteReferences.noMatchingNotes')}</div>
         )}
       </div>
     </>
@@ -216,7 +217,7 @@ export function NoteRefDisplay({
         key={match.index}
         onClick={() => navigateToNote(noteId)}
         className="inline-flex items-center gap-0.5 text-accent underline underline-offset-2 hover:opacity-80 font-medium cursor-pointer"
-        title={`Open note: ${title}`}
+        title={t('noteReferences.openNote', { title })}
       >
         @{title}
       </button>

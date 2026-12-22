@@ -3,6 +3,7 @@ import { useAppStore } from '../../store/useAppStore'
 import { openBoard, openTask } from '../../lib/boardRefs'
 import { cn } from '../../lib/utils'
 import type { BoardTask } from '../../types'
+import { t as tr } from '../../i18n'
 
 // Live board / task embeds for ```board and ```task blocks. Both read straight
 // from the store, so they track the real board; clicking opens it in the Board view.
@@ -24,7 +25,7 @@ function Missing({ what, onRemove }: { what: string; onRemove?: () => void }) {
     <div className="my-3 flex items-center gap-2 rounded-lg border border-dashed border-border px-3 py-2.5 text-[13px] text-muted-foreground font-sans">
       <span className="flex-1">{what} no longer exists.</span>
       {onRemove && (
-        <button type="button" onClick={onRemove} className="hover:text-destructive" title="Remove from note">
+        <button type="button" onClick={onRemove} className="hover:text-destructive" title={tr('editor.removeFromNote')}>
           <Trash2 className="w-3.5 h-3.5" />
         </button>
       )}
@@ -60,7 +61,7 @@ export function TaskEmbed({ taskId, onRemove }: { taskId: string; onRemove?: () 
   const task = useAppStore(s => s.boardTasks.find(t => t.id === taskId))
   const column = useAppStore(s => s.boardColumns.find(c => c.id === task?.columnId))
   const board = useAppStore(s => s.boards.find(b => b.id === task?.boardId))
-  if (!task) return <Missing what="This task" onRemove={onRemove} />
+  if (!task) return <Missing what={tr('editor.thisTask')} onRemove={onRemove} />
   return (
     <div className="group/embed relative my-3 font-sans max-w-[460px]">
       <TaskCardMini
@@ -72,7 +73,7 @@ export function TaskEmbed({ taskId, onRemove }: { taskId: string; onRemove?: () 
         <button
           type="button"
           onClick={onRemove}
-          title="Remove from note"
+          title={tr('editor.removeFromNote')}
           className="absolute top-1.5 right-1.5 opacity-0 group-hover/embed:opacity-100 p-1 rounded text-muted-foreground hover:text-destructive hover:bg-active"
         >
           <Trash2 className="w-3.5 h-3.5" />
@@ -86,7 +87,7 @@ export function BoardEmbed({ boardId, onRemove }: { boardId: string; onRemove?: 
   const board = useAppStore(s => s.boards.find(b => b.id === boardId))
   const columns = useAppStore(s => s.boardColumns)
   const tasks = useAppStore(s => s.boardTasks)
-  if (!board) return <Missing what="This board" onRemove={onRemove} />
+  if (!board) return <Missing what={tr('editor.thisBoard')} onRemove={onRemove} />
 
   const cols = board.columnIds.map(id => columns.find(c => c.id === id)).filter(Boolean) as typeof columns
   return (
@@ -99,13 +100,13 @@ export function BoardEmbed({ boardId, onRemove }: { boardId: string; onRemove?: 
           onClick={() => openBoard(board.id)}
           className="flex items-center gap-1 text-[12px] text-muted-foreground hover:text-accent"
         >
-          Open board <ExternalLink className="w-3 h-3" />
+          {tr('editor.openBoard')} {' '}<ExternalLink className="w-3 h-3" />
         </button>
         {onRemove && (
           <button
             type="button"
             onClick={onRemove}
-            title="Remove from note"
+            title={tr('editor.removeFromNote')}
             className="opacity-0 group-hover/embed:opacity-100 p-1 rounded text-muted-foreground hover:text-destructive hover:bg-active"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -126,7 +127,7 @@ export function BoardEmbed({ boardId, onRemove }: { boardId: string; onRemove?: 
             </div>
           )
         })}
-        {cols.length === 0 && <div className="text-[13px] text-muted-foreground">This board has no columns.</div>}
+        {cols.length === 0 && <div className="text-[13px] text-muted-foreground">{tr('editor.thisBoardHasNoColumns')}</div>}
       </div>
     </div>
   )

@@ -8,6 +8,7 @@ import { TagDialog } from '../shared/TagDialog'
 import { cn } from '../../lib/utils'
 import type { Folder, Note } from '../../types'
 import { FileText } from 'lucide-react'
+import { t as tr } from '../../i18n'
 
 function flattenFolders(folders: Folder[], out: Folder[] = []): Folder[] {
   for (const f of folders) { out.push(f); flattenFolders(f.children, out) }
@@ -51,11 +52,11 @@ export function TagsSection({ active, onSelect }: SectionProps) {
   return (
     <div>
       <div className="flex items-center px-2 mb-1">
-        <SectionToggle id="tags" label="Tags" className="flex-1 text-[12px] font-semibold text-tertiary" />
+        <SectionToggle id="tags" label={tr('layout.tags')} className="flex-1 text-[12px] font-semibold text-tertiary" />
         <button
           className="w-5 h-5 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"
           onClick={() => setDialog('new')}
-          title="New tag"
+          title={tr('layout.newTag')}
         >
           <Plus className="w-3.5 h-3.5" />
         </button>
@@ -66,14 +67,14 @@ export function TagsSection({ active, onSelect }: SectionProps) {
           <span className="text-[11px] font-medium text-accent flex-1">
             {selectedFolderIds.length} folder{selectedFolderIds.length > 1 ? 's' : ''} — pick a tag
           </span>
-          <button className="text-muted-foreground hover:text-foreground" onClick={clearSelectedFolders} title="Clear selection">
+          <button className="text-muted-foreground hover:text-foreground" onClick={clearSelectedFolders} title={tr('layout.clearSelection')}>
             <X className="w-3 h-3" />
           </button>
         </div>
       )}
 
       {tagDefs.length === 0 && !collapsed && (
-        <p className="text-xs text-muted-foreground px-2 py-1">No tags yet — press + to create one</p>
+        <p className="text-xs text-muted-foreground px-2 py-1">{tr('layout.noTagsYetPressTo')}</p>
       )}
 
       {/* Own scroll area (like the folder tree above) so a long tag list doesn't
@@ -99,7 +100,7 @@ export function TagsSection({ active, onSelect }: SectionProps) {
               <button
                 className="opacity-0 group-hover:opacity-100 w-5 h-5 flex items-center justify-center rounded text-muted-foreground hover:text-foreground"
                 onClick={(e) => { e.stopPropagation(); setDialog({ name, color }) }}
-                title="Edit tag"
+                title={tr('layout.editTag')}
               >
                 <Pencil className="w-3 h-3" />
               </button>
@@ -220,12 +221,12 @@ export function TagFolderResults({ tag, onClear, onFolderContextMenu, onOpenFold
         <button
           className="w-5 h-5 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"
           onClick={onClear}
-          title="Clear tag filter"
+          title={tr('layout.clearTagFilter')}
         >
           <X className="w-3 h-3" />
         </button>
       </div>
-      {empty && <p className="text-xs text-muted-foreground px-2 py-1">Nothing has this tag yet</p>}
+      {empty && <p className="text-xs text-muted-foreground px-2 py-1">{tr('layout.nothingHasThisTagYet')}</p>}
       {looseNotes.map((n) => noteRow(n, 0))}
       {tree.map((node) => renderNode(node, 0))}
     </div>

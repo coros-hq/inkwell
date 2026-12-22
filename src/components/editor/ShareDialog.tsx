@@ -20,6 +20,7 @@ import {
   printAsHtml,
 } from '../../lib/export'
 import type { Note } from '../../types'
+import { t } from '../../i18n'
 
 // ─── Format options ───────────────────────────────────────────────────────────
 
@@ -38,15 +39,15 @@ const FORMATS: Array<{
     label: 'Markdown',
     ext: 'md',
     Icon: FileText,
-    tagline: 'Plain text',
-    tip: 'Raw .md file. Opens in Obsidian, Bear, Notion, and any text editor.',
+    get tagline() { return t('editor.plainText') },
+    get tip() { return t('editor.rawMdFileOpensIn') },
   },
   {
     id: 'html',
     label: 'HTML',
     ext: 'html',
     Icon: Code2,
-    tagline: 'Web page',
+    get tagline() { return t('editor.webPage') },
     tip: 'Self-contained .html file with embedded styles. Share by email or open in any browser.',
   },
   {
@@ -55,7 +56,7 @@ const FORMATS: Array<{
     ext: 'pdf',
     Icon: Printer,
     tagline: 'Print-ready',
-    tip: 'Opens the system print dialog. Choose "Save as PDF" to export a PDF file.',
+    get tip() { return t('editor.opensTheSystemPrintDialog') },
   },
 ]
 
@@ -218,7 +219,7 @@ export function ShareDialog({ note, vaultPath }: ShareDialogProps) {
         <button
           className="w-7 h-7 flex items-center justify-center rounded text-muted-foreground hover:text-foreground transition-colors"
           data-tip="Share note (export)"
-          aria-label="Share note (export)"
+          aria-label={t('editor.shareNoteExport')}
         >
           <Share2 className="w-4 h-4" />
         </button>
@@ -238,7 +239,7 @@ export function ShareDialog({ note, vaultPath }: ShareDialogProps) {
           <div className="h-11 shrink-0 flex items-center justify-between px-4 border-b border-border">
             <div className="flex items-center gap-2 min-w-0">
               <Share2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-              <Dialog.Title className="text-sm font-medium text-foreground">Share</Dialog.Title>
+              <Dialog.Title className="text-sm font-medium text-foreground">{t('editor.share')}</Dialog.Title>
               <span className="text-sm text-muted-foreground truncate">
                 "{note.title}"
               </span>
@@ -255,7 +256,7 @@ export function ShareDialog({ note, vaultPath }: ShareDialogProps) {
             {/* Left: format selector */}
             <div className="w-[196px] shrink-0 border-r border-border flex flex-col p-3 gap-0.5">
               <p className="text-[10px] font-medium text-tertiary uppercase tracking-wider px-2 mb-2 mt-1">
-                Export as
+                {t('editor.exportAs')}
               </p>
 
               {FORMATS.map(({ id, label, tagline, Icon }) => {
@@ -313,7 +314,7 @@ export function ShareDialog({ note, vaultPath }: ShareDialogProps) {
               {/* Format badge */}
               <div className="absolute top-3 right-3 pointer-events-none">
                 <span className="text-[10px] font-medium text-tertiary bg-surface/80 backdrop-blur-sm border border-border/50 rounded px-2 py-1">
-                  {preparingExport ? 'Loading media…' : `${current.label} preview`}
+                  {preparingExport ? t('editor.loadingMedia') : t('editor.preview', { label: current.label })}
                 </span>
               </div>
             </div>
@@ -340,7 +341,7 @@ export function ShareDialog({ note, vaultPath }: ShareDialogProps) {
                 )}
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                {copied ? 'Copied!' : format === 'pdf' ? 'Copy HTML' : 'Copy'}
+                {copied ? t('editor.copied') : format === 'pdf' ? t('editor.copyHtml') : t('editor.copy')}
               </button>
 
               {format === 'pdf' ? (
@@ -353,7 +354,7 @@ export function ShareDialog({ note, vaultPath }: ShareDialogProps) {
                   )}
                 >
                   <Printer className="w-3.5 h-3.5" />
-                  Print…
+                  {t('editor.print')}
                 </button>
               ) : (
                 <button
@@ -369,7 +370,7 @@ export function ShareDialog({ note, vaultPath }: ShareDialogProps) {
                     ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     : <Download className="w-3.5 h-3.5" />
                   }
-                  {preparingExport ? 'Loading…' : saving ? 'Saving…' : `Save as .${current.ext}`}
+                  {preparingExport ? t('editor.loading') : saving ? t('editor.saving') : t('editor.saveAs', { ext: current.ext })}
                 </button>
               )}
             </div>

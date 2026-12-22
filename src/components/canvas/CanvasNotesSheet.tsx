@@ -13,6 +13,7 @@ import {
 } from '../../lib/editorExtensions'
 import { applyInlineFormat, changeListIndent, continueOutlineItem } from '../../lib/editorFormatting'
 import { markdownEditorTheme } from '../editor/markdownEditorTheme'
+import { t as tr } from '../../i18n'
 
 interface Props {
   /** Focus the editor when the sheet opens (it stays mounted while hidden). */
@@ -28,7 +29,7 @@ interface Props {
  * editor as regular notes: syntax hides off the cursor line, tables, math and
  * mermaid render inline, lists continue on Enter, ⌘B/⌘I format.
  */
-export function CanvasNotesSheet({ open, content, onChange, onClose, title = 'Diagram Notes' }: Props) {
+export function CanvasNotesSheet({ open, content, onChange, onClose, title = tr('canvas.diagramNotes') }: Props) {
   const { theme, editorFontSize, editorFontFamily, editorLineHeight } = useAppStore()
 
   const containerRef = useRef<HTMLDivElement>(null)
@@ -135,7 +136,7 @@ export function CanvasNotesSheet({ open, content, onChange, onClose, title = 'Di
         <button
           onClick={onClose}
           className="w-6 h-6 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0"
-          title="Close notes (⌘/)"
+          title={tr('canvas.closeNotes', { key: '⌘/' })}
         >
           <X size={13} />
         </button>
@@ -149,7 +150,7 @@ export function CanvasNotesSheet({ open, content, onChange, onClose, title = 'Di
         <span className="text-[10px] text-muted-foreground tabular-nums">
           {wordCount} {wordCount === 1 ? 'word' : 'words'}
         </span>
-        <span className="text-[10px] text-muted-foreground/60">Markdown · / for commands</span>
+        <span className="text-[10px] text-muted-foreground/60">{tr('canvas.markdownForCommands')}</span>
       </div>
     </div>
   )

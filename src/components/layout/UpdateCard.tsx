@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpCircle, Check, Download, Loader2, RotateCw, Triangle
 import { motion, useReducedMotion } from 'motion/react'
 import { useAppStore } from '../../store/useAppStore'
 import { cn } from '../../lib/utils'
+import { t } from '../../i18n'
 
 const mb = (n: number) => (n / (1024 * 1024)).toFixed(n >= 100 * 1024 * 1024 ? 0 : 1)
 
@@ -55,16 +56,16 @@ export function UpdateCard() {
   const pct = progress.total ? Math.min(100, (progress.downloaded / progress.total) * 100) : null
 
   const Icon = error ? TriangleAlert : state === 'downloading' ? Download : state === 'installing' ? Loader2 : state === 'restarting' ? Check : ArrowUpCircle
-  const title = error ? 'Update failed'
-    : state === 'downloading' ? 'Downloading update'
+  const title = error ? t('layout.updateFailed')
+    : state === 'downloading' ? t('layout.downloadingUpdate')
     : state === 'installing' ? 'Installing'
-    : state === 'restarting' ? 'Restarting Inkwell'
-    : 'Update available'
-  const subtitle = error ? 'Check your connection and retry'
+    : state === 'restarting' ? t('layout.restartingInkwell')
+    : t('layout.updateAvailable')
+  const subtitle = error ? t('layout.checkYourConnectionAndRetry')
     : state === 'downloading'
       ? (progress.total ? `${Math.round(pct ?? 0)}% · ${mb(progress.downloaded)} of ${mb(progress.total)} MB` : `${mb(progress.downloaded)} MB`)
-    : state === 'installing' ? 'Almost there…'
-    : state === 'restarting' ? 'Back in a moment'
+    : state === 'installing' ? t('layout.almostThere')
+    : state === 'restarting' ? t('layout.backInAMoment')
     : portable ? `v${info.version} on the download page` : `v${info.version} · click to install`
 
   const body = (
@@ -79,9 +80,9 @@ export function UpdateCard() {
         </span>
         {!busy && (error ? <RotateCw className="h-3.5 w-3.5 shrink-0 text-red-500" /> : <ArrowRight className="h-3.5 w-3.5 shrink-0 text-accent" />)}
       </div>
-      {state === 'downloading' && <Bar value={pct} label="Download progress" />}
-      {state === 'installing' && <Bar value={null} label="Installing" />}
-      {state === 'restarting' && <Bar value={100} label="Restarting" />}
+      {state === 'downloading' && <Bar value={pct} label={t('layout.downloadProgress')} />}
+      {state === 'installing' && <Bar value={null} label={t('layout.installing')} />}
+      {state === 'restarting' && <Bar value={100} label={t('layout.restarting')} />}
     </>
   )
 
@@ -98,7 +99,7 @@ export function UpdateCard() {
         <button
           data-testid="update-card" data-state={state}
           onClick={() => void install()}
-          title={portable ? `Open the download page for version ${info.version}` : `Install version ${info.version}`}
+          title={portable ? t('layout.openTheDownloadPageFor', { version: info.version }) : t('layout.installVersion', { version: info.version })}
           className={cn(shell, 'block hover:border-accent/50 hover:from-accent/20')}
         >
           {body}

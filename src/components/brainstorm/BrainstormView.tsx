@@ -31,6 +31,7 @@ import {
   setText,
   toggleCollapsed,
 } from '../../lib/brainstorm'
+import { t } from '../../i18n'
 
 // Personal outliner: nested, collapsible points with keyboard-first editing.
 // Stored locally in .inkwell/brainstorms.json and never synced to a team vault.
@@ -55,9 +56,9 @@ export function BrainstormView() {
   const handleDelete = () => {
     if (!active) return
     openConfirm({
-      title: `Delete "${active.title}"?`,
-      description: 'This permanently deletes the brainstorm and all its points.',
-      confirmLabel: 'Delete brainstorm',
+      title: t('brainstorm.delete', { title: active.title }),
+      description: t('brainstorm.thisPermanentlyDeletesTheBrainstorm'),
+      confirmLabel: t('brainstorm.deleteBrainstorm'),
       destructive: true,
       onConfirm: () => deleteBrainstorm(active.id),
     })
@@ -69,10 +70,10 @@ export function BrainstormView() {
       if (imported) addBrainstorms(imported)
     } catch (e) {
       openConfirm({
-        title: "Couldn't import file",
+        title: t('brainstorm.couldntImportFile'),
         description: e instanceof Error ? e.message : String(e),
-        confirmLabel: 'OK',
-        cancelLabel: 'Close',
+        confirmLabel: t('brainstorm.ok'),
+        cancelLabel: t('brainstorm.close'),
         onConfirm: () => {},
       })
     }
@@ -85,18 +86,18 @@ export function BrainstormView() {
     >
       <aside className="w-[220px] shrink-0 border-r border-border flex flex-col">
         <div className="flex items-center justify-between px-3 py-3">
-          <span className="uppercase text-[10.5px] font-semibold tracking-wider text-tertiary">Brainstorms</span>
+          <span className="uppercase text-[10.5px] font-semibold tracking-wider text-tertiary">{t('brainstorm.brainstorms')}</span>
           <div className="flex items-center">
             <button
               onClick={handleImport}
-              title="Import XMind file"
+              title={t('brainstorm.importXmindFile')}
               className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"
             >
               <Upload className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => createBrainstorm()}
-              title="New brainstorm"
+              title={t('brainstorm.newBrainstorm')}
               className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -114,12 +115,12 @@ export function BrainstormView() {
               )}
             >
               <Lightbulb className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
-              <span className="flex-1 truncate">{b.title || 'Untitled'}</span>
+              <span className="flex-1 truncate">{b.title || t('brainstorm.untitled')}</span>
               <span className="text-[11px] text-tertiary">{countNodes(b.root)}</span>
             </button>
           ))}
           {brainstorms.length === 0 && (
-            <p className="px-2 py-3 text-[12px] text-muted-foreground">No brainstorms yet.</p>
+            <p className="px-2 py-3 text-[12px] text-muted-foreground">{t('brainstorm.noBrainstormsYet')}</p>
           )}
         </div>
       </aside>
@@ -129,12 +130,12 @@ export function BrainstormView() {
       ) : (
         <div className="flex-1 flex flex-col items-center justify-center gap-3 text-muted-foreground">
           <Lightbulb className="w-8 h-8 opacity-50" />
-          <p className="text-sm">A private place to think in points.</p>
+          <p className="text-sm">{t('brainstorm.aPrivatePlaceToThink')}</p>
           <button
             onClick={() => createBrainstorm()}
             className="px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-medium hover:opacity-90"
           >
-            New brainstorm
+            {t('brainstorm.newBrainstorm')}
           </button>
         </div>
       )}
@@ -250,10 +251,10 @@ function Outline({ brainstormId, onDelete }: { brainstormId: string; onDelete: (
       await exportBrainstormToXmind(brainstorm)
     } catch (e) {
       openConfirm({
-        title: "Couldn't export",
+        title: t('brainstorm.couldntExport'),
         description: e instanceof Error ? e.message : String(e),
-        confirmLabel: 'OK',
-        cancelLabel: 'Close',
+        confirmLabel: t('brainstorm.ok'),
+        cancelLabel: t('brainstorm.close'),
         onConfirm: () => {},
       })
     }
@@ -349,14 +350,14 @@ function Outline({ brainstormId, onDelete }: { brainstormId: string; onDelete: (
         <input
           value={brainstorm.title}
           onChange={e => renameBrainstorm(brainstormId, e.target.value)}
-          placeholder="Untitled brainstorm"
+          placeholder={t('brainstorm.untitledBrainstorm')}
           className="flex-1 bg-transparent outline-none text-2xl font-semibold text-foreground placeholder:text-muted-foreground/40"
         />
         <div className="flex items-center">
           <button
             onClick={undo}
             disabled={past.current.length === 0}
-            title="Undo (⌘Z)"
+            title={t('brainstorm.undo', { key: '⌘Z' })}
             className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-surface disabled:opacity-30 disabled:pointer-events-none"
           >
             <Undo2 className="w-4 h-4" />
@@ -364,14 +365,14 @@ function Outline({ brainstormId, onDelete }: { brainstormId: string; onDelete: (
           <button
             onClick={redo}
             disabled={future.current.length === 0}
-            title="Redo (⌘⇧Z)"
+            title={t('brainstorm.redo', { key: '⌘⇧Z' })}
             className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-surface disabled:opacity-30 disabled:pointer-events-none"
           >
             <Redo2 className="w-4 h-4" />
           </button>
         </div>
         <div className="flex items-center rounded-lg border border-border p-0.5">
-          {([['list', List, 'Outline'], ['map', Network, 'Mind map']] as const).map(([m, Icon, label]) => (
+          {([['list', List, 'Outline'], ['map', Network, t('brainstorm.mindMap')]] as const).map(([m, Icon, label]) => (
             <button
               key={m}
               onClick={() => changeMode(m)}
@@ -386,14 +387,14 @@ function Outline({ brainstormId, onDelete }: { brainstormId: string; onDelete: (
         </div>
         <button
           onClick={handleExport}
-          title="Export as XMind file"
+          title={t('brainstorm.exportAsXmindFile')}
           className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-surface"
         >
           <Download className="w-4 h-4" />
         </button>
         <button
           onClick={onDelete}
-          title="Delete brainstorm"
+          title={t('brainstorm.deleteBrainstorm')}
           className="p-1.5 rounded text-muted-foreground hover:text-destructive hover:bg-surface"
         >
           <Trash2 className="w-4 h-4" />
@@ -406,7 +407,7 @@ function Outline({ brainstormId, onDelete }: { brainstormId: string; onDelete: (
 
       {mode === 'list' && crumbs.length > 0 && (
         <div className="flex items-center gap-1 px-8 pb-1 text-[12px] text-muted-foreground flex-wrap">
-          <button onClick={() => setZoomId(null)} className="hover:text-accent">{brainstorm.title || 'Untitled'}</button>
+          <button onClick={() => setZoomId(null)} className="hover:text-accent">{brainstorm.title || t('brainstorm.untitled')}</button>
           {crumbs.map((c, i) => (
             <span key={c.id} className="flex items-center gap-1">
               <ChevronRight className="w-3 h-3 opacity-60" />
@@ -414,7 +415,7 @@ function Outline({ brainstormId, onDelete }: { brainstormId: string; onDelete: (
                 onClick={() => setZoomId(c.id)}
                 className={cn('hover:text-accent truncate max-w-[200px]', i === crumbs.length - 1 && 'text-foreground')}
               >
-                {c.text || 'Untitled point'}
+                {c.text || t('brainstorm.untitledPoint')}
               </button>
             </span>
           ))}
@@ -447,10 +448,10 @@ function Outline({ brainstormId, onDelete }: { brainstormId: string; onDelete: (
           }}
           className="mt-2 flex items-center gap-1.5 text-[12.5px] text-muted-foreground hover:text-foreground"
         >
-          <Plus className="w-3.5 h-3.5" /> Add point
+          <Plus className="w-3.5 h-3.5" />{' '} {t('brainstorm.addPoint')}
         </button>
         <p className="mt-6 text-[11.5px] text-tertiary">
-          Enter new point · Tab / Shift+Tab nest · Alt+↑↓ reorder · ⌘. collapse · click a bullet to zoom in
+          {t('brainstorm.enterNewPointTabNest', { key: 'Shift+Tab', key2: 'Alt+↑↓', key3: '⌘.' })}
         </p>
       </div>
       )}
@@ -500,7 +501,7 @@ function OutlineRow({ node, depth, registerInput, onChangeText, onToggle, onZoom
           ref={setDragRef}
           {...attributes}
           {...listeners}
-          title="Drag to move"
+          title={t('brainstorm.dragToMove')}
           className="w-5 h-7 flex items-center justify-center text-muted-foreground opacity-0 group-hover/row:opacity-60 hover:!opacity-100 cursor-grab"
         >
           <GripVertical className="w-3.5 h-3.5" />
@@ -508,13 +509,13 @@ function OutlineRow({ node, depth, registerInput, onChangeText, onToggle, onZoom
         <button
           onClick={() => hasChildren && onToggle(node.id)}
           className={cn('w-4 h-7 flex items-center justify-center text-muted-foreground', !hasChildren && 'invisible')}
-          title={node.collapsed ? 'Expand' : 'Collapse'}
+          title={node.collapsed ? t('brainstorm.expand') : t('brainstorm.collapse')}
         >
           {node.collapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
         </button>
         <button
           onClick={() => onZoom(node.id)}
-          title="Zoom into this point"
+          title={t('brainstorm.zoomIntoThisPoint')}
           className="w-5 h-7 flex items-center justify-center shrink-0"
         >
           <span className={cn('w-[7px] h-[7px] rounded-full bg-foreground/70', node.collapsed && hasChildren && 'ring-4 ring-foreground/15')} />

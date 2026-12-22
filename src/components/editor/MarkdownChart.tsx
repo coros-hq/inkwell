@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Code2 } from 'lucide-react'
 import { ContextMenu } from '../shared/ContextMenu'
 import { cn } from '../../lib/utils'
+import { t as tr } from '../../i18n'
 
 // ─── Chart code-block support ────────────────────────────────────────────────
 // ```chart fenced blocks hold a small Chart.js-shaped JSON spec:
@@ -193,7 +194,7 @@ function DataTable({ spec }: { spec: ChartSpec }) {
             <th className="px-2 py-1.5 text-left text-[11px] font-medium text-muted-foreground uppercase tracking-wide"></th>
             {spec.datasets.map((d, i) => (
               <th key={i} className="px-2 py-1.5 text-left text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
-                {d.label ?? `Series ${i + 1}`}
+                {d.label ?? tr('editor.series2', { value: i + 1 })}
               </th>
             ))}
           </tr>
@@ -240,7 +241,7 @@ function CartesianChart({ spec }: { spec: ChartSpec }) {
 
   return (
     <div className="relative not-prose">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block" role="img" aria-label={spec.title ?? `${spec.type} chart`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block" role="img" aria-label={spec.title ?? tr('editor.chart', { type: spec.type })}>
         <ChartDefs ids={datasets.map((_, di) => SERIES_COLORS[di])} />
         {/* gridlines */}
         {ticks.map((t, i) => (
@@ -345,7 +346,7 @@ function PieChart({ spec, donut }: { spec: ChartSpec; donut: boolean }) {
 
   return (
     <div className="relative not-prose flex flex-col items-center">
-      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img" aria-label={spec.title ?? 'pie chart'}>
+      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img" aria-label={spec.title ?? tr('editor.pieChart')}>
         <ChartDefs ids={slices.map(s => s.color)} />
         {slices.map((s, i) => {
           const [x1, y1] = arcPoint(s.start, r)
@@ -407,10 +408,10 @@ function EditSourceMenu({ onEditAsText, onEditWithDialog, className }: EditMenuP
           const r = e.currentTarget.getBoundingClientRect()
           setMenuAnchor({ x: r.left, y: r.bottom + 4 })
         }}
-        title="Edit chart source"
+        title={tr('editor.editChartSource')}
         className={className}
       >
-        <Code2 className="w-3 h-3" /> Edit source
+        <Code2 className="w-3 h-3" />{' '} {tr('editor.editSource')}
       </button>
       {menuAnchor && (
         <ContextMenu
@@ -418,8 +419,8 @@ function EditSourceMenu({ onEditAsText, onEditWithDialog, className }: EditMenuP
           y={menuAnchor.y}
           onClose={() => setMenuAnchor(null)}
           items={[
-            ...(onEditWithDialog ? [{ label: 'Edit with chart builder', onClick: onEditWithDialog }] : []),
-            ...(onEditAsText ? [{ label: 'Edit as Markdown', onClick: onEditAsText }] : []),
+            ...(onEditWithDialog ? [{ label: tr('editor.editWithChartBuilder'), onClick: onEditWithDialog }] : []),
+            ...(onEditAsText ? [{ label: tr('editor.editAsMarkdown'), onClick: onEditAsText }] : []),
           ]}
         />
       )}
@@ -450,7 +451,7 @@ export function MarkdownChart({ spec: raw, onEditAsText, onEditWithDialog, bare 
     try {
       return { spec: parseSpec(raw), error: null as string | null }
     } catch (e) {
-      return { spec: null, error: e instanceof Error ? e.message : 'Invalid chart spec' }
+      return { spec: null, error: e instanceof Error ? e.message : tr('editor.invalidChartSpec') }
     }
   }, [raw])
 
@@ -471,7 +472,7 @@ export function MarkdownChart({ spec: raw, onEditAsText, onEditWithDialog, bare 
   const isPie = spec.type === 'pie' || spec.type === 'donut'
   const legendItems = isPie
     ? spec.labels.map((label, i) => ({ label, color: SERIES_COLORS[i % MAX_SERIES] }))
-    : spec.datasets.map((d, i) => ({ label: d.label ?? `Series ${i + 1}`, color: SERIES_COLORS[i % MAX_SERIES] }))
+    : spec.datasets.map((d, i) => ({ label: d.label ?? tr('editor.series2', { value: i + 1 }), color: SERIES_COLORS[i % MAX_SERIES] }))
 
   return (
     <div className={cn('group relative not-prose border border-border/50 rounded-lg p-4 bg-surface/30', !bare && 'my-4')}>
@@ -490,7 +491,7 @@ export function MarkdownChart({ spec: raw, onEditAsText, onEditWithDialog, bare 
           onClick={() => setShowTable(v => !v)}
           className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
         >
-          {showTable ? 'Hide data table' : 'Show data table'}
+          {showTable ? tr('editor.hideDataTable') : tr('editor.showDataTable')}
         </button>
       </div>
       {showTable && <DataTable spec={spec} />}

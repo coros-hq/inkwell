@@ -4,6 +4,7 @@ import { KanbanSquare, X, Search } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { useAppStore } from '../../store/useAppStore'
 import { useEditorViewRef, useOwnEditorRequest } from './EditorViewContext'
+import { t as tr } from '../../i18n'
 
 // Picker for "/board", "/task" and the toolbar button. Boards insert as a live
 // ```board embed (or a plain board:// link); tasks as a ```task card (or an
@@ -58,7 +59,7 @@ export function BoardRefDialog() {
           <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
             <div className="flex items-center gap-2">
               <KanbanSquare className="w-4 h-4 text-foreground" />
-              <Dialog.Title className="text-sm font-semibold text-foreground">Insert board or task</Dialog.Title>
+              <Dialog.Title className="text-sm font-semibold text-foreground">{tr('editor.insertBoardOrTask')}</Dialog.Title>
             </div>
             <Dialog.Close asChild>
               <button className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface">
@@ -78,7 +79,7 @@ export function BoardRefDialog() {
                     kind === k ? 'bg-accent text-white border-accent' : 'border-border text-muted-foreground hover:text-foreground hover:border-accent/50',
                   )}
                 >
-                  {k === 'board' ? 'Board' : 'Task'}
+                  {k === 'board' ? tr('editor.board') : tr('editor.task')}
                 </button>
               ))}
             </div>
@@ -88,13 +89,13 @@ export function BoardRefDialog() {
                 autoFocus
                 value={query}
                 onChange={e => setQuery(e.target.value)}
-                placeholder={kind === 'board' ? 'Search boards…' : 'Search tasks…'}
+                placeholder={kind === 'board' ? tr('editor.searchBoards') : tr('editor.searchTasks')}
                 className="flex-1 bg-transparent outline-none py-2 text-sm text-foreground placeholder:text-muted-foreground/50"
               />
             </div>
             <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
               <input type="checkbox" checked={asLink} onChange={e => setAsLink(e.target.checked)} style={{ accentColor: 'hsl(var(--accent))' }} />
-              Insert as inline link instead of {kind === 'board' ? 'an embedded board' : 'a task card'}
+              Insert as inline link instead of {kind === 'board' ? tr('editor.anEmbeddedBoard') : tr('editor.aTaskCard')}
             </label>
           </div>
 
@@ -116,7 +117,7 @@ export function BoardRefDialog() {
             ))}
             {((kind === 'board' && !boardItems.length) || (kind === 'task' && !taskItems.length)) && (
               <div className="px-3 py-6 text-center text-sm text-muted-foreground">
-                {q ? 'No matches' : kind === 'board' ? 'No boards yet — create one in the Board view.' : 'No tasks yet.'}
+                {q ? tr('editor.noMatches') : kind === 'board' ? tr('editor.noBoardsYetCreateOne') : tr('editor.noTasksYet')}
               </div>
             )}
           </div>

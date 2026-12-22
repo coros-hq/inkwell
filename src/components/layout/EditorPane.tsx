@@ -42,6 +42,7 @@ import { cn } from "../../lib/utils";
 import { formatDate } from "../../lib/utils";
 import { comboMatches } from "../../lib/shortcuts";
 import { collectAncestors } from "../../lib/noteTree";
+import { t } from '../../i18n'
 
 /** Hover label for an icon-only button (styled by [data-tip] in index.css). */
 const tip = (label: string) => ({ "data-tip": label, "aria-label": label });
@@ -220,10 +221,10 @@ export function EditorPane({ paneId }: { paneId: NotePaneId }) {
       return;
     }
     openPrompt({
-      title: "New Folder",
-      description: "Create a folder for your first note.",
-      placeholder: "Folder name",
-      confirmLabel: "Create",
+      title: t('layout.newFolder'),
+      description: t('layout.createAFolderForYour'),
+      placeholder: t('layout.folderName'),
+      confirmLabel: t('layout.create'),
       onConfirm: (name) => {
         createFolder(name, null);
         const folderId = useAppStore.getState().selectedFolderId;
@@ -242,16 +243,16 @@ export function EditorPane({ paneId }: { paneId: NotePaneId }) {
             <PenLine className="w-7 h-7 text-muted-foreground" strokeWidth={1.75} />
           </div>
           <div className="text-center">
-            <p className="text-[15px] font-bold text-foreground">Nothing open</p>
-            <p className="text-[13px] text-muted-foreground mt-1">Pick a note from the list, or start a new one.</p>
+            <p className="text-[15px] font-bold text-foreground">{t('layout.nothingOpen')}</p>
+            <p className="text-[13px] text-muted-foreground mt-1">{t('layout.pickANoteFromThe')}</p>
           </div>
           <button
             onClick={handleNewNote}
             className="flex items-center gap-1.5 h-9 px-4 rounded-full bg-accent text-accent-foreground text-[13px] font-semibold shadow-sm hover:opacity-90 transition-opacity"
-            title="New note"
+            title={t('layout.newNote')}
           >
             <Plus className="w-4 h-4" strokeWidth={2.5} />
-            New note
+            {t('layout.newNote')}
           </button>
         </div>
       </div>
@@ -259,10 +260,10 @@ export function EditorPane({ paneId }: { paneId: NotePaneId }) {
   }
 
   const saveLabel = saveError
-    ? "Save failed"
+    ? t('layout.saveFailed')
     : saveStatus === "saving"
       ? "Saving..."
-      : "Saved just now";
+      : t('layout.savedJustNow');
 
   const commitTitle = () => {
     if (!note) return;
@@ -287,7 +288,7 @@ export function EditorPane({ paneId }: { paneId: NotePaneId }) {
             <button
               className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors shrink-0"
               onClick={toggleSidebar}
-              title="Show sidebar (⌘⇧B)"
+              title={t('layout.showSidebar', { key: '⌘⇧B' })}
             >
               <PanelLeftOpen className="w-4 h-4" />
             </button>
@@ -339,7 +340,7 @@ export function EditorPane({ paneId }: { paneId: NotePaneId }) {
                   e.currentTarget.blur();
                 }
               }}
-              placeholder="Untitled"
+              placeholder={t('layout.untitled')}
               className={cn(
                 "min-w-[4ch] max-w-[280px] flex-1 truncate",
                 "text-[12.5px] font-medium text-foreground bg-transparent",
@@ -369,7 +370,7 @@ export function EditorPane({ paneId }: { paneId: NotePaneId }) {
               )}
               onClick={() => toggleNoteViewMode(note.id, paneId)}
               aria-pressed={editorMode === "view"}
-              aria-label="Reading view"
+              aria-label={t('layout.readingView')}
               data-tip={editorMode === "view" ? "Back to editing (⌘E)" : "Reading view (⌘E)"}
             >
               <Eye className="w-3.5 h-3.5" />
@@ -386,7 +387,7 @@ export function EditorPane({ paneId }: { paneId: NotePaneId }) {
               onClick={() =>
                 setNoteEditorMode(note.id, editorMode === "markdown" ? "normal" : "markdown", paneId)
               }
-              {...tip(editorMode === "markdown" ? "Switch to Normal mode" : "Switch to Markdown mode")}
+              {...tip(editorMode === "markdown" ? t('layout.switchToNormalMode') : t('layout.switchToMarkdownMode'))}
             >
               <Columns2 className="w-3.5 h-3.5" />
             </button>
@@ -395,7 +396,7 @@ export function EditorPane({ paneId }: { paneId: NotePaneId }) {
               <button
                 className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
                 onClick={() => createNote(note.folder, note.id)}
-                {...tip("New sub-note")}
+                {...tip(t('layout.newSubNote'))}
               >
                 <FilePlus2 className="w-3.5 h-3.5" />
               </button>
@@ -435,7 +436,7 @@ export function EditorPane({ paneId }: { paneId: NotePaneId }) {
                   ? "text-accent bg-active"
                   : "text-muted-foreground hover:text-foreground hover:bg-surface",
               )}
-              {...tip("Media & attachments")}
+              {...tip(t('layout.mediaAttachments'))}
             >
               <Paperclip className="w-3.5 h-3.5" />
             </button>
@@ -445,7 +446,7 @@ export function EditorPane({ paneId }: { paneId: NotePaneId }) {
               onClick={() =>
                 confirmDeleteNote(note.id, note.title)
               }
-              {...tip("Delete note")}
+              {...tip(t('layout.deleteNote'))}
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -456,7 +457,7 @@ export function EditorPane({ paneId }: { paneId: NotePaneId }) {
                 saveAsTemplate(note.id);
                 setTemplateSavedId(note.id);
               }}
-              {...tip(templateSavedId === note.id ? "Saved to Templates" : "Save as template")}
+              {...tip(templateSavedId === note.id ? t('layout.savedToTemplates') : t('layout.saveAsTemplate'))}
             >
               {templateSavedId === note.id ? (
                 <Check className="w-3.5 h-3.5 text-accent" />
@@ -470,7 +471,7 @@ export function EditorPane({ paneId }: { paneId: NotePaneId }) {
             <button
               className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
               onClick={() => setGithubSyncOpen(true)}
-              {...tip("Sync with GitHub")}
+              {...tip(t('layout.syncWithGithub'))}
             >
               <GitBranch className="w-3.5 h-3.5" />
             </button>

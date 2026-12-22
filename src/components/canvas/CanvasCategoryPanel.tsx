@@ -4,6 +4,7 @@ import { CATEGORY_ELEMENTS, elementPreview, type CategoryElement } from './canva
 import { TEMPLATE_CATEGORIES, type TemplateCategory } from './canvasTemplates'
 import type { Shape } from './canvasTypes'
 import { cn } from '../../lib/utils'
+import { t } from '../../i18n'
 
 // ── Element card ──────────────────────────────────────────────────────────────
 
@@ -46,7 +47,7 @@ function ElementCard({
       {/* Label */}
       <div className="px-0.5">
         <p className={cn('text-[10px] font-medium leading-tight transition-colors', added ? 'text-accent' : 'text-foreground')}>
-          {added ? '✓ Added' : el.name}
+          {added ? t('canvas.added') : el.name}
         </p>
       </div>
     </button>
@@ -77,7 +78,7 @@ export function CanvasCategoryPanel({ category, onAdd, onClose }: Props) {
       <button
         onClick={() => setExpanded(v => !v)}
         className="flex flex-col items-center justify-center gap-1 px-1 py-3 rounded-l-xl bg-panel border border-r-0 border-border text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
-        title={expanded ? 'Collapse panel' : 'Expand panel'}
+        title={expanded ? t('canvas.collapsePanel') : t('canvas.expandPanel')}
       >
         {expanded
           ? <ChevronRight className="w-3.5 h-3.5" />
@@ -106,7 +107,7 @@ export function CanvasCategoryPanel({ category, onAdd, onClose }: Props) {
             </span>
             <button
               onClick={onClose}
-              aria-label="Close elements"
+              aria-label={t('canvas.closeElements')}
               className="w-5 h-5 flex items-center justify-center rounded-md text-tertiary hover:text-muted-foreground hover:bg-muted transition-colors"
             >
               <X className="w-3 h-3" />
@@ -141,7 +142,7 @@ export function CanvasCategoryPanel({ category, onAdd, onClose }: Props) {
           {/* Footer hint */}
           <div className="flex-shrink-0 px-3 py-2 border-t border-border">
             <p className="text-[9px] text-tertiary leading-tight">
-              Click any element to add it to the canvas
+              {t('canvas.clickAnyElementToAdd')}
             </p>
           </div>
         </div>

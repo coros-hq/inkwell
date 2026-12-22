@@ -27,6 +27,7 @@ import { BrainstormEmbed } from '../components/editor/BrainstormEmbed'
 import { defaultTableSpec, tableBlock } from './dataTable'
 import { WIKILINK_RE, NOTE_REF_RE } from './noteReferences'
 import { ALERT_META, ALERT_TYPES, parseAlertType, ensureAlertStyles, type AlertType } from './alerts'
+import { t as tr } from '../i18n'
 
 // ─── Syntax Highlight Style ──────────────────────────────────────────────────
 
@@ -317,29 +318,29 @@ export const autocompleteTheme = EditorView.theme({
 // ─── Slash Command Autocomplete ───────────────────────────────────────────────
 
 const SLASH_COMMANDS = [
-  { label: '/badge', displayLabel: 'Badge  ›', detail: 'Colored label or status pill', apply: '__BADGE_MENU__', type: 'ikbadge' },
+  { label: '/badge', get displayLabel() { return tr('editorExtensions.badge') }, get detail() { return tr('editorExtensions.coloredLabelOrStatusPill') }, apply: '__BADGE_MENU__', type: 'ikbadge' },
   { label: '/heading1', displayLabel: 'Heading 1', detail: '# Large heading', apply: '# ', type: 'ikheading1' },
   { label: '/heading2', displayLabel: 'Heading 2', detail: '## Medium heading', apply: '## ', type: 'ikheading2' },
   { label: '/heading3', displayLabel: 'Heading 3', detail: '### Small heading', apply: '### ', type: 'ikheading3' },
-  { label: '/bullet', displayLabel: 'Bullet List', detail: '- Unordered list', apply: '- ', type: 'ikbullet' },
-  { label: '/numbered', displayLabel: 'Numbered List', detail: '1. Ordered list', apply: '1. ', type: 'iknumbered' },
-  { label: '/todo', displayLabel: 'To-do', detail: '- [ ] Checkbox item', apply: '- [ ] ', type: 'iktodo' },
-  { label: '/quote', displayLabel: 'Quote', detail: '> Blockquote', apply: '> ', type: 'ikquote' },
-  { label: '/alert', displayLabel: 'Alert  ›', detail: 'Note, Tip, Important, Warning or Caution callout', apply: '__ALERT_MENU__', type: 'ikalertnote' },
-  { label: '/code', displayLabel: 'Code Block', detail: 'Fenced code block', apply: '```\n\n```', type: 'ikcode' },
-  { label: '/table', displayLabel: 'Table', detail: 'Custom columns & data, like Notion', apply: '__DATA_TABLE__', type: 'iktable' },
-  { label: '/tabs', displayLabel: 'Tabs', detail: 'Tab group — each tab holds its own content', apply: '__TABS__', type: 'iktabs' },
-  { label: '/mdtable', displayLabel: 'Markdown Table', detail: 'Plain 3-column pipe table', apply: '| Column 1 | Column 2 | Column 3 |\n| -------- | -------- | -------- |\n| Cell     | Cell     | Cell     |\n', type: 'ikmdtable' },
-  { label: '/highlight', displayLabel: 'Highlight', detail: '==highlighted text==', apply: '====', boost: -1, type: 'ikhighlight' },
-  { label: '/divider', displayLabel: 'Divider', detail: '--- Horizontal rule', apply: '---\n', type: 'ikdivider' },
-  { label: '/bold', displayLabel: 'Bold', detail: '**bold text**', apply: '****', boost: -1, type: 'ikbold' },
-  { label: '/italic', displayLabel: 'Italic', detail: '*italic text*', apply: '**', boost: -1, type: 'ikitalic' },
-  { label: '/video', displayLabel: 'Video Embed', detail: 'YouTube / Vimeo / Loom', apply: '__VIDEO_URL__', type: 'ikvideo' },
-  { label: '/board', displayLabel: 'Board', detail: 'Embed a kanban board from the Board view', apply: '__BOARD_REF__', type: 'ikboard' },
-  { label: '/task', displayLabel: 'Task', detail: 'Link a task from a board', apply: '__TASK_REF__', type: 'iktask' },
-  { label: '/brainstorm', displayLabel: 'Brainstorm', detail: 'Embed one of your private brainstorm outlines', apply: '__BRAINSTORM_REF__', type: 'ikbrainstorm' },
-  { label: '/template', displayLabel: 'Template', detail: 'Meeting notes, to-do list, daily note or your own', apply: '__TEMPLATE__', type: 'iktemplate' },
-  { label: '/chart', displayLabel: 'Chart', detail: 'Bar, line, pie & more — pick a type and fill in data', apply: '__CHART_DIALOG__', type: 'ikchart' },
+  { label: '/bullet', get displayLabel() { return tr('editorExtensions.bulletList') }, get detail() { return tr('editorExtensions.unorderedList') }, apply: '- ', type: 'ikbullet' },
+  { label: '/numbered', get displayLabel() { return tr('editorExtensions.numberedList') }, get detail() { return tr('editorExtensions.1OrderedList') }, apply: '1. ', type: 'iknumbered' },
+  { label: '/todo', displayLabel: 'To-do', get detail() { return tr('editorExtensions.checkboxItem') }, apply: '- [ ] ', type: 'iktodo' },
+  { label: '/quote', displayLabel: 'Quote', get detail() { return tr('editorExtensions.blockquote') }, apply: '> ', type: 'ikquote' },
+  { label: '/alert', get displayLabel() { return tr('editorExtensions.alert') }, get detail() { return tr('editorExtensions.noteTipImportantWarningOr') }, apply: '__ALERT_MENU__', type: 'ikalertnote' },
+  { label: '/code', get displayLabel() { return tr('editorExtensions.codeBlock') }, get detail() { return tr('editorExtensions.fencedCodeBlock') }, apply: '```\n\n```', type: 'ikcode' },
+  { label: '/table', displayLabel: 'Table', get detail() { return tr('editorExtensions.customColumnsDataLikeNotion') }, apply: '__DATA_TABLE__', type: 'iktable' },
+  { label: '/tabs', displayLabel: 'Tabs', get detail() { return tr('editorExtensions.tabGroupEachTabHolds') }, apply: '__TABS__', type: 'iktabs' },
+  { label: '/mdtable', get displayLabel() { return tr('editorExtensions.markdownTable') }, get detail() { return tr('editorExtensions.plain3ColumnPipeTable') }, apply: '| Column 1 | Column 2 | Column 3 |\n| -------- | -------- | -------- |\n| Cell     | Cell     | Cell     |\n', type: 'ikmdtable' },
+  { label: '/highlight', displayLabel: 'Highlight', get detail() { return tr('editorExtensions.highlightedText') }, apply: '====', boost: -1, type: 'ikhighlight' },
+  { label: '/divider', displayLabel: 'Divider', get detail() { return tr('editorExtensions.horizontalRule') }, apply: '---\n', type: 'ikdivider' },
+  { label: '/bold', displayLabel: 'Bold', get detail() { return tr('editorExtensions.boldText') }, apply: '****', boost: -1, type: 'ikbold' },
+  { label: '/italic', displayLabel: 'Italic', get detail() { return tr('editorExtensions.italicText') }, apply: '**', boost: -1, type: 'ikitalic' },
+  { label: '/video', get displayLabel() { return tr('editorExtensions.videoEmbed') }, get detail() { return tr('editorExtensions.youtubeVimeoLoom') }, apply: '__VIDEO_URL__', type: 'ikvideo' },
+  { label: '/board', displayLabel: 'Board', get detail() { return tr('editorExtensions.embedAKanbanBoardFrom') }, apply: '__BOARD_REF__', type: 'ikboard' },
+  { label: '/task', displayLabel: 'Task', get detail() { return tr('editorExtensions.linkATaskFromA') }, apply: '__TASK_REF__', type: 'iktask' },
+  { label: '/brainstorm', displayLabel: 'Brainstorm', get detail() { return tr('editorExtensions.embedOneOfYourPrivate') }, apply: '__BRAINSTORM_REF__', type: 'ikbrainstorm' },
+  { label: '/template', displayLabel: 'Template', get detail() { return tr('editorExtensions.meetingNotesToDoList') }, apply: '__TEMPLATE__', type: 'iktemplate' },
+  { label: '/chart', displayLabel: 'Chart', get detail() { return tr('editorExtensions.barLinePieMorePick') }, apply: '__CHART_DIALOG__', type: 'ikchart' },
 ]
 
 // `/chart` opens a dialog that only the main note editor (MarkdownEditor,
@@ -360,7 +361,7 @@ function badgeSubmenu(from: number): CompletionResult {
     options: BADGE_COLORS.map((color, i) => ({
       label: `/badge/${color}`,
       displayLabel: `${color[0].toUpperCase()}${color.slice(1)}`,
-      detail: 'Badge with an editable label',
+      detail: tr('editorExtensions.badgeWithAnEditableLabel'),
       type: 'ikbadge',
       boost: -i,
       apply: (view: EditorView, _c: unknown, a: number, b: number) => {
@@ -2168,7 +2169,7 @@ class FileEmbedWidget extends WidgetType {
       'border:1px solid hsl(var(--border)/0.4)',
       'border-radius:8px',
     ].join(';')
-    placeholder.textContent = 'Loading…'
+    placeholder.textContent = tr('editorExtensions.loading')
     outer.appendChild(placeholder)
 
     const resolveUrl = async (): Promise<string | null> => {
@@ -2185,7 +2186,7 @@ class FileEmbedWidget extends WidgetType {
       return `file://${path}`
     }
     const showNotFound = () => {
-      placeholder.textContent = `Image not found: ${this.displayName}`
+      placeholder.textContent = tr('editorExtensions.imageNotFound', { displayName: this.displayName })
     }
     resolveUrl().then(url => {
       if (!url) { showNotFound(); return }
@@ -2202,7 +2203,7 @@ class FileEmbedWidget extends WidgetType {
     })
 
     const trashBtn = document.createElement('button')
-    trashBtn.title = 'Remove from note and list'
+    trashBtn.title = tr('editorExtensions.removeFromNoteAndList')
     trashBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`
     trashBtn.style.cssText = [
       'display:flex',
@@ -2300,7 +2301,7 @@ class FileEmbedWidget extends WidgetType {
 
     // ── Trash button ──
     const trashBtn = document.createElement('button')
-    trashBtn.title = 'Remove from note and list'
+    trashBtn.title = tr('editorExtensions.removeFromNoteAndList')
     trashBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`
     trashBtn.style.cssText = [
       'display:flex',
@@ -2396,7 +2397,7 @@ class FileEmbedWidget extends WidgetType {
             'font-size:12px',
             'color:hsl(var(--muted-foreground))',
           ].join(';')
-          loader.textContent = 'Loading PDF…'
+          loader.textContent = tr('editorExtensions.loadingPdf')
           this.previewEl.appendChild(loader)
 
           // Read file as base64 data URL — bypasses asset:// iframe restriction in WKWebView
@@ -2436,7 +2437,7 @@ class FileEmbedWidget extends WidgetType {
             view.requestMeasure()
           }).catch(() => {
             if (!this.previewEl) return
-            loader.textContent = `File not found: ${this.displayName}`
+            loader.textContent = tr('editorExtensions.fileNotFound', { displayName: this.displayName })
             view.requestMeasure()
           })
 
@@ -2456,7 +2457,7 @@ class FileEmbedWidget extends WidgetType {
             .then(url => { video.src = url })
             .catch(() => {
               const msg = document.createElement('p')
-              msg.textContent = `File not found: ${this.displayName}`
+              msg.textContent = tr('editorExtensions.fileNotFound', { displayName: this.displayName })
               msg.style.cssText = 'font-size:13px;color:hsl(var(--muted-foreground));padding:24px;text-align:center;margin:0'
               video.replaceWith(msg)
               view.requestMeasure()
@@ -2474,7 +2475,7 @@ class FileEmbedWidget extends WidgetType {
             'text-align:center',
           ].join(';')
           const label = document.createElement('p')
-          label.textContent = 'No inline preview for this file type.'
+          label.textContent = tr('editorExtensions.noInlinePreviewForThis')
           label.style.cssText = 'font-size:13px;color:hsl(var(--muted-foreground));margin:0'
           const btn = document.createElement('button')
           btn.textContent = '↗ Open with system app'
@@ -2603,7 +2604,7 @@ class MarkdownImageWidget extends WidgetType {
     img.onload = () => view.requestMeasure()
     const showNotFound = () => {
       const missing = document.createElement('span')
-      missing.textContent = `Image not found: ${this.alt || this.ref}`
+      missing.textContent = tr('editorExtensions.imageNotFound2', { ref: this.alt || this.ref })
       missing.style.cssText = 'font-size:12px;color:hsl(var(--muted-foreground))'
       img.replaceWith(missing)
       view.requestMeasure()

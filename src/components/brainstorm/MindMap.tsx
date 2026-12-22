@@ -7,6 +7,7 @@ import {
   MAP_ROOT_ID, addAfter, addChildTo, addSiblingAfter, findNode, layoutMap, moveRelative, newNode,
   parentMap, removeNode, reparent, setText, toggleCollapsed, type MapBox,
 } from '../../lib/brainstorm'
+import { t } from '../../i18n'
 
 // Mind-map view of the same tree the outliner edits: pan with drag, zoom with
 // ⌘/ctrl + wheel, click to select, double-click or Enter to edit. Drag a node
@@ -296,8 +297,8 @@ export function MindMap({ title, root, relations, commit }: Props) {
 
   const canAddSibling = !selRelation
   const hint = linkFrom
-    ? 'Click the point to link to · Esc to cancel'
-    : 'Tab child · Enter sibling · L link · drag a point onto another to move it · double-click or Space edit · ⌘. collapse · Delete remove · ⌘+scroll zoom'
+    ? t('brainstorm.clickThePointToLink')
+    : t('brainstorm.tabChildEnterSiblingL', { key: '⌘.', key2: '⌘+scroll' })
 
   return (
     <div
@@ -406,7 +407,7 @@ export function MindMap({ title, root, relations, commit }: Props) {
                   autoFocus
                   rows={1}
                   value={b.text}
-                  placeholder="Point"
+                  placeholder={t('brainstorm.point')}
                   onFocus={e => e.currentTarget.select()}
                   onChange={e => commit(setText(root, b.id, e.target.value), `text:${b.id}`)}
                   onKeyDown={e => {
@@ -426,7 +427,7 @@ export function MindMap({ title, root, relations, commit }: Props) {
                   style={{ height: b.h - 14 }}
                 />
               ) : (
-                <span className={cn('whitespace-pre-wrap break-words min-w-0', !b.text && 'opacity-40', isRootBox && !b.text && 'opacity-100')}>{b.text || 'Point'}</span>
+                <span className={cn('whitespace-pre-wrap break-words min-w-0', !b.text && 'opacity-40', isRootBox && !b.text && 'opacity-100')}>{b.text || t('brainstorm.point')}</span>
               )}
               {!isRootBox && b.hasChildren && (
                 <button
@@ -434,7 +435,7 @@ export function MindMap({ title, root, relations, commit }: Props) {
                   onPointerDown={e => e.stopPropagation()}
                   onClick={e => { e.stopPropagation(); commit(toggleCollapsed(root, b.id)) }}
                   onDoubleClick={e => e.stopPropagation()}
-                  title={b.collapsed ? `Expand (${b.childCount} hidden)` : 'Collapse'}
+                  title={b.collapsed ? t('brainstorm.expandHidden', { childCount: b.childCount }) : t('brainstorm.collapse')}
                   className={cn(
                     'absolute top-1/2 -right-3 -translate-y-1/2 z-10 h-5 min-w-5 px-1 rounded-full border text-[10.5px] leading-none flex items-center justify-center tabular-nums',
                     b.collapsed
@@ -452,7 +453,7 @@ export function MindMap({ title, root, relations, commit }: Props) {
                     onPointerDown={e => e.stopPropagation()}
                     onClick={e => { e.stopPropagation(); addChild(b.id) }}
                     onDoubleClick={e => e.stopPropagation()}
-                    title="Add child (Tab)"
+                    title={t('brainstorm.addChild', { key: 'Tab' })}
                     className="absolute top-1/2 -right-9 -translate-y-1/2 z-10 w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center shadow hover:opacity-90"
                   >
                     <Plus className="w-3 h-3" />
@@ -463,7 +464,7 @@ export function MindMap({ title, root, relations, commit }: Props) {
                       onPointerDown={e => e.stopPropagation()}
                       onClick={e => { e.stopPropagation(); addSibling(b.id) }}
                       onDoubleClick={e => e.stopPropagation()}
-                      title="Add sibling (Enter)"
+                      title={t('brainstorm.addSibling', { key: 'Enter' })}
                       className="absolute left-1/2 -bottom-3 -translate-x-1/2 z-10 w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center shadow hover:opacity-90"
                     >
                       <Plus className="w-3 h-3" />
@@ -492,7 +493,7 @@ export function MindMap({ title, root, relations, commit }: Props) {
                 <input
                   autoFocus
                   value={rel.label ?? ''}
-                  placeholder="Label"
+                  placeholder={t('brainstorm.label')}
                   onFocus={e => e.currentTarget.select()}
                   onChange={e => commit(root, `rel:${rel.id}`, relations.map(r => (r.id === rel.id ? { ...r, label: e.target.value } : r)))}
                   onKeyDown={e => {
@@ -514,7 +515,7 @@ export function MindMap({ title, root, relations, commit }: Props) {
                     !rel.label && 'italic opacity-70',
                   )}
                 >
-                  {rel.label || 'Add label'}
+                  {rel.label || t('brainstorm.addLabel')}
                 </span>
               )}
             </div>
@@ -523,35 +524,35 @@ export function MindMap({ title, root, relations, commit }: Props) {
       </div>
 
       <div className="absolute left-4 top-3 flex items-center gap-0.5 rounded-lg border border-border bg-panel p-1 shadow-md" onPointerDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
-        <button className={iconBtn} disabled={!!selRelation} onClick={() => addChild(sel)} title="Add child (Tab)">
-          <CornerDownRight className="w-3.5 h-3.5" />Child
+        <button className={iconBtn} disabled={!!selRelation} onClick={() => addChild(sel)} title={t('brainstorm.addChild', { key: 'Tab' })}>
+          <CornerDownRight className="w-3.5 h-3.5" />{t('brainstorm.child')}
         </button>
-        <button className={iconBtn} disabled={!canAddSibling || isRoot} onClick={() => addSibling(sel)} title="Add sibling (Enter)">
-          <ArrowDownToLine className="w-3.5 h-3.5" />Sibling
+        <button className={iconBtn} disabled={!canAddSibling || isRoot} onClick={() => addSibling(sel)} title={t('brainstorm.addSibling', { key: 'Enter' })}>
+          <ArrowDownToLine className="w-3.5 h-3.5" />{t('brainstorm.sibling')}
         </button>
         <button
           className={cn(iconBtn, linkFrom && 'text-accent bg-active')}
           disabled={!!selRelation || isRoot}
           onClick={() => (linkFrom ? setLinkFrom(null) : startLink())}
-          title="Link to another point (L)"
+          title={t('brainstorm.linkToAnotherPointL')}
         >
-          <Link2 className="w-3.5 h-3.5" />Link
+          <Link2 className="w-3.5 h-3.5" />{t('brainstorm.link')}
         </button>
         <button
           className={cn(iconBtn, 'hover:!text-destructive')}
           disabled={!selRelation && isRoot}
           onClick={() => (selRelation ? deleteRelation(selRelation.id) : deleteNode(sel))}
-          title={selRelation ? 'Delete link' : 'Delete point (Delete)'}
+          title={selRelation ? t('brainstorm.deleteLink') : t('brainstorm.deletePoint', { key: 'Delete' })}
         >
-          <Trash2 className="w-3.5 h-3.5" />{selRelation ? 'Unlink' : 'Delete'}
+          <Trash2 className="w-3.5 h-3.5" />{selRelation ? t('brainstorm.unlink') : t('brainstorm.delete2')}
         </button>
       </div>
 
       <div className="absolute right-4 bottom-4 flex items-center gap-1 rounded-lg border border-border bg-panel p-1 shadow-md" onPointerDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
-        <button onClick={() => zoomBy(1 / 1.2)} title="Zoom out" className="w-7 h-7 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"><Minus className="w-3.5 h-3.5" /></button>
+        <button onClick={() => zoomBy(1 / 1.2)} title={t('brainstorm.zoomOut')} className="w-7 h-7 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"><Minus className="w-3.5 h-3.5" /></button>
         <span className="w-10 text-center text-[11px] text-muted-foreground tabular-nums">{Math.round(view.k * 100)}%</span>
-        <button onClick={() => zoomBy(1.2)} title="Zoom in" className="w-7 h-7 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"><Plus className="w-3.5 h-3.5" /></button>
-        <button onClick={fit} title="Fit to screen" className="w-7 h-7 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"><Maximize2 className="w-3.5 h-3.5" /></button>
+        <button onClick={() => zoomBy(1.2)} title={t('brainstorm.zoomIn')} className="w-7 h-7 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"><Plus className="w-3.5 h-3.5" /></button>
+        <button onClick={fit} title={t('brainstorm.fitToScreen')} className="w-7 h-7 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"><Maximize2 className="w-3.5 h-3.5" /></button>
       </div>
 
       <p className={cn('absolute left-8 bottom-4 text-[11.5px] pointer-events-none', linkFrom ? 'text-accent font-medium' : 'text-tertiary')}>

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from 'lucide-react'
 import { cn } from '../../lib/utils'
+import { t } from '../../i18n'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -129,7 +130,7 @@ interface DatePickerProps {
   className?: string
 }
 
-export function DatePicker({ value, onChange, placeholder = 'Pick a date', className }: DatePickerProps) {
+export function DatePicker({ value, onChange, placeholder = t('common.pickADate'), className }: DatePickerProps) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -181,7 +182,7 @@ export function DatePicker({ value, onChange, placeholder = 'Pick a date', class
           <button
             onClick={handleClear}
             className="text-muted-foreground hover:text-foreground transition-colors text-xs leading-none ml-auto"
-            title="Clear date"
+            title={t('common.clearDate')}
           >
             ×
           </button>

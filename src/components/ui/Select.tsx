@@ -1,6 +1,7 @@
 import * as RadixSelect from '@radix-ui/react-select'
 import { Check, ChevronDown } from 'lucide-react'
 import { cn } from '../../lib/utils'
+import { t } from '../../i18n'
 
 export interface SelectOption {
   value: string
@@ -17,7 +18,7 @@ interface SelectProps {
   className?: string
 }
 
-export function Select({ value, onChange, options, placeholder = 'Select…', disabled, className }: SelectProps) {
+export function Select({ value, onChange, options, placeholder = t('common.select'), disabled, className }: SelectProps) {
   const selected = options.find(o => o.value === value)
 
   return (

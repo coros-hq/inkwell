@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { animate, motion, motionValue, useMotionValue, useReducedMotion } from 'motion/react'
 import { Circle, Diamond, Frame, MousePointer2, MoveRight, Square, Type } from 'lucide-react'
+import { t as tr } from '../../../i18n'
 
 type Tool = 'select' | 'rect' | 'diamond' | 'ellipse' | 'arrow' | 'frame' | 'text'
 const TOOLS: Array<{ id: Tool; Icon: ComponentType<{ className?: string }> }> = [
@@ -16,11 +17,11 @@ const TOOLS: Array<{ id: Tool; Icon: ComponentType<{ className?: string }> }> = 
 interface Shape { id: string; kind: 'rect' | 'diamond' | 'ellipse'; x: number; y: number; w: number; h: number; label: string; accent?: boolean }
 // A tiny system design: client → gateway → API → database + cache.
 const SHAPES: Shape[] = [
-  { id: 'client', kind: 'rect', x: 30, y: 150, w: 120, h: 52, label: 'Client' },
+  { id: 'client', kind: 'rect', x: 30, y: 150, w: 120, h: 52, get label() { return tr('onboarding.client') } },
   { id: 'api', kind: 'rect', x: 370, y: 150, w: 120, h: 52, label: 'API', accent: true },
-  { id: 'cache', kind: 'rect', x: 590, y: 230, w: 120, h: 52, label: 'Cache' },
-  { id: 'gateway', kind: 'diamond', x: 200, y: 130, w: 120, h: 72, label: 'Gateway' },
-  { id: 'database', kind: 'ellipse', x: 590, y: 40, w: 120, h: 72, label: 'Database' },
+  { id: 'cache', kind: 'rect', x: 590, y: 230, w: 120, h: 52, get label() { return tr('onboarding.cache') } },
+  { id: 'gateway', kind: 'diamond', x: 200, y: 130, w: 120, h: 72, get label() { return tr('onboarding.gateway') } },
+  { id: 'database', kind: 'ellipse', x: 590, y: 40, w: 120, h: 72, get label() { return tr('onboarding.database') } },
 ]
 // Creation order groups shapes by tool, like someone picking a tool and placing several blocks.
 const PLAN: Array<{ tool: Tool; ids: string[] }> = [
@@ -39,8 +40,8 @@ const ARROWS = [
 
 // Frames group what's inside them.
 const FRAMES = [
-  { x: 12, y: 112, w: 156, h: 130, label: 'Frontend' },
-  { x: 184, y: 28, w: 544, h: 280, label: 'Backend', count: '4 items' },
+  { x: 12, y: 112, w: 156, h: 130, get label() { return tr('onboarding.frontend') } },
+  { x: 184, y: 28, w: 544, h: 280, get label() { return tr('onboarding.backend') }, count: '4 items' },
 ]
 const corners = (b: { x: number; y: number; w: number; h: number }) => [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]]
 

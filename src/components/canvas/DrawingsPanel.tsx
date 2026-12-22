@@ -7,6 +7,7 @@ import type { Folder } from '../../types'
 import { ContextMenu, type ContextMenuItem } from '../shared/ContextMenu'
 import { TagPopover } from '../shared/TagPicker'
 import { cn } from '../../lib/utils'
+import { t as tr } from '../../i18n'
 
 interface Props {
   /** Called after the drawing has been made active; the parent opens the export dialog once it is loaded. */
@@ -89,9 +90,9 @@ export function DrawingsPanel({ onExport, onTabs, onHide }: Props) {
 
   const confirmDelete = (d: DrawingMeta) =>
     openConfirm({
-      title: `Delete “${d.title}”?`,
-      description: 'This drawing and its notes will be permanently removed.',
-      confirmLabel: 'Delete',
+      title: tr('canvas.delete', { title: d.title }),
+      description: tr('canvas.thisDrawingAndItsNotes'),
+      confirmLabel: tr('canvas.delete2'),
       destructive: true,
       onConfirm: () => remove(d.id),
     })
@@ -99,17 +100,17 @@ export function DrawingsPanel({ onExport, onTabs, onHide }: Props) {
   const menuDrawing = menu ? drawings.find(d => d.id === menu.id) : undefined
 
   const actionItems = (d: DrawingMeta, x: number, y: number): ContextMenuItem[] => [
-    { label: 'Rename', onClick: () => startRename(d.id) },
-    { label: 'Tags…', onClick: () => setMenu({ kind: 'tags', id: d.id, x, y }) },
-    { label: 'Move to folder…', onClick: () => setMenu({ kind: 'folders', id: d.id, x, y }) },
-    { label: 'Export…', onClick: () => { setActive(d.id); onExport(d.id) } },
-    { label: 'Duplicate', onClick: () => void duplicate(d.id) },
-    { label: 'Delete', destructive: true, separator: true, onClick: () => confirmDelete(d) },
+    { label: tr('canvas.rename'), onClick: () => startRename(d.id) },
+    { label: tr('canvas.tags'), onClick: () => setMenu({ kind: 'tags', id: d.id, x, y }) },
+    { label: tr('canvas.moveToFolder'), onClick: () => setMenu({ kind: 'folders', id: d.id, x, y }) },
+    { label: tr('canvas.export2'), onClick: () => { setActive(d.id); onExport(d.id) } },
+    { label: tr('canvas.duplicate'), onClick: () => void duplicate(d.id) },
+    { label: tr('canvas.delete2'), destructive: true, separator: true, onClick: () => confirmDelete(d) },
   ]
 
   const folderItems = (d: DrawingMeta): ContextMenuItem[] => {
     const rel = (p: string) => (vaultPath && p.startsWith(vaultPath) ? p.slice(vaultPath.length).replace(/^\//, '') : p)
-    const items: ContextMenuItem[] = [{ label: 'No folder', checked: d.folderPath === null, onClick: () => setFolder(d.id, null) }]
+    const items: ContextMenuItem[] = [{ label: tr('canvas.noFolder'), checked: d.folderPath === null, onClick: () => setFolder(d.id, null) }]
     for (const f of flatFolders) {
       items.push({ label: rel(f.path), checked: d.folderPath === f.path, onClick: () => setFolder(d.id, f.path) })
     }
@@ -119,10 +120,10 @@ export function DrawingsPanel({ onExport, onTabs, onHide }: Props) {
   return (
     <div className="w-56 shrink-0 h-full flex flex-col border-r border-border bg-panel/60 select-none">
       <div className="flex items-center gap-0.5 px-3 pt-9 pb-2">
-        <span className="flex-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Drawings</span>
+        <span className="flex-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{tr('canvas.drawings')}</span>
         <button
           type="button"
-          title="Show as tabs along the top"
+          title={tr('canvas.showAsTabsAlongThe')}
           onClick={onTabs}
           className="w-6 h-6 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
         >
@@ -130,7 +131,7 @@ export function DrawingsPanel({ onExport, onTabs, onHide }: Props) {
         </button>
         <button
           type="button"
-          title="Hide drawings list"
+          title={tr('canvas.hideDrawingsList')}
           onClick={onHide}
           className="w-6 h-6 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
         >
@@ -138,8 +139,8 @@ export function DrawingsPanel({ onExport, onTabs, onHide }: Props) {
         </button>
         <button
           type="button"
-          title="New drawing"
-          onClick={() => { const id = create('Untitled drawing'); startRename(id) }}
+          title={tr('canvas.newDrawing')}
+          onClick={() => { const id = create(tr('canvas.untitledDrawing')); startRename(id) }}
           className="w-6 h-6 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
         >
           <Plus className="w-3.5 h-3.5" />
@@ -152,7 +153,7 @@ export function DrawingsPanel({ onExport, onTabs, onHide }: Props) {
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search drawings…"
+            placeholder={tr('canvas.searchDrawings')}
             className="w-full h-7 pl-7 pr-2 text-xs bg-background border border-border rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent"
           />
         </div>
@@ -179,7 +180,7 @@ export function DrawingsPanel({ onExport, onTabs, onHide }: Props) {
 
       <div className="flex-1 overflow-y-auto px-1.5 pb-3">
         {groups.length === 0 && (
-          <p className="px-2 py-3 text-xs text-muted-foreground">No drawings match.</p>
+          <p className="px-2 py-3 text-xs text-muted-foreground">{tr('canvas.noDrawingsMatch')}</p>
         )}
         {groups.map(([key, items]) => {
           const isOpen = !collapsed.has(key)
@@ -196,7 +197,7 @@ export function DrawingsPanel({ onExport, onTabs, onHide }: Props) {
                   {isOpen ? <ChevronDown className="w-3 h-3 shrink-0" /> : <ChevronRight className="w-3 h-3 shrink-0" />}
                   <FolderOpen className="w-3 h-3 shrink-0" />
                   <span className={cn('truncate', key !== UNFILED && !folderKnown(key) && 'italic opacity-70')}>
-                    {key === UNFILED ? 'Unfiled' : folderName(key)}
+                    {key === UNFILED ? tr('canvas.unfiled') : folderName(key)}
                   </span>
                   <span className="ml-auto text-[10px] opacity-60">{items.length}</span>
                 </button>
@@ -234,7 +235,7 @@ export function DrawingsPanel({ onExport, onTabs, onHide }: Props) {
                     )}
                     <button
                       type="button"
-                      title="Actions"
+                      title={tr('canvas.actions')}
                       onClick={e => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); setMenu({ kind: 'actions', id: d.id, x: r.left, y: r.bottom + 2 }) }}
                       className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground transition-opacity"
                     >

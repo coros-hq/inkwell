@@ -3,6 +3,7 @@ import { FileText, Folder, RotateCcw, Trash2 } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
 import { cn, glassBg } from '../../lib/utils'
 import { listTrash, restoreFromTrash, purgeTrash, type TrashEntry } from '../../lib/safeFs'
+import { t } from '../../i18n'
 
 // Items deleted from the vault land in .inkwell/trash/ (see moveToTrash in
 // safeFs.ts). This page lists them and puts them back, or erases them for good.
@@ -48,11 +49,11 @@ export function TrashView() {
   const purge = (entry?: TrashEntry) => {
     if (!vaultPath) return
     openConfirm({
-      title: entry ? `Delete "${entry.name}" forever?` : 'Empty trash?',
+      title: entry ? t('trash.deleteForever', { name: entry.name }) : t('trash.emptyTrash'),
       description: entry
-        ? 'This permanently deletes the item. It cannot be restored afterwards.'
-        : `This permanently deletes all ${entries?.length ?? 0} items in the trash. They cannot be restored afterwards.`,
-      confirmLabel: entry ? 'Delete forever' : 'Empty trash',
+        ? t('trash.thisPermanentlyDeletesTheItem')
+        : t('trash.thisPermanentlyDeletesAllItems', { value: entries?.length ?? 0 }),
+      confirmLabel: entry ? t('trash.deleteForever2') : t('trash.emptyTrash2'),
       destructive: true,
       onConfirm: async () => {
         setError(null)
@@ -70,9 +71,9 @@ export function TrashView() {
     >
       <div className="flex items-center justify-between px-6 py-4 border-b border-border">
         <div>
-          <h1 className="text-[15px] font-semibold text-foreground">Trash</h1>
+          <h1 className="text-[15px] font-semibold text-foreground">{t('trash.trash')}</h1>
           <p className="text-[12px] text-muted-foreground mt-0.5">
-            Deleted notes and folders are kept here until you delete them forever.
+            {t('trash.deletedNotesAndFoldersAre')}
           </p>
         </div>
         {!!entries?.length && (
@@ -80,7 +81,7 @@ export function TrashView() {
             onClick={() => purge()}
             className="px-3 py-1.5 rounded-lg text-xs font-medium bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors"
           >
-            Empty trash
+            {t('trash.emptyTrash2')}
           </button>
         )}
       </div>
@@ -93,7 +94,7 @@ export function TrashView() {
         {entries === null ? null : entries.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center gap-3 text-muted-foreground">
             <Trash2 className="w-8 h-8 opacity-50" />
-            <p className="text-sm">Trash is empty.</p>
+            <p className="text-sm">{t('trash.trashIsEmpty')}</p>
           </div>
         ) : (
           <ul className="space-y-1">
@@ -105,21 +106,21 @@ export function TrashView() {
                 <div className="flex-1 min-w-0">
                   <p className="text-[13px] text-foreground truncate">{entry.name}</p>
                   <p className="text-[11px] text-tertiary truncate">
-                    {entry.originalRelPath ? `from ${entry.originalRelPath}` : 'original location unknown'}
-                    {formatDeleted(entry.deletedAt) && ` · deleted ${formatDeleted(entry.deletedAt)}`}
+                    {entry.originalRelPath ? t('trash.from', { originalRelPath: entry.originalRelPath }) : t('trash.originalLocationUnknown')}
+                    {formatDeleted(entry.deletedAt) && t('trash.deleted', { deletedAt: formatDeleted(entry.deletedAt) })}
                   </p>
                 </div>
                 <button
                   onClick={() => restore(entry)}
-                  title="Restore to original location"
+                  title={t('trash.restoreToOriginalLocation')}
                   className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-foreground bg-surface hover:bg-accent hover:text-accent-foreground transition-colors"
                 >
                   <RotateCcw className="w-3 h-3" />
-                  Restore
+                  {t('trash.restore')}
                 </button>
                 <button
                   onClick={() => purge(entry)}
-                  title="Delete forever"
+                  title={t('trash.deleteForever2')}
                   className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                 >
                   <Trash2 className="w-3.5 h-3.5" />

@@ -3,6 +3,7 @@ import { Check, Plus } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
 import { TAG_COLORS } from './TagDialog'
 import { cn } from '../../lib/utils'
+import { t as tr } from '../../i18n'
 
 interface PickerProps {
   /** Whether every target already carries this tag. */
@@ -60,12 +61,12 @@ export function TagPicker({ isOn, onToggle, autoFocus = true }: PickerProps) {
         value={query}
         onChange={(e) => { setQuery(e.target.value); setCursor(0) }}
         onKeyDown={onKeyDown}
-        placeholder="Find or create a tag…"
+        placeholder={tr('shared.findOrCreateATag')}
         className="h-8 mx-1 mt-1 mb-1 px-2 text-[12.5px] bg-background border border-border rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent"
       />
       <div className="max-h-56 overflow-y-auto">
         {rows.length === 0 && (
-          <p className="px-2 py-2 text-[12px] text-muted-foreground">Type a name to create your first tag.</p>
+          <p className="px-2 py-2 text-[12px] text-muted-foreground">{tr('shared.typeANameToCreate')}</p>
         )}
         {rows.map((row, i) =>
           row.kind === 'create' ? (

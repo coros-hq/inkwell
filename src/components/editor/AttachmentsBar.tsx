@@ -10,6 +10,7 @@ import {
   deleteAttachmentFile,
 } from '../../lib/attachments'
 import { cn } from '../../lib/utils'
+import { t } from '../../i18n'
 
 interface AttachmentsBarProps {
   noteId: string
@@ -95,14 +96,14 @@ function AttachmentCard({
           <button
             onClick={handleOpen}
             className="w-5 h-5 flex items-center justify-center rounded bg-black/50 text-white hover:bg-black/70 transition-colors"
-            title="Open"
+            title={t('editor.open')}
           >
             <ExternalLink className="w-3 h-3" />
           </button>
           <button
             onClick={handleDelete}
             className="w-5 h-5 flex items-center justify-center rounded bg-black/50 text-white hover:bg-red-500/80 transition-colors"
-            title="Remove"
+            title={t('editor.remove')}
           >
             <Trash2 className="w-3 h-3" />
           </button>
@@ -140,7 +141,7 @@ export function AttachmentsBar({ noteId }: AttachmentsBarProps) {
         )}
       >
         <Paperclip className="w-3 h-3" />
-        <span>Add attachment…</span>
+        <span>{t('editor.addAttachment')}</span>
       </button>
     )
   }
@@ -185,10 +186,10 @@ export function AttachmentsBar({ noteId }: AttachmentsBarProps) {
             'text-muted-foreground hover:text-foreground hover:bg-active transition-colors',
             adding && 'opacity-50 pointer-events-none',
           )}
-          title="Add attachment"
+          title={t('editor.addAttachment2')}
         >
           <Plus className="w-3 h-3" />
-          {adding ? 'Adding…' : 'Add'}
+          {adding ? t('editor.adding') : t('editor.add')}
         </span>
       </button>
 
@@ -217,7 +218,7 @@ export function AttachmentsBar({ noteId }: AttachmentsBarProps) {
               )}
             >
               <Plus className="w-4 h-4" />
-              <span className="text-[11px]">{adding ? 'Adding…' : 'Add file'}</span>
+              <span className="text-[11px]">{adding ? t('editor.adding') : t('editor.addFile')}</span>
             </button>
           </div>
         </div>

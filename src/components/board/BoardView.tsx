@@ -21,6 +21,7 @@ import { cn, glassBg } from '../../lib/utils'
 import { backgroundStyle } from '../../lib/boardBackgrounds'
 import { BoardBackgroundPicker } from './BoardBackgroundPicker'
 import type { BoardTask, BoardColumn } from '../../types'
+import { t as tr } from '../../i18n'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -240,9 +241,9 @@ export function BoardView() {
 
   const handleCreateBoard = () => {
     openPrompt({
-      title: 'New board',
-      placeholder: 'Board name',
-      confirmLabel: 'Create',
+      title: tr('board.newBoard'),
+      placeholder: tr('board.boardName'),
+      confirmLabel: tr('board.create'),
       onConfirm: (name) => createBoard(name),
     })
   }
@@ -250,9 +251,9 @@ export function BoardView() {
   const handleDeleteBoard = () => {
     if (!board) return
     openConfirm({
-      title: `Delete "${board.name}"?`,
-      description: 'This will permanently delete the board and all its tasks.',
-      confirmLabel: 'Delete board',
+      title: tr('board.delete', { name: board.name }),
+      description: tr('board.thisWillPermanentlyDeleteThe'),
+      confirmLabel: tr('board.deleteBoard'),
       destructive: true,
       onConfirm: () => deleteBoard(board.id),
     })
@@ -283,7 +284,7 @@ export function BoardView() {
             <button
               className="w-7 h-7 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
               onClick={toggleSidebar}
-              title="Show sidebar (⌘⇧B)"
+              title={tr('board.showSidebar', { key: '⌘⇧B' })}
             >
               <LayoutGrid className="w-4 h-4" />
             </button>
@@ -291,14 +292,14 @@ export function BoardView() {
         </div>
         <div className="flex-1 flex flex-col items-center justify-center gap-3">
           <LayoutGrid className="w-10 h-10 text-tertiary" />
-          <p className="text-sm font-medium text-foreground">No boards yet</p>
-          <p className="text-xs text-muted-foreground">Create a board to start organizing your work</p>
+          <p className="text-sm font-medium text-foreground">{tr('board.noBoardsYet')}</p>
+          <p className="text-xs text-muted-foreground">{tr('board.createABoardToStart')}</p>
           <button
             onClick={handleCreateBoard}
             data-guide="new-board"
             className="mt-1 px-4 py-2 bg-accent text-accent-foreground text-sm font-medium rounded-md hover:opacity-90 transition-opacity"
           >
-            New board
+            {tr('board.newBoard')}
           </button>
         </div>
       </div>
@@ -315,14 +316,14 @@ export function BoardView() {
           <button
             className="w-7 h-7 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface transition-colors shrink-0"
             onClick={toggleSidebar}
-            title="Show sidebar (⌘⇧B)"
+            title={tr('board.showSidebar', { key: '⌘⇧B' })}
           >
             <LayoutGrid className="w-4 h-4" />
           </button>
         )}
 
         {/* Board tabs — every board is one click away */}
-        <div className="flex items-center gap-1 min-w-0 overflow-x-auto no-scrollbar" role="tablist" aria-label="Boards">
+        <div className="flex items-center gap-1 min-w-0 overflow-x-auto no-scrollbar" role="tablist" aria-label={tr('board.boards')}>
           {boards.map((b, i) => {
             const active = b.id === activeBoardId
             return (
@@ -347,7 +348,7 @@ export function BoardView() {
             onClick={handleCreateBoard}
             data-guide="new-board"
             className="shrink-0 w-6 h-6 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
-            title="New board"
+            title={tr('board.newBoard')}
           >
             <Plus className="w-3.5 h-3.5" />
           </button>
@@ -362,7 +363,7 @@ export function BoardView() {
         <button
           onClick={handleDeleteBoard}
           className="w-7 h-7 flex items-center justify-center rounded text-muted-foreground hover:text-red-500 hover:bg-surface transition-colors"
-          title="Delete board"
+          title={tr('board.deleteBoard')}
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>
@@ -372,7 +373,7 @@ export function BoardView() {
           className="flex items-center gap-1.5 text-xs text-muted-foreground border border-border rounded-md px-2.5 py-1 hover:text-foreground hover:border-foreground transition-colors"
         >
           <Plus className="w-3.5 h-3.5" />
-          Add column
+          {tr('board.addColumn')}
         </button>
       </div>
 
@@ -430,7 +431,7 @@ export function BoardView() {
                     if (e.key === 'Escape') { setAddingColumn(false); setNewColName('') }
                   }}
                   onBlur={() => { if (newColName.trim()) handleAddColumn(); else { setAddingColumn(false); setNewColName('') } }}
-                  placeholder="Column name…"
+                  placeholder={tr('board.columnName')}
                   className="w-full text-sm bg-card border border-accent/50 rounded-md px-3 py-2 text-foreground placeholder:text-muted-foreground outline-none"
                 />
               </div>

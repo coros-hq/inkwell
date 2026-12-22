@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { SPRING } from '../presets'
+import { t } from '../../../i18n'
 
 const BLOCKS = [
   '# Weekly review\n',
@@ -41,11 +42,11 @@ export function NotesHero() {
       </div>
       <div className="space-y-3 p-5">
         <div className="h-[18px]" />
-        {show(0) && <motion.h3 {...reveal} className="text-lg font-semibold tracking-tight text-foreground">Weekly review</motion.h3>}
+        {show(0) && <motion.h3 {...reveal} className="text-lg font-semibold tracking-tight text-foreground">{t('onboarding.weeklyReview')}</motion.h3>}
         {(show(1) || show(2)) && (
           <ul className="space-y-1.5 text-[13px] text-foreground">
-            {show(1) && <motion.li {...reveal} className="flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-accent" />Ship the new onboarding</motion.li>}
-            {show(2) && <motion.li {...reveal} className="flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-accent" />Plan next sprint</motion.li>}
+            {show(1) && <motion.li {...reveal} className="flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-accent" />{t('onboarding.shipTheNewOnboarding')}</motion.li>}
+            {show(2) && <motion.li {...reveal} className="flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-accent" />{t('onboarding.planNextSprint')}</motion.li>}
           </ul>
         )}
         {show(3) && (

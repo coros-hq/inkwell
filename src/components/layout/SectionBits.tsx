@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode, type RefObject } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { useSidebarSections } from '../../store/useSidebarSections'
+import { t } from '../../i18n'
 
 const MIN_H = 56
 const maxH = () => Math.round(window.innerHeight * 0.65)
@@ -36,12 +37,12 @@ export function ResizeHandle({ id, label, targetRef }: { id: string; label: stri
     <div
       role="slider"
       aria-orientation="vertical"
-      aria-label={`Resize ${label}`}
+      aria-label={t('layout.resize', { label })}
       aria-valuemin={MIN_H}
       aria-valuemax={maxH()}
       aria-valuenow={Math.round(targetRef.current?.getBoundingClientRect().height ?? MIN_H)}
       tabIndex={0}
-      title="Drag to resize this section · double-click to reset"
+      title={t('layout.dragToResizeThisSection')}
       data-testid={`resize-${id}`}
       onPointerDown={(e) => {
         if (e.button !== 0) return

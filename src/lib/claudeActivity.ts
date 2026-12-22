@@ -5,6 +5,7 @@
  */
 import { calendarDir } from './dataRoot'
 import { isFileChange } from './fsWatchEvents'
+import { t } from '../i18n'
 
 const FILE = 'mcp-activity.jsonl'
 /** Calls with the same summary stay together this long; unsummarised ones much less. */
@@ -83,7 +84,7 @@ const VERBS: Record<string, [done: string, failed: string]> = {
 
 export function describeActivity(a: Activity): string {
   const [done, failed] = VERBS[a.tool] ?? [a.tool, a.tool]
-  return a.ok ? done : `Couldn't ${failed}`
+  return a.ok ? done : t('claudeActivity.couldnt', { failed })
 }
 
 async function activityDir(): Promise<string> {

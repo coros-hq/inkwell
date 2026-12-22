@@ -5,6 +5,7 @@ import { FileText, LayoutTemplate } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
 import { BUILT_IN_TEMPLATES, TEMPLATES_FOLDER, fillTemplate, type NoteTemplate } from '../../lib/templates'
 import { cn } from '../../lib/utils'
+import { t as tr } from '../../i18n'
 
 /** The note editor currently on screen, if any (reading view has none). */
 function openEditor(): { view: EditorView; noteId: string } | null {
@@ -27,7 +28,7 @@ function PickerDialog() {
 
   const own: NoteTemplate[] = notes
     .filter(n => n.folder === TEMPLATES_FOLDER)
-    .map(n => ({ id: n.id, name: n.title, description: 'Your template', title: n.title, content: n.content }))
+    .map(n => ({ id: n.id, name: n.title, description: tr('shared.yourTemplate'), title: n.title, content: n.content }))
   const matches = [...own, ...BUILT_IN_TEMPLATES].filter(t => t.name.toLowerCase().includes(query.trim().toLowerCase()))
   const active = Math.min(cursor, Math.max(matches.length - 1, 0))
   const current = notes.find(n => n.id === (editor?.noteId ?? lastSelectedNoteId))
@@ -82,7 +83,7 @@ function PickerDialog() {
           onCloseAutoFocus={e => e.preventDefault()}
           className="fixed left-1/2 top-24 z-50 w-[480px] max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-hidden rounded-xl border border-border bg-card shadow-2xl"
         >
-          <Dialog.Title className="sr-only">Templates</Dialog.Title>
+          <Dialog.Title className="sr-only">{tr('shared.templates')}</Dialog.Title>
           <div className="flex items-center gap-3 border-b border-border px-4">
             <LayoutTemplate className="w-4 h-4 shrink-0 text-muted-foreground" />
             <input
@@ -90,12 +91,12 @@ function PickerDialog() {
               value={query}
               onChange={e => setQuery(e.target.value)}
               onKeyDown={onKeyDown}
-              placeholder="Find a template..."
+              placeholder={tr('shared.findATemplate')}
               className="h-12 flex-1 border-0 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
             />
           </div>
           <div className="max-h-[320px] overflow-y-auto">
-            {matches.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nothing found</p>}
+            {matches.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">{tr('shared.nothingFound')}</p>}
             {matches.map((t, i) => (
               <button
                 key={t.id}
@@ -120,8 +121,8 @@ function PickerDialog() {
             </button>
           )}
           <div className="flex items-center gap-4 border-t border-border px-4 py-2 text-[10px] text-tertiary">
-            <span><kbd className="font-mono">↵</kbd> {editor ? 'insert here' : 'new note'}</span>
-            {editor && <span><kbd className="font-mono">⌘/Ctrl ↵</kbd> new note</span>}
+            <span><kbd className="font-mono">↵</kbd> {editor ? tr('shared.insertHere') : tr('shared.newNote')}</span>
+            {editor && <span><kbd className="font-mono">⌘/Ctrl ↵</kbd>{' '} {tr('shared.newNote')}</span>}
             <span className="ml-auto font-mono">{'{{title}} {{date}} {{time}} {{day}}'}</span>
           </div>
         </Dialog.Content>

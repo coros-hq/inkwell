@@ -33,6 +33,7 @@ import {
 import { SignInDialog } from '../shared/SignInDialog'
 import { macCalendarSupported } from '../../lib/macCalendar'
 import { isGitRepo, gitRemoteUrl as gitGetRemoteUrl } from '../../lib/gitSync'
+import { t as tr } from '../../i18n'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -49,24 +50,24 @@ const FONT_OPTIONS = [
 ]
 
 const FONT_SIZE_OPTIONS = [
-  { label: 'Small', value: '13px' },
-  { label: 'Default', value: '15px' },
-  { label: 'Medium', value: '17px' },
-  { label: 'Large', value: '19px' },
+  { get label() { return tr('settings.small') }, value: '13px' },
+  { get label() { return tr('settings.default') }, value: '15px' },
+  { get label() { return tr('settings.medium') }, value: '17px' },
+  { get label() { return tr('settings.large') }, value: '19px' },
 ]
 
 const EDITOR_WIDTH_OPTIONS = [
-  { label: 'Narrow', value: '600px' },
-  { label: 'Default', value: '740px' },
-  { label: 'Wide', value: '960px' },
-  { label: 'Full', value: 'none' },
+  { get label() { return tr('settings.narrow') }, value: '600px' },
+  { get label() { return tr('settings.default') }, value: '740px' },
+  { get label() { return tr('settings.wide') }, value: '960px' },
+  { get label() { return tr('settings.full') }, value: 'none' },
 ]
 
 const LINE_HEIGHT_OPTIONS = [
-  { label: 'Compact', value: '1.4' },
-  { label: 'Default', value: '1.7' },
-  { label: 'Relaxed', value: '2.0' },
-  { label: 'Double', value: '2.4' },
+  { get label() { return tr('settings.compact') }, value: '1.4' },
+  { get label() { return tr('settings.default') }, value: '1.7' },
+  { get label() { return tr('settings.relaxed') }, value: '2.0' },
+  { get label() { return tr('settings.double') }, value: '2.4' },
 ]
 
 // ─── Nav items ────────────────────────────────────────────────────────────────
@@ -76,19 +77,19 @@ const LINE_HEIGHT_OPTIONS = [
 const SHOW_TEAM_SETTINGS = false
 
 const ALL_NAV_ITEMS: Array<{ id: Section; label: string; icon: React.FC<{ className?: string }> }> = [
-  { id: 'themes', label: 'Themes', icon: Palette },
-  { id: 'appearance', label: 'Appearance', icon: Sun },
-  { id: 'interface', label: 'Interface', icon: LayoutDashboard },
-  { id: 'editor', label: 'Editor', icon: Type },
-  { id: 'features', label: 'Features', icon: Sparkles },
-  { id: 'shortcuts', label: 'Shortcuts', icon: Keyboard },
-  { id: 'abbreviations', label: 'Abbreviations', icon: List },
-  { id: 'vault', label: 'Vaults', icon: Folder },
-  { id: 'backup', label: 'Backup', icon: HardDriveDownload },
+  { id: 'themes', get label() { return tr('settings.themes') }, icon: Palette },
+  { id: 'appearance', get label() { return tr('settings.appearance') }, icon: Sun },
+  { id: 'interface', get label() { return tr('settings.interface') }, icon: LayoutDashboard },
+  { id: 'editor', get label() { return tr('settings.editor') }, icon: Type },
+  { id: 'features', get label() { return tr('settings.features') }, icon: Sparkles },
+  { id: 'shortcuts', get label() { return tr('settings.shortcuts') }, icon: Keyboard },
+  { id: 'abbreviations', get label() { return tr('settings.abbreviations') }, icon: List },
+  { id: 'vault', get label() { return tr('settings.vaults') }, icon: Folder },
+  { id: 'backup', get label() { return tr('settings.backup') }, icon: HardDriveDownload },
   { id: 'github', label: 'GitHub', icon: GitBranch },
   { id: 'claude', label: 'Claude', icon: Bot },
-  { id: 'team', label: 'Team', icon: Users },
-  { id: 'about', label: 'About', icon: Info },
+  { id: 'team', get label() { return tr('settings.team') }, icon: Users },
+  { id: 'about', get label() { return tr('settings.about') }, icon: Info },
 ]
 
 const NAV_ITEMS = ALL_NAV_ITEMS.filter(n => n.id !== 'team' || SHOW_TEAM_SETTINGS)
@@ -168,7 +169,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
           className="mb-3 flex items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
         >
           <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
-          Back to app
+          {tr('settings.backToApp')}
         </button>
       )}
       {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
@@ -213,7 +214,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
             <div className="space-y-5" data-guide="themes-grid">
               {/* Dark themes */}
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-3">Dark</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-3">{tr('settings.dark')}</p>
                 <div className="grid grid-cols-4 gap-2">
                   {DARK_THEMES.map(t => (
                     <ThemeCard
@@ -228,7 +229,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
 
               {/* Light themes */}
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-3">Light</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-3">{tr('settings.light')}</p>
                 <div className="grid grid-cols-4 gap-2">
                   {LIGHT_THEMES.map(t => (
                     <ThemeCard
@@ -244,13 +245,13 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
               {/* Custom themes */}
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Custom</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">{tr('settings.custom')}</p>
                   <button
                     onClick={() => setEditingTheme(undefined)}
                     className="flex items-center gap-1 text-[10px] text-accent hover:opacity-80 transition-opacity font-medium"
                   >
                     <Plus className="w-3 h-3" />
-                    New theme
+                    {tr('settings.newTheme')}
                   </button>
                 </div>
                 {customThemes.length === 0 ? (
@@ -262,7 +263,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
                     )}
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    Create your first theme
+                    {tr('settings.createYourFirstTheme')}
                   </button>
                 ) : (
                   <div className="grid grid-cols-4 gap-2">
@@ -289,7 +290,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
                   <div className="flex items-center gap-2 pt-1 text-xs text-muted-foreground">
                     <span className="text-foreground font-medium">{active.label}</span>
                     {builtIn && <><span>·</span><span>{builtIn.description}</span></>}
-                    {custom && <><span>·</span><span>Custom theme</span></>}
+                    {custom && <><span>·</span><span>{tr('settings.customTheme')}</span></>}
                   </div>
                 ) : null
               })()}
@@ -299,7 +300,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
         {/* ── Appearance ── */}
         {section === 'appearance' && (
           <>
-            <SettingRow label="Font family" description="The typeface for the whole app — pick a built-in or any font installed on your system">
+            <SettingRow label={tr('settings.fontFamily')} description={tr('settings.theTypefaceForTheWhole')}>
               <FontPicker
                 value={editorFontFamily}
                 onChange={v => setEditorSettings({ editorFontFamily: v })}
@@ -307,7 +308,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
               />
             </SettingRow>
 
-            <SettingRow label="Mode" description="Choose between dark and light">
+            <SettingRow label={tr('settings.mode')} description={tr('settings.chooseBetweenDarkAndLight')}>
               <div className="flex items-center gap-1 border border-border rounded-lg p-1">
                 <button
                   onClick={() => theme === 'light' && toggleTheme()}
@@ -319,7 +320,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
                   )}
                 >
                   <Moon className="w-3 h-3" />
-                  Dark
+                  {tr('settings.dark')}
                 </button>
                 <button
                   onClick={() => theme === 'dark' && toggleTheme()}
@@ -331,14 +332,14 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
                   )}
                 >
                   <Sun className="w-3 h-3" />
-                  Light
+                  {tr('settings.light')}
                 </button>
               </div>
             </SettingRow>
 
             <SettingRow
-              label="Glass sidebar"
-              description="Show the desktop through the sidebar"
+              label={tr('settings.glassSidebar')}
+              description={tr('settings.showTheDesktopThroughThe')}
             >
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-medium text-tertiary border border-border/60 rounded px-1.5 py-0.5 leading-none">
@@ -349,8 +350,8 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
             </SettingRow>
 
             <SettingRow
-              label="Glass body"
-              description="Show the desktop through the note list and editor"
+              label={tr('settings.glassBody')}
+              description={tr('settings.showTheDesktopThroughThe2')}
             >
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-medium text-tertiary border border-border/60 rounded px-1.5 py-0.5 leading-none">
@@ -362,8 +363,8 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
 
             {(sidebarGlass || bodyGlass) && (
               <SettingRow
-                label="Glass intensity"
-                description="How see-through the glass effect is"
+                label={tr('settings.glassIntensity')}
+                description={tr('settings.howSeeThroughTheGlass')}
               >
                 <div className="flex items-center gap-2 w-40">
                   <input
@@ -391,7 +392,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
         {/* ── Editor ── */}
         {section === 'editor' && (
           <>
-            <SettingRow label="Font size" description="Base size for editor text">
+            <SettingRow label={tr('settings.fontSize')} description={tr('settings.baseSizeForEditorText')}>
               <div className="flex items-center gap-1">
                 {FONT_SIZE_OPTIONS.map(o => (
                   <button
@@ -410,7 +411,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
               </div>
             </SettingRow>
 
-            <SettingRow label="Line height" description="Spacing between lines of text">
+            <SettingRow label={tr('settings.lineHeight')} description={tr('settings.spacingBetweenLinesOfText')}>
               <div className="flex items-center gap-1">
                 {LINE_HEIGHT_OPTIONS.map(o => (
                   <button
@@ -429,7 +430,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
               </div>
             </SettingRow>
 
-            <SettingRow label="Editor width" description="How wide the note column is — the space on either side of the text">
+            <SettingRow label={tr('settings.editorWidth')} description={tr('settings.howWideTheNoteColumn')}>
               <div className="flex items-center gap-1">
                 {EDITOR_WIDTH_OPTIONS.map(o => (
                   <button
@@ -448,12 +449,12 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
               </div>
             </SettingRow>
 
-            <SettingRow label="Formatting toolbar" description="The floating bar of formatting buttons in the editor — also toggled from its ⋯ menu or the shortcut">
+            <SettingRow label={tr('settings.formattingToolbar')} description={tr('settings.theFloatingBarOfFormatting')}>
               <ToggleSwitch checked={toolbarVisible} onChange={setToolbarVisible} />
             </SettingRow>
 
             {toolbarVisible && (
-              <SettingRow label="Toolbar position" description="Which edge of the editor the formatting bar floats on">
+              <SettingRow label={tr('settings.toolbarPosition')} description={tr('settings.whichEdgeOfTheEditor')}>
                 <div className="flex items-center gap-1">
                   {TOOLBAR_POSITIONS.map(p => (
                     <button
@@ -473,13 +474,13 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
               </SettingRow>
             )}
 
-            <SettingRow label="Vim mode" description="Edit notes with Vim keybindings (modal editing, motions, : commands)">
+            <SettingRow label={tr('settings.vimMode')} description={tr('settings.editNotesWithVimKeybindings')}>
               <ToggleSwitch checked={vimModeEnabled} onChange={setVimModeEnabled} />
             </SettingRow>
 
             <SettingRow
-              label="Default note mode"
-              description="Normal is the single-pane WYSIWYG editor. Markdown shows raw source and preview side by side. Applies to notes with no per-note override."
+              label={tr('settings.defaultNoteMode')}
+              description={tr('settings.normalIsTheSinglePane')}
             >
               <div className="flex items-center gap-1 border border-border rounded-lg p-1">
                 {(['normal', 'markdown'] as const).map(mode => (
@@ -501,7 +502,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
 
             {/* Preview */}
             <div className="rounded-lg border border-border bg-background p-4">
-              <p className="text-[10px] uppercase tracking-wider text-tertiary mb-3">Preview</p>
+              <p className="text-[10px] uppercase tracking-wider text-tertiary mb-3">{tr('settings.preview')}</p>
               <p
                 style={{
                   fontFamily: editorFontFamily,
@@ -510,8 +511,8 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
                 }}
                 className="text-foreground"
               >
-                The quick brown fox jumps over the lazy dog.{' '}
-                <span className="text-muted-foreground">Writing feels effortless when the editor feels right.</span>
+                {tr('settings.theQuickBrownFoxJumps')}{' '}
+                <span className="text-muted-foreground">{tr('settings.writingFeelsEffortlessWhenThe')}</span>
               </p>
             </div>
           </>
@@ -522,32 +523,32 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
           <>
             <SettingRow
               guide="feature-canvas"
-              label="Canvas"
-              description="Freehand drawing and diagramming — add a Draw page to the sidebar"
+              label={tr('settings.canvas')}
+              description={tr('settings.freehandDrawingAndDiagrammingAdd')}
             >
               <ToggleSwitch checked={canvasEnabled} onChange={setCanvasEnabled} />
             </SettingRow>
 
             <SettingRow
               guide="feature-brainstorm"
-              label="Brainstorm"
-              description="Private outliner for ideas — add a Brainstorm page to the sidebar and the /brainstorm embed"
+              label={tr('settings.brainstorm')}
+              description={tr('settings.privateOutlinerForIdeasAdd')}
             >
               <ToggleSwitch checked={brainstormEnabled} onChange={setBrainstormEnabled} />
             </SettingRow>
 
             <SettingRow
               guide="feature-calendar"
-              label="Calendar"
-              description="Private weekly planner — add a Calendar page to the sidebar to plan your week"
+              label={tr('settings.calendar')}
+              description={tr('settings.privateWeeklyPlannerAddA')}
             >
               <ToggleSwitch checked={calendarEnabled} onChange={setCalendarEnabled} />
             </SettingRow>
 
             <SettingRow
               guide="feature-companion"
-              label="Companion"
-              description="A small creature in the corner. Click it and ask where something is, and it shows you. Stays quiet otherwise."
+              label={tr('settings.companion')}
+              description={tr('settings.aSmallCreatureInThe')}
             >
               <ToggleSwitch checked={companionEnabled} onChange={setCompanionEnabled} />
             </SettingRow>
@@ -556,11 +557,11 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
 
             {canvasEnabled && (
               <SettingRow
-                label="Canvas storage"
+                label={tr('settings.canvasStorage')}
                 description={
                   canvasLinkedVaultPath
-                    ? `Linked to ${canvasLinkedVaultPath.split('/').pop()} — drawings are stored in that vault`
-                    : 'Not linked to a vault — drawings are stored globally and stay the same across every vault'
+                    ? tr('settings.linkedToDrawingsAreStored', { pop: canvasLinkedVaultPath.split('/').pop() ?? '' })
+                    : tr('settings.notLinkedToAVault')
                 }
               >
                 {canvasLinkedVaultPath ? (
@@ -568,14 +569,14 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
                     onClick={() => setCanvasLinkedVaultPath(null)}
                     className="text-xs px-2.5 py-1.5 rounded-md border border-border text-muted-foreground hover:text-foreground hover:border-foreground transition-colors"
                   >
-                    Unlink
+                    {tr('settings.unlink')}
                   </button>
                 ) : (
                   <button
                     onClick={handleLinkCanvasVault}
                     className="text-xs px-2.5 py-1.5 rounded-md border border-border text-muted-foreground hover:text-foreground hover:border-foreground transition-colors"
                   >
-                    Link to a vault…
+                    {tr('settings.linkToAVault')}
                   </button>
                 )}
               </SettingRow>
@@ -633,15 +634,15 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
             </div>
 
             <div className="space-y-2 text-xs text-muted-foreground leading-relaxed">
-              <p>A calm, focused writing environment built on Tauri and CodeMirror.</p>
-              <p>Your notes live as plain Markdown files in a folder you own — no cloud sync, no lock-in.</p>
+              <p>{tr('settings.aCalmFocusedWritingEnvironment')}</p>
+              <p>{tr('settings.yourNotesLiveAsPlain')}</p>
             </div>
 
             {dataFolder && (
               <div data-testid="portable-info" className="rounded-lg border border-border bg-surface px-3 py-2.5 text-xs">
-                <p className="font-medium text-foreground">Portable mode</p>
+                <p className="font-medium text-foreground">{tr('settings.portableMode')}</p>
                 <p className="mt-0.5 text-muted-foreground">
-                  Settings and data stay in this folder, so you can move or delete the app without leaving anything behind:
+                  {tr('settings.settingsAndDataStayIn')}
                 </p>
                 <p className="mt-1 break-all font-mono text-[11px] text-foreground">{dataFolder}</p>
                 <button
@@ -650,13 +651,13 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
                   }}
                   className="mt-2 rounded-md border border-border px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-background"
                 >
-                  Show data folder
+                  {tr('settings.showDataFolder')}
                 </button>
               </div>
             )}
 
-            <AboutLink label="Built with Tauri v2" href="https://tauri.app" />
-            <AboutLink label="Editor powered by CodeMirror 6" href="https://codemirror.net" />
+            <AboutLink label={tr('settings.builtWithTauriV2')} href="https://tauri.app" />
+            <AboutLink label={tr('settings.editorPoweredByCodemirror6')} href="https://codemirror.net" />
           </div>
         )}
 
@@ -836,7 +837,7 @@ function ShortcutsSection() {
               : 'border-border text-foreground hover:border-accent/50',
           )}
         >
-          {recording ? 'Press keys…' : formatCombo(combo)}
+          {recording ? tr('settings.pressKeys') : formatCombo(combo)}
         </button>
       </div>
     )
@@ -845,7 +846,7 @@ function ShortcutsSection() {
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between mb-2">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">In-app shortcuts</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">{tr('settings.inAppShortcuts')}</p>
         <button
           onClick={() => {
             resetShortcuts(); setRecordingId(null); setError(null)
@@ -855,7 +856,7 @@ function ShortcutsSection() {
           className="flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors"
         >
           <RotateCcw className="w-3 h-3" />
-          Reset to defaults
+          {tr('settings.resetToDefaults')}
         </button>
       </div>
 
@@ -863,7 +864,7 @@ function ShortcutsSection() {
         {SHORTCUT_DEFS.map(renderRow)}
       </div>
 
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary pt-4 pb-1">Global shortcuts</p>
+      <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary pt-4 pb-1">{tr('settings.globalShortcuts')}</p>
       <div className="rounded-lg border border-border divide-y divide-border overflow-hidden">
         {GLOBAL_SHORTCUT_DEFS.map(renderRow)}
       </div>
@@ -876,7 +877,7 @@ function ShortcutsSection() {
       )}
 
       {recordingId && !error && (
-        <p className="text-[10px] text-tertiary pt-1">Press a key combination, or Escape to cancel.</p>
+        <p className="text-[10px] text-tertiary pt-1">{tr('settings.pressAKeyCombinationOr')}</p>
       )}
     </div>
   )
@@ -953,8 +954,8 @@ function AbbreviationsSection() {
   return (
     <div className="space-y-5">
       <SettingRow
-        label="Trigger character"
-        description="The prefix that activates abbreviation completion"
+        label={tr('settings.triggerCharacter')}
+        description={tr('settings.thePrefixThatActivatesAbbreviation')}
       >
         <select
           value={triggerDraft}
@@ -968,7 +969,7 @@ function AbbreviationsSection() {
       </SettingRow>
 
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-2">Built-in</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-2">{tr('settings.builtIn')}</p>
         <div className="rounded-lg border border-border divide-y divide-border overflow-hidden text-xs">
           {['today', 'tomorrow', 'nextweek', 'nextmonth', 'now'].map(k => (
             <div key={k} className="flex items-center gap-3 px-3 py-2">
@@ -982,11 +983,11 @@ function AbbreviationsSection() {
 
       <div>
         <div className="flex items-center justify-between mb-2">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Custom</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">{tr('settings.custom')}</p>
         </div>
 
         {items.length === 0 ? (
-          <p className="text-xs text-muted-foreground py-4 text-center">No custom abbreviations yet.</p>
+          <p className="text-xs text-muted-foreground py-4 text-center">{tr('settings.noCustomAbbreviationsYet')}</p>
         ) : (
           <div className="rounded-lg border border-border divide-y divide-border overflow-hidden text-xs mb-3">
             {items.map(i => (
@@ -1016,7 +1017,7 @@ function AbbreviationsSection() {
                 if (e.key === 'Enter') editingKey ? submitEdit() : add()
                 if (e.key === 'Escape') cancelEdit()
               }}
-              placeholder="e.g. eod"
+              placeholder={tr('settings.eGEod')}
               className="flex-1 max-w-[120px] px-2.5 py-1.5 rounded-md text-xs bg-surface border border-border text-foreground placeholder:text-tertiary focus:outline-none focus:border-accent/50 transition-colors font-mono"
             />
             <input
@@ -1027,7 +1028,7 @@ function AbbreviationsSection() {
                 if (e.key === 'Enter') editingKey ? submitEdit() : add()
                 if (e.key === 'Escape') cancelEdit()
               }}
-              placeholder="end of day"
+              placeholder={tr('settings.endOfDay')}
               className="flex-1 px-2.5 py-1.5 rounded-md text-xs bg-surface border border-border text-foreground placeholder:text-tertiary focus:outline-none focus:border-accent/50 transition-colors"
               autoFocus
             />
@@ -1036,13 +1037,13 @@ function AbbreviationsSection() {
               disabled={!editingKey && !newKey.trim()}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium text-accent hover:opacity-80 transition-opacity disabled:opacity-30 disabled:pointer-events-none"
             >
-              {editingKey ? 'Update' : <><Plus className="w-3 h-3" /> Add</>}
+              {editingKey ? tr('settings.update') : <><Plus className="w-3 h-3" />{' '} {tr('settings.add')}</>}
             </button>
             <button
               onClick={cancelEdit}
               className="px-2.5 py-1.5 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
-              Cancel
+              {tr('settings.cancel')}
             </button>
           </div>
         )}
@@ -1052,7 +1053,7 @@ function AbbreviationsSection() {
             onClick={() => setShowAdd(true)}
             className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
-            <Plus className="w-3 h-3" /> Add abbreviation
+            <Plus className="w-3 h-3" />{' '} {tr('settings.addAbbreviation')}
           </button>
         )}
       </div>
@@ -1060,10 +1061,10 @@ function AbbreviationsSection() {
       {dirty && (
         <div className="flex items-center gap-2 pt-2 border-t border-border">
           <button onClick={save} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-accent text-white hover:opacity-90 transition-opacity">
-            Save
+            {tr('settings.save')}
           </button>
           <button onClick={resetLocal} className="px-3 py-1.5 rounded-lg text-xs font-medium border border-border text-muted-foreground hover:text-foreground transition-colors">
-            Reset
+            {tr('settings.reset')}
           </button>
         </div>
       )}
@@ -1132,7 +1133,7 @@ function VaultSection() {
 
       {/* Active vault */}
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-2">Active</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-2">{tr('settings.active')}</p>
         <div className={cn(
           'flex items-center gap-3 px-3 py-3 rounded-lg',
           'bg-accent/8 border border-accent/20',
@@ -1146,14 +1147,14 @@ function VaultSection() {
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             <div className="w-1.5 h-1.5 rounded-full bg-green-500" />
-            <span className="text-[10px] text-muted-foreground">Open</span>
+            <span className="text-[10px] text-muted-foreground">{tr('settings.open')}</span>
           </div>
         </div>
       </div>
 
       {/* Team sharing */}
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-2">Team</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-2">{tr('settings.team')}</p>
         {sharedVault ? (
           <button
             onClick={() => { appActions.openShareVault() }}
@@ -1165,14 +1166,14 @@ function VaultSection() {
             <Users className={cn('w-3.5 h-3.5 shrink-0', syncStatus === 'error' ? 'text-red-400' : 'text-green-400')} />
             <span className="flex-1 text-xs text-foreground">
               {syncProgress !== null
-                ? `Downloading… ${syncProgress} changes applied`
-                : syncStatus === 'syncing' ? 'Syncing…'
-                : syncStatus === 'offline' ? 'Offline — changes sync when you reconnect'
-                : syncStatus === 'error' ? 'Sync error — will retry'
-                : 'Synced with your team'}
+                ? tr('settings.downloadingChangesApplied', { syncProgress })
+                : syncStatus === 'syncing' ? tr('settings.syncing')
+                : syncStatus === 'offline' ? tr('settings.offlineChangesSyncWhenYou')
+                : syncStatus === 'error' ? tr('settings.syncErrorWillRetry')
+                : tr('settings.syncedWithYourTeam')}
             </span>
             <span className="text-[10px] text-muted-foreground shrink-0">
-              {sharedVault.role === 'owner' ? 'Owner' : sharedVault.role === 'editor' ? 'Can edit' : 'Can view'} · Manage
+              {sharedVault.role === 'owner' ? tr('settings.owner') : sharedVault.role === 'editor' ? tr('settings.canEdit') : tr('settings.canView')} · Manage
             </span>
           </button>
         ) : (
@@ -1181,14 +1182,14 @@ function VaultSection() {
               onClick={() => { appActions.openShareVault() }}
               className="px-3 py-1.5 rounded-lg text-xs font-medium bg-accent text-white hover:opacity-90 transition-colors"
             >
-              Share vault
+              {tr('settings.shareVault')}
             </button>
             <span className="text-border text-xs">·</span>
             <button
               onClick={() => { appActions.openJoinVault() }}
               className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
             >
-              Join a shared vault
+              {tr('settings.joinASharedVault')}
             </button>
           </div>
         )}
@@ -1197,21 +1198,21 @@ function VaultSection() {
       {/* Other vaults */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Other vaults</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">{tr('settings.otherVaults')}</p>
           <div className="flex items-center gap-2">
             <button
               onClick={handleNewVault}
               className="flex items-center gap-1 text-[10px] font-medium text-accent hover:opacity-75 transition-opacity"
             >
               <Plus className="w-3 h-3" />
-              New vault
+              {tr('settings.newVault')}
             </button>
             <span className="text-border text-xs">·</span>
             <button
               onClick={handleOpenFolder}
               className="text-[10px] text-muted-foreground hover:text-foreground transition-colors"
             >
-              Open folder
+              {tr('settings.openFolder')}
             </button>
           </div>
         </div>
@@ -1226,9 +1227,9 @@ function VaultSection() {
             )}
           >
             <FolderOpen className="w-6 h-6" />
-            <span className="text-xs font-medium">No other vaults yet</span>
+            <span className="text-xs font-medium">{tr('settings.noOtherVaultsYet')}</span>
             <span className="text-[11px] text-tertiary">
-              Create a new vault or open a folder you already use
+              {tr('settings.createANewVaultOr')}
             </span>
           </button>
         ) : (
@@ -1259,12 +1260,12 @@ function VaultSection() {
                     'border-border hover:border-accent hover:text-accent text-muted-foreground',
                   )}
                 >
-                  {switching === vault.path ? 'Switching…' : 'Switch'}
+                  {switching === vault.path ? tr('settings.switching') : tr('settings.switch')}
                 </button>
                 <button
                   onClick={e => handleRemove(e, vault.path)}
                   className="shrink-0 text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100 transition-all p-0.5 rounded"
-                  title="Remove from list"
+                  title={tr('settings.removeFromList')}
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -1320,18 +1321,17 @@ function ClaudeSection() {
   return (
     <div className="space-y-5">
       <p className="text-xs text-muted-foreground">
-        Let Claude Desktop read, search and write the notes in your open vault, and manage your calendar. inkwell adds itself to
-        Claude Desktop's config and Claude starts a local server on demand — nothing leaves your machine.
+        {tr('settings.letClaudeDesktopReadSearch')}
       </p>
 
       <SettingRow
-        label="Connect to Claude Desktop"
+        label={tr('settings.connectToClaudeDesktop')}
         description={
           status && !status.installed
-            ? 'Claude Desktop was not found on this computer.'
+            ? tr('settings.claudeDesktopWasNotFound')
             : connected
-              ? 'Connected. Restart Claude Desktop if it was already running.'
-              : 'Adds an "inkwell" server to Claude Desktop.'
+              ? tr('settings.connectedRestartClaudeDesktopIf')
+              : tr('settings.addsAnInkwellServerTo')
         }
       >
         <div className={cn(busy && 'opacity-50 pointer-events-none')} data-guide="claude-connect">
@@ -1348,13 +1348,13 @@ function ClaudeSection() {
 
       {status?.configPath && (
         <div className="space-y-1">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Config file</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">{tr('settings.configFile')}</p>
           <p className="text-xs text-muted-foreground font-mono break-all">{status.configPath}</p>
         </div>
       )}
 
       <div className="space-y-1">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Tools Claude gets</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">{tr('settings.toolsClaudeGets')}</p>
         <p className="text-xs text-muted-foreground font-mono">
           get_vault_info, list_notes, read_note, create_note, update_note, move_note, search_notes,
           list_calendar_events, create_calendar_event, update_calendar_event, delete_calendar_event
@@ -1388,9 +1388,9 @@ function GitBranchSection() {
       setGithubOwner(owner.trim())
       const result = await listRepos(10)
       setRepos(result)
-      setStatus({ ok: true, msg: `Connected — ${result.length} repos found.` })
+      setStatus({ ok: true, msg: tr('settings.connectedReposFound', { count: result.length }) })
     } catch (e) {
-      setStatus({ ok: false, msg: e instanceof Error ? e.message : 'Connection failed.' })
+      setStatus({ ok: false, msg: e instanceof Error ? e.message : tr('settings.connectionFailed') })
     } finally {
       setTesting(false)
     }
@@ -1402,7 +1402,7 @@ function GitBranchSection() {
       {/* Token */}
       <div className="space-y-1.5">
         <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary flex items-center gap-1.5">
-          Personal Access Token
+          {tr('settings.personalAccessToken')}
           <a
             href="https://github.com/settings/tokens/new?scopes=repo&description=inkwell"
             target="_blank"
@@ -1410,7 +1410,7 @@ function GitBranchSection() {
             className="text-accent hover:underline flex items-center gap-0.5"
           >
             <ExternalLink className="w-2.5 h-2.5" />
-            Classic PAT (recommended)
+            {tr('settings.classicPatRecommended')}
           </a>
           <span className="text-border">·</span>
           <a
@@ -1420,7 +1420,7 @@ function GitBranchSection() {
             className="text-muted-foreground hover:text-foreground hover:underline flex items-center gap-0.5"
           >
             <ExternalLink className="w-2.5 h-2.5" />
-            Fine-grained
+            {tr('settings.fineGrained')}
           </a>
         </label>
         <div className="relative">
@@ -1445,7 +1445,7 @@ function GitBranchSection() {
         </div>
         <p className="text-[10px] text-tertiary">
           Classic PAT: enable <code className="bg-surface px-1 py-0.5 rounded">repo</code> scope.{' '}
-          Fine-grained PAT: set <code className="bg-surface px-1 py-0.5 rounded">Contents → Read and write</code> under Repository permissions.
+          Fine-grained PAT: set <code className="bg-surface px-1 py-0.5 rounded">{tr('settings.contentsReadAndWrite')}</code> under Repository permissions.
           Stored locally, never synced.
         </p>
       </div>
@@ -1453,7 +1453,7 @@ function GitBranchSection() {
       {/* Default owner */}
       <div className="space-y-1.5">
         <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">
-          Default Owner / Username
+          {tr('settings.defaultOwnerUsername')}
         </label>
         <input
           type="text"
@@ -1466,7 +1466,7 @@ function GitBranchSection() {
             'focus:outline-none focus:border-accent/50 transition-colors',
           )}
         />
-        <p className="text-[10px] text-tertiary">Used when no owner is specified during sync.</p>
+        <p className="text-[10px] text-tertiary">{tr('settings.usedWhenNoOwnerIs')}</p>
       </div>
 
       {/* Actions */}
@@ -1478,7 +1478,7 @@ function GitBranchSection() {
             'bg-accent text-white hover:opacity-90',
           )}
         >
-          Save
+          {tr('settings.save')}
         </button>
         <button
           onClick={handleTest}
@@ -1489,7 +1489,7 @@ function GitBranchSection() {
             (testing || !token.trim()) && 'opacity-40 pointer-events-none',
           )}
         >
-          {testing ? 'Testing…' : 'Test connection'}
+          {testing ? tr('settings.testing') : tr('settings.testConnection')}
         </button>
         {status && (
           <span className={cn('text-xs', status.ok ? 'text-green-400' : 'text-red-400')}>
@@ -1501,7 +1501,7 @@ function GitBranchSection() {
       {/* Repo list preview */}
       {repos.length > 0 && (
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-2">Your repositories</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-2">{tr('settings.yourRepositories')}</p>
           <div className="rounded-lg border border-border overflow-hidden">
             {repos.map((repo, i) => (
               <div
@@ -1581,9 +1581,9 @@ function SyncSection() {
 
   const statusLabel: Record<typeof gitSyncStatus, string> = {
     idle: 'Idle',
-    syncing: 'Syncing…',
-    dirty: 'Changes pending',
-    conflict: 'Merge conflict — resolve manually',
+    syncing: tr('settings.syncing'),
+    dirty: tr('settings.changesPending'),
+    conflict: tr('settings.mergeConflictResolveManually'),
     error: gitSyncError ?? 'Error',
   }
   const statusColor: Record<typeof gitSyncStatus, string> = {
@@ -1595,21 +1595,21 @@ function SyncSection() {
   }
 
   if (!vaultPath) {
-    return <p className="text-xs text-muted-foreground">Open a vault to configure sync.</p>
+    return <p className="text-xs text-muted-foreground">{tr('settings.openAVaultToConfigure')}</p>
   }
 
   return (
     <div className="space-y-5">
       <SettingRow
-        label="Git Sync"
-        description="Sync this whole vault through your own git remote — any host, no inkwell account"
+        label={tr('settings.gitSync')}
+        description={tr('settings.syncThisWholeVaultThrough')}
       >
         <ToggleSwitch checked={gitSyncEnabled} onChange={handleToggle} />
       </SettingRow>
 
       <div className="space-y-1.5">
         <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">
-          Remote URL {!gitSyncEnabled && '(optional)'}
+          Remote URL {!gitSyncEnabled && tr('settings.optional')}
         </label>
         <div className="flex items-center gap-1.5">
           <input
@@ -1634,14 +1634,14 @@ function SyncSection() {
                 (savingRemote || !remoteUrl.trim()) && 'opacity-40 pointer-events-none',
               )}
             >
-              {savingRemote ? 'Saving…' : 'Save'}
+              {savingRemote ? tr('settings.saving') : tr('settings.save')}
             </button>
           )}
         </div>
         <p className="text-[10px] text-tertiary">
           {gitSyncEnabled
-            ? 'Add or fix the remote at any time — useful if the repo was initialized before a remote was set.'
-            : 'Leave blank to init a local-only repo (commits, no remote) and add one later.'}
+            ? tr('settings.addOrFixTheRemote')
+            : tr('settings.leaveBlankToInitA')}
           {' '}Auth uses your system git/SSH config — inkwell stores nothing here.
         </p>
       </div>
@@ -1649,8 +1649,8 @@ function SyncSection() {
       {gitSyncEnabled && (
         <>
           <SettingRow
-            label="Auto-commit on save"
-            description="Commit (not push) a few seconds after edits settle"
+            label={tr('settings.autoCommitOnSave')}
+            description={tr('settings.commitNotPushAFew')}
           >
             <ToggleSwitch checked={gitAutoCommit} onChange={setGitAutoCommit} />
           </SettingRow>
@@ -1665,7 +1665,7 @@ function SyncSection() {
                 gitSyncStatus === 'syncing' && 'opacity-40 pointer-events-none',
               )}
             >
-              {gitSyncStatus === 'syncing' ? 'Syncing…' : 'Sync Now'}
+              {gitSyncStatus === 'syncing' ? tr('settings.syncing') : tr('settings.syncNow')}
             </button>
             <span className="flex items-center gap-1.5 text-xs">
               <span className={cn('w-1.5 h-1.5 rounded-full', statusColor[gitSyncStatus])} />
@@ -1675,14 +1675,13 @@ function SyncSection() {
 
           <p className="text-[10px] text-tertiary">
             {lastSyncedAt
-              ? `Last synced ${lastSyncedAt.toLocaleString()}`
-              : 'Not synced yet.'}
+              ? tr('settings.lastSynced', { toLocaleString0: lastSyncedAt.toLocaleString() })
+              : tr('settings.notSyncedYet')}
           </p>
 
           {gitSyncStatus === 'conflict' && (
             <p className="text-[11px] text-amber-500 leading-relaxed">
-              The last pull left a merge conflict. Resolve it in the vault folder with your
-              usual git tools, then Sync Now again.
+              {tr('settings.theLastPullLeftA')}
             </p>
           )}
         </>
@@ -1727,7 +1726,7 @@ function TeamSection() {
         setSession(s)
         if (s) return loadTeams(s)
       })
-      .catch(e => setStatus({ ok: false, msg: e instanceof Error ? e.message : 'Failed to load session.' }))
+      .catch(e => setStatus({ ok: false, msg: e instanceof Error ? e.message : tr('settings.failedToLoadSession') }))
       .finally(() => setCheckingSession(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -1760,7 +1759,7 @@ function TeamSection() {
       setTeams(ts => [...ts, team])
       await selectTeam(team)
     } catch (e) {
-      setStatus({ ok: false, msg: e instanceof Error ? e.message : 'Failed to create team.' })
+      setStatus({ ok: false, msg: e instanceof Error ? e.message : tr('settings.failedToCreateTeam') })
     } finally {
       setBusy(false)
     }
@@ -1776,7 +1775,7 @@ function TeamSection() {
       setInviteEmail('')
       setStatus({ ok: true, msg: 'Invited.' })
     } catch (e) {
-      setStatus({ ok: false, msg: e instanceof Error ? e.message : 'Failed to invite member.' })
+      setStatus({ ok: false, msg: e instanceof Error ? e.message : tr('settings.failedToInviteMember') })
     } finally {
       setBusy(false)
     }
@@ -1788,27 +1787,27 @@ function TeamSection() {
       await removeMember(memberId)
       setMembers(m => m.map(x => x.id === memberId ? { ...x, status: 'removed' } : x))
     } catch (e) {
-      setStatus({ ok: false, msg: e instanceof Error ? e.message : 'Failed to remove member.' })
+      setStatus({ ok: false, msg: e instanceof Error ? e.message : tr('settings.failedToRemoveMember') })
     } finally {
       setBusy(false)
     }
   }
 
   if (checkingSession) {
-    return <p className="text-xs text-muted-foreground">Loading…</p>
+    return <p className="text-xs text-muted-foreground">{tr('settings.loading')}</p>
   }
 
   if (!session) {
     return (
       <div className="space-y-3">
         <p className="text-xs text-muted-foreground">
-          Sign in to create a team and share a vault with collaborators.
+          {tr('settings.signInToCreateA')}
         </p>
         <button
           onClick={() => setShowSignIn(true)}
           className="px-3 py-1.5 rounded-lg text-xs font-medium bg-accent text-white hover:opacity-90 transition-colors"
         >
-          Sign in
+          {tr('settings.signIn')}
         </button>
         <SignInDialog open={showSignIn} onClose={() => setShowSignIn(false)} onSignedIn={handleSignedIn} />
       </div>
@@ -1824,14 +1823,14 @@ function TeamSection() {
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-xs font-semibold text-foreground truncate">{session.user.email}</p>
-          <p className="text-[10px] text-muted-foreground truncate mt-0.5">Signed in</p>
+          <p className="text-[10px] text-muted-foreground truncate mt-0.5">{tr('settings.signedIn')}</p>
         </div>
         <button
           onClick={handleSignOut}
           className="flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors shrink-0"
         >
           <LogOut className="w-3 h-3" />
-          Sign out
+          {tr('settings.signOut')}
         </button>
       </div>
 
@@ -1839,14 +1838,14 @@ function TeamSection() {
       {!activeTeam || (creatingTeam && !atTeamLimit) ? (
         <div className="space-y-1.5">
           <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">
-            Create a team
+            {tr('settings.createATeam')}
           </label>
           <div className="flex items-center gap-2">
             <input
               type="text"
               value={newTeamName}
               onChange={e => setNewTeamName(e.target.value)}
-              placeholder="Team name"
+              placeholder={tr('settings.teamName')}
               className={cn(
                 'flex-1 px-3 py-2 rounded-lg text-xs bg-surface border border-border',
                 'text-foreground placeholder:text-tertiary',
@@ -1858,16 +1857,15 @@ function TeamSection() {
               disabled={busy || !newTeamName.trim()}
               className="px-3 py-2 rounded-lg text-xs font-medium bg-accent text-white hover:opacity-90 transition-colors disabled:opacity-40"
             >
-              Create
+              {tr('settings.create')}
             </button>
           </div>
           <p className="text-[10px] text-tertiary">
-            A team is a group you can share vaults with in one step. You can also share a vault
-            with individual people from its Share dialog.
+            {tr('settings.aTeamIsAGroup')}
           </p>
           {activeTeam && (
             <button onClick={() => setCreatingTeam(false)} className="text-[11px] text-muted-foreground hover:text-foreground">
-              Cancel
+              {tr('settings.cancel')}
             </button>
           )}
         </div>
@@ -1875,14 +1873,14 @@ function TeamSection() {
         <>
           <div>
             <div className="flex items-center justify-between mb-2">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Team</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">{tr('settings.team')}</p>
               {!atTeamLimit && (
                 <button
                   onClick={() => setCreatingTeam(true)}
                   className="flex items-center gap-1 text-[10px] font-medium text-accent hover:opacity-75 transition-opacity"
                 >
                   <Plus className="w-3 h-3" />
-                  New team
+                  {tr('settings.newTeam')}
                 </button>
               )}
             </div>
@@ -1913,7 +1911,7 @@ function TeamSection() {
 
           <div className="space-y-1.5">
             <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">
-              Invite a member
+              {tr('settings.inviteAMember')}
             </label>
             <div className="flex items-center gap-2">
               <input
@@ -1932,18 +1930,18 @@ function TeamSection() {
                 disabled={busy || !inviteEmail.trim()}
                 className="px-3 py-2 rounded-lg text-xs font-medium bg-accent text-white hover:opacity-90 transition-colors disabled:opacity-40"
               >
-                Invite
+                {tr('settings.invite')}
               </button>
             </div>
             <p className="text-[10px] text-tertiary">
-              They'll see this team automatically once they sign up or sign in with that email.
+              {tr('settings.theyllSeeThisTeamAutomatically')}
             </p>
           </div>
 
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-2">Members</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-2">{tr('settings.members')}</p>
             {members.length === 0 ? (
-              <p className="text-xs text-muted-foreground">No members yet.</p>
+              <p className="text-xs text-muted-foreground">{tr('settings.noMembersYet')}</p>
             ) : (
               <div className="rounded-lg border border-border overflow-hidden">
                 {members.map((m, i) => (
@@ -1967,7 +1965,7 @@ function TeamSection() {
                       <button
                         onClick={() => handleRemove(m.id)}
                         className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
-                        title="Remove from team"
+                        title={tr('settings.removeFromTeam')}
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -2045,14 +2043,14 @@ function CustomThemeCard({
         <button
           onClick={e => { e.stopPropagation(); onEdit() }}
           className="w-5 h-5 rounded flex items-center justify-center bg-black/50 text-white hover:bg-black/70 transition-colors"
-          title="Edit"
+          title={tr('settings.edit')}
         >
           <Pencil className="w-2.5 h-2.5" />
         </button>
         <button
           onClick={e => { e.stopPropagation(); onDelete() }}
           className="w-5 h-5 rounded flex items-center justify-center bg-black/50 text-white hover:bg-red-600 transition-colors"
-          title="Delete"
+          title={tr('settings.delete')}
         >
           <Trash2 className="w-2.5 h-2.5" />
         </button>
@@ -2085,17 +2083,17 @@ function MacCalendarSync() {
   return (
     <div className="space-y-3 pl-3 border-l border-border">
       <SettingRow
-        label="macOS Calendar"
+        label={tr('settings.macosCalendar')}
         description={macCalendar.enabled
-          ? 'Synced with your Mac\'s calendars. Use the Sync button at the top of the Calendar to refresh. Events you create in inkwell go to an “Inkwell” calendar.'
-          : 'Not connected. Click Sync at the top of the Calendar page to connect and choose calendars.'}
+          ? tr('settings.syncedWithYourMacsCalendars')
+          : tr('settings.notConnectedClickSyncAt')}
       >
         {macCalendar.enabled && (
           <button
             onClick={() => setMacCalendarEnabled(false)}
             className="text-xs px-2.5 py-1.5 rounded-md border border-border text-muted-foreground hover:text-foreground hover:border-foreground transition-colors"
           >
-            Disconnect
+            {tr('settings.disconnect')}
           </button>
         )}
       </SettingRow>
@@ -2110,7 +2108,7 @@ function MacCalendarSync() {
       {macCalendar.enabled && (
         <>
           <div className="space-y-2">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Calendars to show</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">{tr('settings.calendarsToShow')}</p>
             {Object.entries(bySource).map(([source, cals]) => (
               <div key={source} className="space-y-1">
                 <p className="text-[11px] text-muted-foreground">{source}</p>
@@ -2119,7 +2117,7 @@ function MacCalendarSync() {
                     <input type="checkbox" checked={!hidden.has(c.id)} onChange={() => flip(c.id)} className="accent-[hsl(var(--accent))]" />
                     <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: c.color }} />
                     <span className="truncate">{c.title}</span>
-                    {!c.writable && <span className="text-[10px] text-tertiary">read-only</span>}
+                    {!c.writable && <span className="text-[10px] text-tertiary">{tr('settings.readOnly')}</span>}
                   </label>
                 ))}
               </div>
@@ -2133,7 +2131,7 @@ function MacCalendarSync() {
               className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-md border border-border text-muted-foreground hover:text-foreground hover:border-foreground transition-colors disabled:opacity-50"
             >
               <RefreshCw className={cn('w-3 h-3', macCalendarSyncing && 'animate-spin')} />
-              Sync now
+              {tr('settings.syncNow2')}
             </button>
             {macCalendarLastSync && (
               <span className="text-[11px] text-tertiary">
@@ -2142,7 +2140,7 @@ function MacCalendarSync() {
             )}
           </div>
           <p className="text-[11px] text-tertiary">
-            Repeating events are shown but can only be changed in Calendar. If both sides change an event, Calendar wins.
+            {tr('settings.repeatingEventsAreShownBut')}
           </p>
         </>
       )}
@@ -2174,10 +2172,10 @@ export function SettingsButton() {
         'w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs',
         'text-muted-foreground hover:text-foreground hover:bg-surface transition-colors',
       )}
-      title="Settings"
+      title={tr('settings.settings')}
     >
       <Settings className="w-3.5 h-3.5 shrink-0" />
-      <span>Settings</span>
+      <span>{tr('settings.settings')}</span>
     </button>
   )
 }

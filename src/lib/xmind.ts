@@ -1,6 +1,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import type { Brainstorm, BrainstormNode, BrainstormRelation } from '../types'
 import { genId } from './id'
+import { t as tr } from '../i18n'
 
 // XMind (.xmind) import/export. A .xmind file is a zip:
 //   - XMind 2020+ ("Zen"):  content.json (+ metadata.json, manifest.json)
@@ -49,7 +50,7 @@ export function importXmind(bytes: Uint8Array): Imported {
   return {
     brainstorms: sheets.map((s, i) => ({
       id: genId('brainstorm'),
-      title: s.title || s.rootTitle || `Imported map ${i + 1}`,
+      title: s.title || s.rootTitle || tr('xmind.importedMap', { value: i + 1 }),
       createdAt: now,
       updatedAt: now,
       root: s.root,

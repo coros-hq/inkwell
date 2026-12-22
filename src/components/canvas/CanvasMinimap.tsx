@@ -5,6 +5,7 @@ import { adaptShape } from './canvasShared'
 import { shapeBounds } from './canvasTypes'
 import { isFrame } from './canvasFrames'
 import type { Shape, Point } from './canvasTypes'
+import { t as tr } from '../../i18n'
 
 // Overview of the whole board in the bottom-right corner. The parent calls the
 // draw function it receives through `drawRef` at the end of every main render,
@@ -211,7 +212,7 @@ export function CanvasMinimap({ open, raised, onToggle, getView, onCenter, drawR
       />
       <button
         onClick={onToggle}
-        title="Hide minimap (⇧M)"
+        title={tr('canvas.hideMinimap', { key: '⇧M' })}
         className="absolute top-1 right-1 w-5 h-5 flex items-center justify-center rounded-md bg-surface/90 border border-border text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity"
       >
         <X size={11} />

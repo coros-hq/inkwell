@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { X, FileText, LayoutGrid, Search, Link2Off, ChevronRight } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
 import type { LinkedItem } from '../../types'
+import { t } from '../../i18n'
 
 // ─── LinksPanel ───────────────────────────────────────────────────────────────
 
@@ -85,12 +86,12 @@ export function LinksPanel({ noteId, onClose }: LinksPanelProps) {
       <div className="h-10 flex items-center justify-between px-3 border-b border-border shrink-0">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
           <Link2Off className="w-3.5 h-3.5 text-accent" />
-          Links
+          {t('editor.links')}
         </div>
         <button
           onClick={onClose}
           className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
-          title="Close links panel"
+          title={t('editor.closeLinksPanel')}
         >
           <X className="w-3.5 h-3.5" />
         </button>
@@ -111,7 +112,7 @@ export function LinksPanel({ noteId, onClose }: LinksPanelProps) {
                 onKeyDown={e => {
                   if (e.key === 'Escape') { setSearching(false); setQuery('') }
                 }}
-                placeholder="Search notes and boards…"
+                placeholder={t('editor.searchNotesAndBoards')}
                 className="w-full text-xs bg-surface border border-border rounded-md pl-7 pr-3 py-1.5 text-foreground placeholder:text-muted-foreground outline-none focus:border-accent/50 transition-colors"
               />
             </div>
@@ -121,7 +122,7 @@ export function LinksPanel({ noteId, onClose }: LinksPanelProps) {
               className="w-full flex items-center gap-2 text-xs text-muted-foreground border border-dashed border-border rounded-md px-3 py-2 hover:text-accent hover:border-accent/50 transition-colors"
             >
               <Search className="w-3 h-3" />
-              Add link…
+              {t('editor.addLink')}
             </button>
           )}
 
@@ -129,11 +130,11 @@ export function LinksPanel({ noteId, onClose }: LinksPanelProps) {
           {searching && q && (
             <div className="mt-2 bg-surface border border-border rounded-md overflow-hidden">
               {!hasResults && (
-                <p className="text-xs text-muted-foreground px-3 py-2 italic">No results</p>
+                <p className="text-xs text-muted-foreground px-3 py-2 italic">{t('editor.noResults')}</p>
               )}
               {matchingNotes.length > 0 && (
                 <div>
-                  <p className="text-[10px] uppercase tracking-widest text-tertiary px-3 py-1.5 border-b border-border/50">Notes</p>
+                  <p className="text-[10px] uppercase tracking-widest text-tertiary px-3 py-1.5 border-b border-border/50">{t('editor.notes')}</p>
                   {matchingNotes.map(n => (
                     <button
                       key={n.id}
@@ -148,7 +149,7 @@ export function LinksPanel({ noteId, onClose }: LinksPanelProps) {
               )}
               {matchingBoards.length > 0 && (
                 <div>
-                  <p className="text-[10px] uppercase tracking-widest text-tertiary px-3 py-1.5 border-b border-border/50">Boards</p>
+                  <p className="text-[10px] uppercase tracking-widest text-tertiary px-3 py-1.5 border-b border-border/50">{t('editor.boards')}</p>
                   {matchingBoards.map(b => (
                     <button
                       key={b.id}
@@ -168,7 +169,7 @@ export function LinksPanel({ noteId, onClose }: LinksPanelProps) {
         {/* ── Linked notes ──────────────────────────────────────────────────── */}
         {linkedNotes.length > 0 && (
           <div>
-            <p className="text-[10px] uppercase tracking-widest text-tertiary mb-2">Notes</p>
+            <p className="text-[10px] uppercase tracking-widest text-tertiary mb-2">{t('editor.notes')}</p>
             <div className="space-y-1">
               {linkedNotes.map(n => (
                 <div
@@ -186,14 +187,14 @@ export function LinksPanel({ noteId, onClose }: LinksPanelProps) {
                     <button
                       onClick={() => handleOpenNote(n.id)}
                       className="w-5 h-5 flex items-center justify-center rounded text-muted-foreground hover:text-foreground transition-colors"
-                      title="Open note"
+                      title={t('editor.openNote')}
                     >
                       <ChevronRight className="w-3 h-3" />
                     </button>
                     <button
                       onClick={() => removeNoteLink(noteId, n.id)}
                       className="w-5 h-5 flex items-center justify-center rounded text-muted-foreground hover:text-red-400 transition-colors"
-                      title="Remove link"
+                      title={t('editor.removeLink')}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -207,7 +208,7 @@ export function LinksPanel({ noteId, onClose }: LinksPanelProps) {
         {/* ── Linked boards ─────────────────────────────────────────────────── */}
         {linkedBoards.length > 0 && (
           <div>
-            <p className="text-[10px] uppercase tracking-widest text-tertiary mb-2">Boards</p>
+            <p className="text-[10px] uppercase tracking-widest text-tertiary mb-2">{t('editor.boards')}</p>
             <div className="space-y-1">
               {linkedBoards.map(b => (
                 <div
@@ -225,14 +226,14 @@ export function LinksPanel({ noteId, onClose }: LinksPanelProps) {
                     <button
                       onClick={() => handleOpenBoard(b.id)}
                       className="w-5 h-5 flex items-center justify-center rounded text-muted-foreground hover:text-foreground transition-colors"
-                      title="Open board"
+                      title={t('editor.openBoard')}
                     >
                       <ChevronRight className="w-3 h-3" />
                     </button>
                     <button
                       onClick={() => removeNoteLink(noteId, b.id)}
                       className="w-5 h-5 flex items-center justify-center rounded text-muted-foreground hover:text-red-400 transition-colors"
-                      title="Remove link"
+                      title={t('editor.removeLink')}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -247,8 +248,8 @@ export function LinksPanel({ noteId, onClose }: LinksPanelProps) {
         {linkedItems.length === 0 && !searching && (
           <div className="flex flex-col items-center gap-2 py-6 text-center">
             <Link2Off className="w-8 h-8 text-tertiary" />
-            <p className="text-xs text-muted-foreground">No links yet.</p>
-            <p className="text-[11px] text-tertiary">Connect this note to other notes or boards.</p>
+            <p className="text-xs text-muted-foreground">{t('editor.noLinksYet')}</p>
+            <p className="text-[11px] text-tertiary">{t('editor.connectThisNoteToOther')}</p>
           </div>
         )}
       </div>

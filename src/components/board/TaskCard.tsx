@@ -3,6 +3,7 @@ import { useAppStore } from '../../store/useAppStore'
 import { TagChip } from '../shared/TagChip'
 import { cn } from '../../lib/utils'
 import type { BoardTask } from '../../types'
+import { t } from '../../i18n'
 
 // ─── Priority dot ─────────────────────────────────────────────────────────────
 
@@ -76,7 +77,7 @@ export function TaskCard({ task, columnId, isGhosted = false, isOverlay = false 
       {/* Priority dot */}
       <div
         className={cn('absolute top-3 right-3 w-2 h-2 rounded-full', PRIORITY_DOT[task.priority])}
-        title={`${task.priority} priority`}
+        title={t('board.priority', { priority: task.priority })}
       />
 
       {/* Title */}

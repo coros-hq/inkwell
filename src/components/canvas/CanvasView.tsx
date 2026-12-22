@@ -31,6 +31,7 @@ import {
   bindingAt, connectionDots, resolveArrow, SIDE_POINTS,
 } from './canvasBindings'
 import type { Shape, Tool, Point, PathShape, RectShape, EllipseShape, LineShape, ArrowShape, TextShape, BoundText, StickyShape, ImageShape, TextAlign } from './canvasTypes'
+import { t as tr } from '../../i18n'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -447,7 +448,7 @@ async function preloadImages(shapes: Shape[]) {
 }
 
 const SHAPE_TYPE_LABELS: Record<Shape['type'], string> = {
-  path: 'Path', rect: 'Rectangle', ellipse: 'Ellipse', line: 'Line', arrow: 'Arrow', text: 'Text', sticky: 'Sticky note', image: 'Image',
+  path: 'Path', rect: 'Rectangle', ellipse: 'Ellipse', line: 'Line', arrow: 'Arrow', get text() { return tr('canvas.text') }, get sticky() { return tr('canvas.stickyNote') }, image: 'Image',
 }
 
 /** Friendly label for a shape's notes-panel title: its bound-text label if it has one, else its type */
@@ -596,14 +597,14 @@ const NOTES_MIN_W     = 280
 
 const SHORTCUT_GROUPS: { title: string; items: [string, string][] }[] = [
   {
-    title: 'Tools',
+    get title() { return tr('canvas.tools') },
     items: [
       ['V', 'Select'], ['P', 'Pen'], ['R', 'Rectangle'], ['E', 'Ellipse'],
       ['L', 'Line'], ['A', 'Arrow'], ['T', 'Text'], ['F', 'Frame (moves its contents as one block)'], ['Esc', 'Back to select'],
     ],
   },
   {
-    title: 'Canvas',
+    get title() { return tr('canvas.canvas') },
     items: [
       ['Space + drag', 'Pan'], ['⌘/Ctrl + scroll', 'Zoom'],
       ['⇧1', 'Zoom to fit all'], ['⇧2', 'Zoom to fit selection'], ['⇧0', 'Reset zoom'],
@@ -611,7 +612,7 @@ const SHORTCUT_GROUPS: { title: string; items: [string, string][] }[] = [
     ],
   },
   {
-    title: 'Text',
+    get title() { return tr('canvas.text') },
     items: [
       ['Double-click', 'Edit text (standalone or inside a shape)'],
       ['⇧ + Enter', 'New line in standalone text'],
@@ -621,7 +622,7 @@ const SHORTCUT_GROUPS: { title: string; items: [string, string][] }[] = [
     ],
   },
   {
-    title: 'Selection',
+    get title() { return tr('canvas.selection2') },
     items: [
       ['⌘/Ctrl + A', 'Select all'], ['⇧ + click', 'Add/remove from selection'],
       ['Delete / Backspace', 'Delete selected'], ['Arrow keys', 'Nudge (⇧ for 10px)'],
@@ -631,7 +632,7 @@ const SHORTCUT_GROUPS: { title: string; items: [string, string][] }[] = [
     ],
   },
   {
-    title: 'History & panels',
+    get title() { return tr('canvas.historyPanels') },
     items: [
       ['⌘/Ctrl + Z', 'Undo'], ['⌘/Ctrl + ⇧ + Z', 'Redo'], ['⌘/Ctrl + /', 'Toggle notes'],
     ],
@@ -683,7 +684,7 @@ function ShortcutsPanel({ onClose }: { onClose: () => void }) {
       <div className="absolute top-14 right-14 z-30 w-80 max-h-[70vh] flex flex-col bg-surface border border-border rounded-2xl shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-4 pt-4 pb-2 flex-shrink-0">
-          <p className="text-sm font-semibold text-foreground">Keyboard shortcuts</p>
+          <p className="text-sm font-semibold text-foreground">{tr('canvas.keyboardShortcuts')}</p>
           <button
             onClick={onClose}
             className="w-6 h-6 flex items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
@@ -704,12 +705,12 @@ function ShortcutsPanel({ onClose }: { onClose: () => void }) {
                 // Esc clears the search first, then closes the panel.
                 if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (query) setQuery(''); else onClose() }
               }}
-              placeholder="Search shortcuts"
-              aria-label="Search shortcuts"
+              placeholder={tr('canvas.searchShortcuts')}
+              aria-label={tr('canvas.searchShortcuts')}
               className="flex-1 min-w-0 bg-transparent outline-none text-[12px] text-foreground placeholder:text-muted-foreground"
             />
             {query && (
-              <button onClick={() => setQuery('')} title="Clear search" className="text-muted-foreground hover:text-foreground">
+              <button onClick={() => setQuery('')} title={tr('canvas.clearSearch')} className="text-muted-foreground hover:text-foreground">
                 <X size={12} />
               </button>
             )}
@@ -1588,7 +1589,7 @@ export function CanvasView() {
       case 'rect':    drawingRef.current = { ...base, type: 'rect',    x: wp.x, y: wp.y, w: 0, h: 0, radius: radiusRef.current }; break
       case 'frame': {
         const n = shapesRef.current.filter(isFrame).length + 1
-        drawingRef.current = { ...base, fill: 'none', width: 1.5, type: 'rect', kind: 'frame', title: `Frame ${n}`, x: wp.x, y: wp.y, w: 0, h: 0, radius: 8 }
+        drawingRef.current = { ...base, fill: 'none', width: 1.5, type: 'rect', kind: 'frame', title: tr('canvas.frame2', { n }), x: wp.x, y: wp.y, w: 0, h: 0, radius: 8 }
         break
       }
       case 'ellipse': drawingRef.current = { ...base, type: 'ellipse', cx: wp.x, cy: wp.y, rx: 0, ry: 0 }; break
@@ -2662,7 +2663,7 @@ export function CanvasView() {
 
   if (!vaultPath) return (
     <div className="flex-1 h-full flex items-center justify-center text-muted-foreground text-sm">
-      Open a vault first.
+      {tr('canvas.openAVaultFirst')}
     </div>
   )
 
@@ -2674,10 +2675,10 @@ export function CanvasView() {
   const editingArrowLabel = !!textInput?.containerId && shapesRef.current.find(s => s.id === textInput.containerId)?.type === 'arrow'
 
   const notesPanelTitle = notesTarget === 'global'
-    ? 'Diagram Notes'
+    ? tr('canvas.diagramNotes')
     : notesTarget.kind === 'shape'
       ? `Note — ${(() => { const s = shapesRef.current.find(sh => sh.id === notesTarget.id); return s ? shapeLabel(s) : 'Shape' })()}`
-      : `Note — Group (${shapesRef.current.filter(s => s.groupId === notesTarget.groupId).length} shapes)`
+      : tr('canvas.noteGroupShapes', { count: shapesRef.current.filter(s => s.groupId === notesTarget.groupId).length })
 
   return (
     <div
@@ -2704,7 +2705,7 @@ export function CanvasView() {
             onClick={() => setImportError(null)}
             className="absolute top-14 left-1/2 -translate-x-1/2 z-30 max-w-md px-3 py-2 rounded-lg border border-border bg-surface shadow-lg text-xs text-foreground cursor-pointer"
           >
-            <span className="font-semibold">Couldn’t read that Mermaid diagram.</span>
+            <span className="font-semibold">{tr('canvas.couldntReadThatMermaidDiagram')}</span>
             <span className="block mt-0.5 text-muted-foreground whitespace-pre-wrap line-clamp-3">{importError}</span>
           </div>
         )}
@@ -2796,7 +2797,7 @@ export function CanvasView() {
         {/* Shortcuts dropdown — top-right, next to the notes button */}
         <button
           onClick={() => setShowShortcuts(v => !v)}
-          title="Keyboard shortcuts"
+          title={tr('canvas.keyboardShortcuts')}
           className={`absolute top-3 right-14 z-20 w-8 h-8 flex items-center justify-center rounded-lg border transition-colors shadow-sm ${
             showShortcuts
               ? 'bg-accent text-white border-accent'
@@ -2810,7 +2811,7 @@ export function CanvasView() {
         {/* Notes toggle button — top-right of canvas area */}
         <button
           onClick={() => { setNotesTarget('global'); setShowNotes(v => !v) }}
-          title="Toggle diagram notes (⌘/)"
+          title={tr('canvas.toggleDiagramNotes', { key: '⌘/' })}
           className={`absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded-lg border transition-colors shadow-sm ${
             showNotes
               ? 'bg-accent text-white border-accent'
@@ -2935,7 +2936,7 @@ export function CanvasView() {
           <div
             onMouseDown={startNotesResize}
             onDoubleClick={() => setNotesWidthPersist(NOTES_DEFAULT_W)}
-            title="Drag to resize · double-click to reset"
+            title={tr('canvas.dragToResizeDoubleClick')}
             className="absolute left-0 top-0 bottom-0 w-1.5 -ml-0.5 z-10 cursor-col-resize hover:bg-accent/40 transition-colors"
           />
         )}

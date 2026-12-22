@@ -5,6 +5,7 @@ import { Plus, X, Eye, Pencil, Code2 } from 'lucide-react'
 import { TabEditor } from './TabEditor'
 import { cn } from '../../lib/utils'
 import { newTabId, parseTabsSpec, serializeTabsSpec, type TabsSpec } from '../../lib/tabsBlock'
+import { t as tr } from '../../i18n'
 
 interface Props {
   spec: string
@@ -86,7 +87,7 @@ export function TabsBlock({ spec, onChange, onEditAsText }: Props) {
               <button
                 className="w-4 h-4 flex items-center justify-center rounded text-muted-foreground/60 hover:text-foreground hover:bg-muted opacity-0 group-hover/tab:opacity-100"
                 onClick={(e) => { e.stopPropagation(); removeTab(i) }}
-                title="Close tab"
+                title={tr('editor.closeTab')}
               >
                 <X className="w-3 h-3" />
               </button>
@@ -97,7 +98,7 @@ export function TabsBlock({ spec, onChange, onEditAsText }: Props) {
           <button
             className="w-7 h-7 ml-1 shrink-0 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"
             onClick={addTab}
-            title="Add tab"
+            title={tr('editor.addTab')}
           >
             <Plus className="w-3.5 h-3.5" />
           </button>
@@ -108,7 +109,7 @@ export function TabsBlock({ spec, onChange, onEditAsText }: Props) {
             <button
               className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"
               onClick={() => setPreviewing((v) => !v)}
-              title={previewing ? 'Edit this tab' : 'Preview this tab'}
+              title={previewing ? tr('editor.editThisTab') : tr('editor.previewThisTab')}
             >
               {previewing ? <Pencil className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
             </button>
@@ -116,7 +117,7 @@ export function TabsBlock({ spec, onChange, onEditAsText }: Props) {
               <button
                 className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"
                 onClick={onEditAsText}
-                title="Edit block source"
+                title={tr('editor.editBlockSource')}
               >
                 <Code2 className="w-3.5 h-3.5" />
               </button>
@@ -133,7 +134,7 @@ export function TabsBlock({ spec, onChange, onEditAsText }: Props) {
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{tab.content}</ReactMarkdown>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">This tab is empty.</p>
+          <p className="text-sm text-muted-foreground">{tr('editor.thisTabIsEmpty')}</p>
         )}
       </div>
     </div>

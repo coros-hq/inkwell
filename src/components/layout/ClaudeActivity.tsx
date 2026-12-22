@@ -6,6 +6,7 @@ import { cn } from '../../lib/utils'
 import {
   clearActivity, describeActivity, groupActivity, readActivity, watchActivity, type Activity,
 } from '../../lib/claudeActivity'
+import { t as tr } from '../../i18n'
 
 const SHOWN_GROUPS = 5
 const SHOWN_ITEMS = 6
@@ -108,13 +109,13 @@ export function ClaudeActivity() {
             onClick={() => clearActivity().then(() => setEntries([]))}
             className="text-[11px] text-tertiary hover:text-foreground"
           >
-            Clear
+            {tr('layout.clear')}
           </button>
         )}
       </div>
 
       {!collapsed && (
-        <Resizable id="claude" label="Claude activity" maxVh={24} className="space-y-0.5">
+        <Resizable id="claude" label={tr('layout.claudeActivity')} maxVh={24} className="space-y-0.5">
         <ul className="space-y-0.5">
           {groups.map((group, i) => {
             const first = group.items[0]
@@ -134,7 +135,7 @@ export function ClaudeActivity() {
                     {group.request || `${describeActivity(first)} ${first.label}`}
                   </span>
                   {busy && i === 0
-                    ? <span className="shrink-0 text-[11px] text-[#D97757] motion-safe:animate-pulse">working</span>
+                    ? <span className="shrink-0 text-[11px] text-[#D97757] motion-safe:animate-pulse">{tr('layout.working')}</span>
                     : <span className="shrink-0 text-[11px] text-tertiary">{ago(group.at, now)}</span>}
                 </button>
                 {open && (

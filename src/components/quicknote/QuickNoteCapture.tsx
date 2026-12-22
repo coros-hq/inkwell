@@ -13,6 +13,7 @@ import { deriveThemeVars, applyCustomThemeVars, clearCustomThemeVars } from '../
 import { cn } from '../../lib/utils'
 import { isWindowsApp } from '../../lib/platform'
 import { QuickNoteEditor, type QuickNoteEditorHandle } from './QuickNoteEditor'
+import { t as tr } from '../../i18n'
 
 async function closeThisWindow() {
   try {
@@ -99,7 +100,7 @@ export function QuickNoteCapture() {
     editorRef.current?.focus()
   }
 
-  const vaultName = vaultPath?.split('/').pop() ?? 'Choose a vault…'
+  const vaultName = vaultPath?.split('/').pop() ?? tr('quicknote.chooseAVault')
 
   return (
     <div className={cn('flex h-screen w-screen flex-col overflow-hidden border border-border bg-background text-foreground', !isWindowsApp && 'rounded-xl')}>
@@ -149,7 +150,7 @@ export function QuickNoteCapture() {
                 className="flex w-full items-center gap-2 border-t border-border px-3 py-2 text-left text-xs text-foreground transition-colors hover:bg-background/60"
               >
                 <FolderOpen className="h-3 w-3 shrink-0 text-tertiary" />
-                Choose another folder…
+                {tr('quicknote.chooseAnotherFolder')}
               </button>
             </div>
           )}
@@ -180,7 +181,7 @@ export function QuickNoteCapture() {
       {/* Footer */}
       <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-4 py-2.5">
         <span className="truncate text-[11px] text-tertiary">
-          {error ?? '⌘Enter to save · Esc to cancel · Markdown supported'}
+          {error ?? tr('quicknote.toSaveEscToCancel', { key: '⌘Enter' })}
         </span>
         <button
           onClick={handleSave}
@@ -192,7 +193,7 @@ export function QuickNoteCapture() {
           )}
         >
           {saved && <Check className="h-3.5 w-3.5" />}
-          {saved ? 'Saved' : saving ? 'Saving…' : 'Save'}
+          {saved ? tr('quicknote.saved') : saving ? tr('quicknote.saving') : tr('quicknote.save')}
         </button>
       </div>
     </div>

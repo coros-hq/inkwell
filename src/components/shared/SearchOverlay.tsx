@@ -5,18 +5,19 @@ import { useDrawingsStore } from '../../store/useDrawingsStore'
 import { SHORTCUT_DEFS, formatCombo } from '../../lib/shortcuts'
 import { cn } from '../../lib/utils'
 import { TagChip } from './TagChip'
+import { t as tr } from '../../i18n'
 
 // Fixed key bindings that aren't remappable — listed in the palette for lookup only.
 const STATIC_KEYMAPS: { label: string; description: string; keys: string }[] = [
-  { label: 'Bold', description: 'Editor · wrap selection in **', keys: 'mod+b' },
-  { label: 'Italic', description: 'Editor · wrap selection in *', keys: 'mod+i' },
-  { label: 'Underline', description: 'Editor', keys: 'mod+u' },
-  { label: 'Strikethrough', description: 'Editor', keys: 'mod+shift+s' },
-  { label: 'Select next occurrence', description: 'Editor · multi-cursor', keys: 'mod+d' },
-  { label: 'Nest list item', description: 'Editor · bullet / numbered lists', keys: 'tab' },
-  { label: 'Un-nest list item', description: 'Editor · bullet / numbered lists', keys: 'shift+tab' },
-  { label: 'Rename', description: 'File tree · focused row', keys: 'f2' },
-  { label: 'Back to editor', description: 'File tree · focused row', keys: 'escape' },
+  { get label() { return tr('shared.bold') }, get description() { return tr('shared.editorWrapSelectionIn') }, keys: 'mod+b' },
+  { get label() { return tr('shared.italic') }, get description() { return tr('shared.editorWrapSelectionIn2') }, keys: 'mod+i' },
+  { get label() { return tr('shared.underline') }, get description() { return tr('shared.editor') }, keys: 'mod+u' },
+  { get label() { return tr('shared.strikethrough') }, get description() { return tr('shared.editor') }, keys: 'mod+shift+s' },
+  { get label() { return tr('shared.selectNextOccurrence') }, get description() { return tr('shared.editorMultiCursor') }, keys: 'mod+d' },
+  { get label() { return tr('shared.nestListItem') }, get description() { return tr('shared.editorBulletNumberedLists') }, keys: 'tab' },
+  { get label() { return tr('shared.unNestListItem') }, get description() { return tr('shared.editorBulletNumberedLists') }, keys: 'shift+tab' },
+  { get label() { return tr('shared.rename') }, get description() { return tr('shared.fileTreeFocusedRow') }, keys: 'f2' },
+  { get label() { return tr('shared.backToEditor') }, get description() { return tr('shared.fileTreeFocusedRow') }, keys: 'escape' },
 ]
 
 type Entry =
@@ -205,7 +206,7 @@ export function SearchOverlay() {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder={commandMode ? 'Find a shortcut or command...' : tagMode ? 'Search by tag only...' : canvasEnabled ? 'Search notes and canvases...' : 'Search notes...'}
+            placeholder={commandMode ? tr('shared.findAShortcutOrCommand') : tagMode ? tr('shared.searchByTagOnly') : canvasEnabled ? tr('shared.searchNotesAndCanvases') : tr('shared.searchNotes2')}
             className="flex-1 h-12 bg-transparent text-sm font-sans text-foreground placeholder:text-muted-foreground outline-none border-0"
           />
           {searchQuery && (
@@ -218,7 +219,7 @@ export function SearchOverlay() {
         {/* Results */}
         <div ref={listRef} className="max-h-[320px] overflow-y-auto">
           {entries.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-8">Nothing found</p>
+            <p className="text-sm text-muted-foreground text-center py-8">{tr('shared.nothingFound')}</p>
           ) : commandMode ? (
             <>
               {entries.map(en => {
@@ -248,7 +249,7 @@ export function SearchOverlay() {
           ) : (
             <>
               <p className="text-[10px] uppercase tracking-widest text-tertiary px-4 py-2">
-                {tagMode ? 'Tagged notes' : searchQuery ? 'Results' : 'Recent Notes'}
+                {tagMode ? tr('shared.taggedNotes') : searchQuery ? tr('shared.results') : tr('shared.recentNotes')}
               </p>
               {tagMode && tagDefs.length > 0 && (
                 <div className="flex flex-wrap gap-1 px-4 pb-2">
@@ -298,7 +299,7 @@ export function SearchOverlay() {
               })}
               {canvasResults.length > 0 && (
                 <>
-                  <p className="text-[10px] uppercase tracking-widest text-tertiary px-4 py-2">Canvases</p>
+                  <p className="text-[10px] uppercase tracking-widest text-tertiary px-4 py-2">{tr('shared.canvases')}</p>
                   {canvasResults.map(drawing => {
                     idx++
                     const active = idx === activeIdx
@@ -320,7 +321,7 @@ export function SearchOverlay() {
               )}
               {eventResults.length > 0 && (
                 <>
-                  <p className="text-[10px] uppercase tracking-widest text-tertiary px-4 py-2">Calendar</p>
+                  <p className="text-[10px] uppercase tracking-widest text-tertiary px-4 py-2">{tr('shared.calendar')}</p>
                   {eventResults.map(ev => {
                     idx++
                     const active = idx === activeIdx
@@ -351,9 +352,9 @@ export function SearchOverlay() {
 
         <div className="px-4 py-2 border-t border-border flex items-center gap-4 text-[10px] text-tertiary">
           <span><kbd className="font-mono">↵</kbd> {commandMode ? 'run' : 'open'}</span>
-          <span><kbd className="font-mono">↑↓</kbd> navigate</span>
-          <span><kbd className="font-mono">tab</kbd> switch</span>
-          <span><kbd className="font-mono">esc</kbd> close</span>
+          <span><kbd className="font-mono">↑↓</kbd>{' '} {tr('shared.navigate')}</span>
+          <span><kbd className="font-mono">{tr('shared.tab')}</kbd>{' '} {tr('shared.switch')}</span>
+          <span><kbd className="font-mono">{tr('shared.esc')}</kbd>{' '} {tr('shared.close')}</span>
         </div>
       </div>
     </div>

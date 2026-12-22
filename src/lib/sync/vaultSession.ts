@@ -54,6 +54,7 @@ import {
   type Structure,
 } from './manifest'
 import { attachmentExistsLocally, downloadAttachment, uploadAttachment } from './attachmentsSync'
+import { t as tr } from '../../i18n'
 
 const REMOTE = 'inkwell-remote'
 const LOAD = 'inkwell-load'
@@ -1049,7 +1050,7 @@ async function revokeLocalAccess(vaultPath: string): Promise<void> {
   await removeTeamData(vaultPath)
   await clearSyncData(vaultPath)
   useAppStore.getState().setCollabNotice(
-    'Your access to this shared vault was removed. Your local copy is kept, but it no longer syncs.',
+    tr('vaultSession.yourAccessToThisShared'),
   )
 }
 

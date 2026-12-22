@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
+import { t } from '../i18n'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -11,7 +12,7 @@ export function formatDate(date: Date): string {
   const days = Math.floor(diff / (1000 * 60 * 60 * 24))
 
   if (days === 0) {
-    return `Today at ${date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`
+    return t('utils.todayAt', { digit: date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) })
   }
   if (days === 1) return 'Yesterday'
   if (days < 7) return `${days} days ago`

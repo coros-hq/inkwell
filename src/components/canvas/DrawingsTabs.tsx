@@ -5,6 +5,7 @@ import { useDrawingsStore } from '../../store/useDrawingsStore'
 import { ContextMenu, type ContextMenuItem } from '../shared/ContextMenu'
 import { cn } from '../../lib/utils'
 import { isWindowsApp } from '../../lib/platform'
+import { t } from '../../i18n'
 
 interface Props {
   onExport: (id: string) => void
@@ -38,15 +39,15 @@ export function DrawingsTabs({ onExport, onSidebar, onHide }: Props) {
   const items = (id: string): ContextMenuItem[] => {
     const d = drawings.find(x => x.id === id)!
     return [
-      { label: 'Rename', onClick: () => setRenamingId(id) },
-      { label: 'Export…', onClick: () => { setActive(id); onExport(id) } },
-      { label: 'Duplicate', onClick: () => void duplicate(id) },
+      { label: t('canvas.rename'), onClick: () => setRenamingId(id) },
+      { label: t('canvas.export2'), onClick: () => { setActive(id); onExport(id) } },
+      { label: t('canvas.duplicate'), onClick: () => void duplicate(id) },
       {
-        label: 'Delete', destructive: true, separator: true,
+        label: t('canvas.delete2'), destructive: true, separator: true,
         onClick: () => openConfirm({
-          title: `Delete “${d.title}”?`,
-          description: 'This drawing and its notes will be permanently removed.',
-          confirmLabel: 'Delete', destructive: true, onConfirm: () => remove(id),
+          title: t('canvas.delete', { title: d.title }),
+          description: t('canvas.thisDrawingAndItsNotes'),
+          confirmLabel: t('canvas.delete2'), destructive: true, onConfirm: () => remove(id),
         }),
       },
     ]
@@ -57,7 +58,7 @@ export function DrawingsTabs({ onExport, onSidebar, onHide }: Props) {
   return (
     <div className={cn('absolute top-2 right-28 z-20 flex items-center pointer-events-none', clearTrafficLights ? 'left-20' : 'left-3')}>
       <div className="flex items-center gap-0.5 max-w-full bg-surface/95 border border-border rounded-xl px-1 py-1 shadow-sm pointer-events-auto select-none">
-        <button type="button" title="Show drawings as sidebar" onClick={onSidebar} className={btn}>
+        <button type="button" title={t('canvas.showDrawingsAsSidebar')} onClick={onSidebar} className={btn}>
           <PanelLeft className="w-3.5 h-3.5" />
         </button>
         <div ref={stripRef} className="flex items-center gap-0.5 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -98,10 +99,10 @@ export function DrawingsTabs({ onExport, onSidebar, onHide }: Props) {
             )
           })}
         </div>
-        <button type="button" title="New drawing" onClick={() => setRenamingId(create('Untitled drawing'))} className={btn}>
+        <button type="button" title={t('canvas.newDrawing')} onClick={() => setRenamingId(create(t('canvas.untitledDrawing')))} className={btn}>
           <Plus className="w-3.5 h-3.5" />
         </button>
-        <button type="button" title="Hide drawings" onClick={onHide} className={btn}>
+        <button type="button" title={t('canvas.hideDrawings')} onClick={onHide} className={btn}>
           <X className="w-3.5 h-3.5" />
         </button>
       </div>

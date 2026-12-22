@@ -4,6 +4,7 @@ import { ChevronUp, ChevronDown, X } from 'lucide-react'
 import { useEditorViewRef } from './EditorViewContext'
 import { setSearchHighlights } from '../../lib/searchHighlightExtension'
 import { cn } from '../../lib/utils'
+import { t } from '../../i18n'
 
 interface NoteSearchBarProps {
   query: string
@@ -78,7 +79,7 @@ export function NoteSearchBar({
             if (e.key === 'Escape') onClose()
             if (e.key === 'f' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); onNext() }
           }}
-          placeholder="Find in note…"
+          placeholder={t('editor.findInNote')}
           className="flex-1 bg-transparent text-foreground text-sm outline-none placeholder:text-muted-foreground min-w-0"
         />
         {query.length > 0 && (
@@ -86,7 +87,7 @@ export function NoteSearchBar({
             'text-[11px] shrink-0 tabular-nums',
             total === 0 ? 'text-destructive' : 'text-muted-foreground'
           )}>
-            {total === 0 ? 'No results' : `${current} / ${total}`}
+            {total === 0 ? t('editor.noResults') : `${current} / ${total}`}
           </span>
         )}
       </div>
@@ -94,7 +95,7 @@ export function NoteSearchBar({
       <button
         onClick={onPrev}
         disabled={total === 0}
-        title="Previous match (Shift+Enter)"
+        title={t('editor.previousMatch', { key: 'Shift+Enter' })}
         className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface transition-colors disabled:opacity-30 disabled:pointer-events-none"
       >
         <ChevronUp className="w-3.5 h-3.5" />
@@ -102,14 +103,14 @@ export function NoteSearchBar({
       <button
         onClick={onNext}
         disabled={total === 0}
-        title="Next match (Enter)"
+        title={t('editor.nextMatch', { key: 'Enter' })}
         className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface transition-colors disabled:opacity-30 disabled:pointer-events-none"
       >
         <ChevronDown className="w-3.5 h-3.5" />
       </button>
       <button
         onClick={onClose}
-        title="Close (Esc)"
+        title={t('editor.close2', { key: 'Esc' })}
         className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
       >
         <X className="w-3.5 h-3.5" />

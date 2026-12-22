@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { SPRING } from '../presets'
+import { t } from '../../../i18n'
 
 type ColId = 'todo' | 'doing' | 'done'
 type Cols = Record<ColId, string[]>
 
-const TITLES: Record<ColId, string> = { todo: 'To do', doing: 'Doing', done: 'Done' }
+const TITLES: Record<ColId, string> = { get todo() { return t('onboarding.toDo') }, doing: 'Doing', done: 'Done' }
 const ORDER: ColId[] = ['todo', 'doing', 'done']
 const CARD_H = 50
 const START: Cols = { todo: ['a', 'b'], doing: ['c'], done: ['d', 'e'] }
