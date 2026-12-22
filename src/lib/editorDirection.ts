@@ -14,7 +14,9 @@ const RTL_CHARS = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/
 const CODE_NODES = new Set(['FencedCode', 'CodeBlock'])
 const ISOLATE_NODES = new Set(['InlineCode', 'URL', 'Autolink'])
 const URL_RE = /(?:https?:\/\/|www\.)[^\s<>()\]]+/gi
-const INLINE_MATH_RE = /(?<![\\$])\$(?!\s)[^$\n]+?(?<!\s)\$(?!\$)/g
+// No lookbehind: it is a SyntaxError on WebKit < 16.4 (macOS 12) and stops the app from starting.
+// Group 1 is the character before the opening `$`, which is not part of the math.
+const INLINE_MATH_RE = /(^|[^\\$])\$(?!\s)[^$\n]*?[^$\s]\$(?!\$)/g
 
 const ltrLine = Decoration.line({ attributes: { dir: 'ltr' } })
 const rtlLine = Decoration.line({ attributes: { dir: 'rtl' } })
@@ -85,8 +87,10 @@ function isolateRanges(view: EditorView): DecorationSet {
         re.lastIndex = 0
         for (let m = re.exec(line.text); m; m = re.exec(line.text)) {
           // A trailing full stop or comma belongs to the sentence, not the URL.
-          const text = re === URL_RE ? m[0].replace(/[.,;:!?'"،؛؟]+$/, '') : m[0]
-          found.push([line.from + m.index, line.from + m.index + text.length])
+          const lead = re === INLINE_MATH_RE ? m[1].length : 0
+          const text = re === URL_RE ? m[0].replace(/[.,;:!?'"،؛؟]+$/, '') : m[0].slice(lead)
+          const start = line.from + m.index + lead
+          found.push([start, start + text.length])
         }
       }
     }
