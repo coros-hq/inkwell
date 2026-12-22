@@ -6,6 +6,8 @@ import { cn } from '../../lib/utils'
 import {
   clearActivity, describeActivity, groupActivity, readActivity, watchActivity, type Activity,
 } from '../../lib/claudeActivity'
+import { t as tr } from '../../i18n'
+import { formatRelative, formatShortDuration } from '../../i18n/format'
 
 const SHOWN_GROUPS = 5
 const SHOWN_ITEMS = 6
@@ -26,10 +28,10 @@ function ClaudeMark({ busy }: { busy: boolean }) {
 
 function ago(at: number, now: number): string {
   const min = Math.floor((now - at) / 60_000)
-  if (min < 1) return 'now'
-  if (min < 60) return `${min}m`
-  if (min < 24 * 60) return `${Math.floor(min / 60)}h`
-  return `${Math.floor(min / (24 * 60))}d`
+  if (min < 1) return formatRelative(0, 'second')
+  if (min < 60) return formatShortDuration(min, 'minute')
+  if (min < 24 * 60) return formatShortDuration(Math.floor(min / 60), 'hour')
+  return formatShortDuration(Math.floor(min / (24 * 60)), 'day')
 }
 
 const samePath = (a: string, b: string) => a.replace(/\\/g, '/') === b.replace(/\\/g, '/')
@@ -108,13 +110,13 @@ export function ClaudeActivity() {
             onClick={() => clearActivity().then(() => setEntries([]))}
             className="text-[11px] text-tertiary hover:text-foreground"
           >
-            Clear
+            {tr('layout.clear')}
           </button>
         )}
       </div>
 
       {!collapsed && (
-        <Resizable id="claude" label="Claude activity" maxVh={24} className="space-y-0.5">
+        <Resizable id="claude" label={tr('layout.claudeActivity')} maxVh={24} className="space-y-0.5">
         <ul className="space-y-0.5">
           {groups.map((group, i) => {
             const first = group.items[0]
@@ -127,18 +129,18 @@ export function ClaudeActivity() {
                   aria-expanded={open}
                   onClick={() => setToggled({ ...toggled, [first.at]: !open })}
                   title={group.request || undefined}
-                  className="w-full flex items-center gap-1 px-1 py-1 rounded-md text-left text-[13px] text-foreground hover:bg-surface"
+                  className="w-full flex items-center gap-1 px-1 py-1 rounded-md text-start text-[13px] text-foreground hover:bg-surface"
                 >
                   <Chevron size={12} className="shrink-0 text-tertiary" />
                   <span className="truncate flex-1">
                     {group.request || `${describeActivity(first)} ${first.label}`}
                   </span>
                   {busy && i === 0
-                    ? <span className="shrink-0 text-[11px] text-[#D97757] motion-safe:animate-pulse">working</span>
+                    ? <span className="shrink-0 text-[11px] text-[#D97757] motion-safe:animate-pulse">{tr('layout.working')}</span>
                     : <span className="shrink-0 text-[11px] text-tertiary">{ago(group.at, now)}</span>}
                 </button>
                 {open && (
-                  <ul className="ml-[9px] border-l border-border pl-2">
+                  <ul className="ms-[9px] border-s border-border ps-2">
                     {group.items.slice(-SHOWN_ITEMS).map((a, j) => {
                       const go = opener(a)
                       return (
@@ -149,7 +151,7 @@ export function ClaudeActivity() {
                             onClick={() => go?.()}
                             title={a.label || undefined}
                             className={cn(
-                              'w-full truncate text-left text-[12px] px-1 py-0.5 rounded text-tertiary',
+                              'w-full truncate text-start text-[12px] px-1 py-0.5 rounded text-tertiary',
                               go && 'hover:bg-surface hover:text-foreground',
                             )}
                           >
@@ -159,7 +161,7 @@ export function ClaudeActivity() {
                       )
                     })}
                     {group.items.length > SHOWN_ITEMS && (
-                      <li className="px-1 text-[11px] text-tertiary">{group.items.length - SHOWN_ITEMS} earlier</li>
+                      <li className="px-1 text-[11px] text-tertiary">{tr('layout.earlier', { count: group.items.length - SHOWN_ITEMS })}</li>
                     )}
                   </ul>
                 )}

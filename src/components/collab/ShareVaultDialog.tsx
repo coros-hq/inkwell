@@ -9,13 +9,14 @@ import {
   type Team, type VaultMember, type VaultRole,
 } from '../../lib/team'
 import { shareVault, leaveVaultOnThisDevice } from '../../lib/sync/vaultSession'
+import { t as tr } from '../../i18n'
 
 interface Props {
   open: boolean
   onClose: () => void
 }
 
-const ROLE_LABEL: Record<VaultRole, string> = { owner: 'Owner', editor: 'Can edit', viewer: 'Can view' }
+const ROLE_LABEL: Record<VaultRole, string> = { owner: 'Owner', get editor() { return tr('collab.canEdit') }, get viewer() { return tr('collab.canView') } }
 
 // Inputs, selects and buttons share one fixed height so they line up in a row.
 const inputCls = cn(
@@ -39,13 +40,13 @@ function RoleSelect({ value, onChange, allowOwner = false, disabled }: {
         value={value}
         disabled={disabled}
         onChange={e => onChange(e.target.value as VaultRole)}
-        className={cn(inputCls, 'appearance-none pr-7 cursor-pointer disabled:cursor-default disabled:opacity-60')}
+        className={cn(inputCls, 'appearance-none pe-7 cursor-pointer disabled:cursor-default disabled:opacity-60')}
       >
         {allowOwner && <option value="owner">{ROLE_LABEL.owner}</option>}
         <option value="editor">{ROLE_LABEL.editor}</option>
         <option value="viewer">{ROLE_LABEL.viewer}</option>
       </select>
-      <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
+      <ChevronDown className="pointer-events-none absolute end-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
     </div>
   )
 }
@@ -82,14 +83,14 @@ export function ShareVaultDialog({ open, onClose }: Props) {
     } else {
       listVaultMembers(sharedVault.vaultId)
         .then(setMembers)
-        .catch(e => setError(e instanceof Error ? e.message : 'Failed to load members.'))
+        .catch(e => setError(e instanceof Error ? e.message : tr('collab.failedToLoadMembers')))
     }
   }, [open, sharedVault?.vaultId])
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true)
     setError(null)
-    try { await fn() } catch (e) { setError(e instanceof Error ? e.message : 'Something went wrong.') } finally { setBusy(false) }
+    try { await fn() } catch (e) { setError(e instanceof Error ? e.message : tr('common.somethingWentWrong')) } finally { setBusy(false) }
   }
 
   const handleShare = () => run(async () => {
@@ -148,7 +149,7 @@ export function ShareVaultDialog({ open, onClose }: Props) {
           )}
         >
           <div className="flex items-center justify-between mb-1">
-            <Dialog.Title className="text-sm font-semibold text-foreground">Share “{vaultName}”</Dialog.Title>
+            <Dialog.Title className="text-sm font-semibold text-foreground">{tr('collab.shareNamed', { name: vaultName })}</Dialog.Title>
             <Dialog.Close asChild>
               <button className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface transition-colors">
                 <X className="w-3.5 h-3.5" />
@@ -159,36 +160,35 @@ export function ShareVaultDialog({ open, onClose }: Props) {
           {!sharedVault ? (
             <>
               <Dialog.Description className="text-xs text-muted-foreground mb-4">
-                Everyone you invite gets the whole vault — notes, folders, boards and attachments — and can edit
-                live with you. Your files stay on your disk; inkwell keeps them in sync.
+                {tr('collab.everyoneYouInviteGetsThe')}
               </Dialog.Description>
               <div className="space-y-1.5 mb-4">
-                <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Access</label>
+                <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">{tr('collab.access')}</label>
                 <div className="relative">
-                  <select value={teamId} onChange={e => setTeamId(e.target.value)} className={cn(inputCls, 'w-full appearance-none pr-7 cursor-pointer')}>
-                    <option value="">Only people I invite</option>
+                  <select value={teamId} onChange={e => setTeamId(e.target.value)} className={cn(inputCls, 'w-full appearance-none pe-7 cursor-pointer')}>
+                    <option value="">{tr('collab.onlyPeopleIInvite')}</option>
                     {teams.map(t => (
-                      <option key={t.id} value={t.id}>Everyone in {t.name} (can edit)</option>
+                      <option key={t.id} value={t.id}>{tr('collab.everyoneInTeam', { name: t.name })}</option>
                     ))}
                   </select>
-                  <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
+                  <ChevronDown className="pointer-events-none absolute end-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
                 </div>
               </div>
               <button onClick={handleShare} disabled={busy || !vaultPath} className={primaryBtn}>
-                {busy ? 'Sharing…' : 'Share vault'}
+                {busy ? tr('collab.sharing') : tr('collab.shareVault')}
               </button>
             </>
           ) : (
             <>
               <Dialog.Description className="text-xs text-muted-foreground mb-4">
-                You {isOwner ? 'own this vault' : sharedVault.role === 'editor' ? 'can edit this vault' : 'can view this vault'}
+                {isOwner ? tr('collab.ownThisVault') : sharedVault.role === 'editor' ? tr('collab.canEditThisVault') : tr('collab.canViewThisVault')}
                 {' · '}
-                {syncStatus === 'synced' ? 'Up to date' : syncStatus === 'syncing' ? 'Syncing…' : syncStatus === 'offline' ? 'Offline — changes will sync when you reconnect' : syncStatus === 'error' ? 'Sync error — retrying' : ''}
+                {syncStatus === 'synced' ? tr('collab.upToDate') : syncStatus === 'syncing' ? tr('collab.syncing') : syncStatus === 'offline' ? tr('collab.offlineChangesWillSyncWhen') : syncStatus === 'error' ? tr('collab.syncErrorRetrying') : ''}
               </Dialog.Description>
 
               {isOwner && (
                 <div className="space-y-1.5 mb-4">
-                  <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Invite by email</label>
+                  <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">{tr('collab.inviteByEmail')}</label>
                   <div className="flex items-center gap-2">
                     <input
                       type="email"
@@ -201,21 +201,21 @@ export function ShareVaultDialog({ open, onClose }: Props) {
                     <RoleSelect value={inviteRole} onChange={setInviteRole} />
                     <button onClick={handleInvite} disabled={busy || !inviteEmail.trim()} className={cn(primaryBtn, 'flex items-center gap-1')}>
                       <UserPlus className="w-3 h-3" />
-                      Invite
+                      {tr('collab.invite')}
                     </button>
                   </div>
-                  <p className="text-[10px] text-tertiary">They get access as soon as they sign in to inkwell with that email.</p>
+                  <p className="text-[10px] text-tertiary">{tr('collab.theyGetAccessAsSoon')}</p>
                 </div>
               )}
 
               {isOwner && (
                 <div className="space-y-1.5 mb-4">
-                  <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Invite link</label>
+                  <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">{tr('collab.inviteLink')}</label>
                   <div className="flex items-center gap-2">
                     <RoleSelect value={linkRole} onChange={setLinkRole} />
                     <button onClick={handleLink} disabled={busy} className={cn(primaryBtn, 'flex items-center gap-1')}>
                       <Link2 className="w-3 h-3" />
-                      Create link
+                      {tr('collab.createLink')}
                     </button>
                   </div>
                   {link && (
@@ -226,15 +226,15 @@ export function ShareVaultDialog({ open, onClose }: Props) {
                       </button>
                     </div>
                   )}
-                  <p className="text-[10px] text-tertiary">Links expire after 7 days. Anyone with the link who signs in can join.</p>
+                  <p className="text-[10px] text-tertiary">{tr('collab.linksExpireAfter7Days')}</p>
                 </div>
               )}
 
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-2">People with access</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-2">{tr('collab.peopleWithAccess')}</p>
               <div className="rounded-lg border border-border overflow-hidden mb-4">
                 {activeMembers.length === 0 && (
                   <p className="px-3 py-2.5 text-xs text-muted-foreground">
-                    {sharedVault.teamId ? 'Shared with your whole team.' : 'Only you so far.'}
+                    {sharedVault.teamId ? tr('collab.sharedWithYourWholeTeam') : tr('collab.onlyYouSoFar')}
                   </p>
                 )}
                 {activeMembers.map((m, i) => {
@@ -242,10 +242,10 @@ export function ShareVaultDialog({ open, onClose }: Props) {
                   return (
                     <div key={m.id} className={cn('flex items-center gap-2.5 px-3 py-2 text-xs', i > 0 && 'border-t border-border')}>
                       <span className="flex-1 min-w-0 truncate text-foreground font-medium">
-                        {m.email}{isMe && <span className="text-tertiary font-normal"> (you)</span>}
+                        {m.email}{isMe && <span className="text-tertiary font-normal"> {tr('collab.you')}</span>}
                       </span>
                       {m.status === 'pending' && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded border text-tertiary border-border shrink-0">invited</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded border text-tertiary border-border shrink-0">{tr('collab.invited')}</span>
                       )}
                       {isOwner && !isMe ? (
                         <>
@@ -254,7 +254,7 @@ export function ShareVaultDialog({ open, onClose }: Props) {
                             onClick={() => handleRemove(m)}
                             disabled={busy}
                             className="shrink-0 text-muted-foreground hover:text-red-400 transition-colors"
-                            title="Remove access"
+                            title={tr('collab.removeAccess')}
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -270,9 +270,9 @@ export function ShareVaultDialog({ open, onClose }: Props) {
               <div className="flex items-center justify-between">
                 {confirmLeave ? (
                   <div className="flex items-center gap-2 text-[11px]">
-                    <span className="text-muted-foreground">Stop syncing on this device? Files stay.</span>
-                    <button onClick={handleLeave} disabled={busy} className="text-red-400 font-medium hover:underline">Stop</button>
-                    <button onClick={() => setConfirmLeave(false)} className="text-muted-foreground hover:text-foreground">Cancel</button>
+                    <span className="text-muted-foreground">{tr('collab.stopSyncingOnThisDevice')}</span>
+                    <button onClick={handleLeave} disabled={busy} className="text-red-400 font-medium hover:underline">{tr('collab.stop')}</button>
+                    <button onClick={() => setConfirmLeave(false)} className="text-muted-foreground hover:text-foreground">{tr('collab.cancel')}</button>
                   </div>
                 ) : (
                   <button
@@ -280,7 +280,7 @@ export function ShareVaultDialog({ open, onClose }: Props) {
                     className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
                   >
                     <LogOut className="w-3 h-3" />
-                    Stop syncing on this device
+                    {tr('collab.stopSyncingOnThisDevice2')}
                   </button>
                 )}
               </div>

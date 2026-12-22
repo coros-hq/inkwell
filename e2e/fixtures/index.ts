@@ -45,6 +45,8 @@ export const test = base.extend<{
     // Context-level, so the Settings window (a second page) gets the same Tauri mock.
     await context.addInitScript(installTauriMock, { vaultPath: VAULT, files: SEED_FILES, platform, portableRoot })
     await page.goto('/')
+    // The app renders once its language has loaded; keys pressed before that go nowhere.
+    await page.locator('#root > *').first().waitFor()
     await use(page)
   },
   disk: async ({ app }, use) => use(new Disk(app)),

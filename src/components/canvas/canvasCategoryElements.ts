@@ -4,6 +4,7 @@ import type { TemplateCategory } from './canvasTemplates'
 import { nodeGeometry, roundedRectPath, type NodeKind, type NodeIcon } from './canvasNodeShapes'
 import { arrowEnds, headGeometry, startHeadOf, endHeadOf } from './canvasBindings'
 import { BOUND_LINE_HEIGHT, ELLIPSE_TEXT_RATIO } from './canvasShared'
+import { t } from '../../i18n'
 
 const C  = TEMPLATE_PLACEHOLDER_COLOR
 const FN = 'Kalam, "Comic Sans MS", cursive'
@@ -48,15 +49,15 @@ export interface CategoryElement {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const DIAGRAM_ELEMENTS: CategoryElement[] = [
-  { id: 'diag-process',  name: 'Process',        hint: 'Process step',             create: () => [node(180, 64, 'Process', { radius: 6 })] },
-  { id: 'diag-decision', name: 'Decision',       hint: 'Yes / no branch',          create: () => [node(180, 110, 'Yes / No?', { kind: 'diamond' })] },
-  { id: 'diag-terminal', name: 'Start / End',    hint: 'Terminator pill',          create: () => [node(160, 56, 'Start', { radius: 28 })] },
-  { id: 'diag-io',       name: 'Input / Output', hint: 'Data in or out',           create: () => [node(190, 64, 'Input', { kind: 'parallelogram' })] },
-  { id: 'diag-document', name: 'Document',       hint: 'Document / report',        create: () => [node(170, 90, 'Document', { kind: 'document' })] },
-  { id: 'diag-store',    name: 'Data Store',     hint: 'Stored data',              create: () => [node(140, 100, 'Data', { kind: 'cylinder' })] },
-  { id: 'diag-connector', name: 'Arrow',         hint: 'Labeled directional arrow', create: () => [arrow(200, 'label')] },
+  { id: 'diag-process',  get name() { return t('canvas.process') },        get hint() { return t('canvas.processStep') },             create: () => [node(180, 64, 'Process', { radius: 6 })] },
+  { id: 'diag-decision', get name() { return t('canvas.decision') },       get hint() { return t('canvas.yesNoBranch') },          create: () => [node(180, 110, 'Yes / No?', { kind: 'diamond' })] },
+  { id: 'diag-terminal', get name() { return t('canvas.startEnd') },    get hint() { return t('canvas.terminatorPill') },          create: () => [node(160, 56, 'Start', { radius: 28 })] },
+  { id: 'diag-io',       get name() { return t('canvas.inputOutput') }, get hint() { return t('canvas.dataInOrOut') },           create: () => [node(190, 64, 'Input', { kind: 'parallelogram' })] },
+  { id: 'diag-document', get name() { return t('canvas.document') },       get hint() { return t('canvas.documentReport') },        create: () => [node(170, 90, 'Document', { kind: 'document' })] },
+  { id: 'diag-store',    get name() { return t('canvas.dataStore') },     get hint() { return t('canvas.storedData') },              create: () => [node(140, 100, 'Data', { kind: 'cylinder' })] },
+  { id: 'diag-connector', get name() { return t('canvas.arrow') },         get hint() { return t('canvas.labeledDirectionalArrow') }, create: () => [arrow(200, 'label')] },
   {
-    id: 'diag-annotation', name: 'Annotation', hint: 'Bracket note with pointer',
+    id: 'diag-annotation', get name() { return t('canvas.annotation') }, get hint() { return t('canvas.bracketNoteWithPointer') },
     create: () => [
       s({ type: 'line', x1: 0, y1: -40, x2: 0, y2: 40, width: 1.5 }),
       s({ type: 'line', x1: 0, y1: 0, x2: 60, y2: 0, width: 1 }),
@@ -64,9 +65,9 @@ const DIAGRAM_ELEMENTS: CategoryElement[] = [
     ],
   },
   {
-    id: 'diag-swimlane', name: 'Swim Lane', hint: 'Horizontal lane with header',
+    id: 'diag-swimlane', get name() { return t('canvas.swimLane') }, get hint() { return t('canvas.horizontalLaneWithHeader') },
     create: () => [
-      node(70, 160, 'Lane A', { x: -240, y: -80, radius: 0, width: 1.5 }),
+      node(70, 160, t('canvas.laneA'), { x: -240, y: -80, radius: 0, width: 1.5 }),
       node(400, 160, '', { x: -170, y: -80, radius: 0, width: 1.5 }),
     ],
   },
@@ -77,9 +78,9 @@ const DIAGRAM_ELEMENTS: CategoryElement[] = [
 // ─────────────────────────────────────────────────────────────────────────────
 
 const DB_ELEMENTS: CategoryElement[] = [
-  { id: 'db-database', name: 'Database', hint: 'Cylinder database', create: () => [node(140, 110, 'Database', { kind: 'cylinder' })] },
+  { id: 'db-database', get name() { return t('canvas.database') }, get hint() { return t('canvas.cylinderDatabase') }, create: () => [node(140, 110, 'Database', { kind: 'cylinder' })] },
   {
-    id: 'db-entity', name: 'Entity Table', hint: 'Entity with 3 fields',
+    id: 'db-entity', get name() { return t('canvas.entityTable') }, get hint() { return t('canvas.entityWith3Fields') },
     create: () => [
       node(180, 38, 'Entity', { x: 0, y: 0, radius: 0, bold: true }),
       s({ type: 'rect', x: 0, y: 38, w: 180, h: 92, radius: 0, width: 1.5 }),
@@ -89,7 +90,7 @@ const DB_ELEMENTS: CategoryElement[] = [
     ],
   },
   {
-    id: 'db-junction', name: 'Junction Table', hint: 'Many-to-many bridge',
+    id: 'db-junction', get name() { return t('canvas.junctionTable') }, get hint() { return t('canvas.manyToManyBridge') },
     create: () => [
       node(180, 38, 'A_B', { x: 0, y: 0, radius: 0, bold: true }),
       s({ type: 'rect', x: 0, y: 38, w: 180, h: 66, radius: 0, width: 1.5 }),
@@ -97,13 +98,13 @@ const DB_ELEMENTS: CategoryElement[] = [
       txt(12, 88, 'FK  b_id : INT', false, 13),
     ],
   },
-  { id: 'db-one-many',  name: 'One to Many',  hint: "Crow's-foot 1:N", create: () => [arrow(220, 'has', 'one', 'many')] },
-  { id: 'db-many-many', name: 'Many to Many', hint: "Crow's-foot N:M", create: () => [arrow(220, '', 'many', 'many')] },
-  { id: 'db-zero-one',  name: 'Optional 1:1', hint: "Crow's-foot 1:0..1", create: () => [arrow(220, '', 'one', 'zeroOne')] },
-  { id: 'db-relationship', name: 'Relationship', hint: 'ER (Chen) relationship', create: () => [node(150, 90, 'relates', { kind: 'diamond', width: 1.5 })] },
-  { id: 'db-attribute',  name: 'Attribute',   hint: 'ER attribute oval', create: () => [oval(80, 30, 'attribute')] },
-  { id: 'db-pk-attribute', name: 'Key Attribute', hint: 'ER primary key oval', create: () => [oval(80, 30, 'id', true, 2)] },
-  { id: 'db-note', name: 'DB Note', hint: 'Schema annotation', create: () => [node(200, 80, 'Note: indexed on email', { kind: 'document', width: 1.5, size: 13 })] },
+  { id: 'db-one-many',  get name() { return t('canvas.oneToMany') },  get hint() { return t('canvas.crowsFoot1N') }, create: () => [arrow(220, 'has', 'one', 'many')] },
+  { id: 'db-many-many', get name() { return t('canvas.manyToMany') }, get hint() { return t('canvas.crowsFootNM') }, create: () => [arrow(220, '', 'many', 'many')] },
+  { id: 'db-zero-one',  get name() { return t('canvas.optional11') }, get hint() { return t('canvas.crowsFoot101') }, create: () => [arrow(220, '', 'one', 'zeroOne')] },
+  { id: 'db-relationship', get name() { return t('canvas.relationship') }, get hint() { return t('canvas.erChenRelationship') }, create: () => [node(150, 90, 'relates', { kind: 'diamond', width: 1.5 })] },
+  { id: 'db-attribute',  get name() { return t('canvas.attribute') },   get hint() { return t('canvas.erAttributeOval') }, create: () => [oval(80, 30, 'attribute')] },
+  { id: 'db-pk-attribute', get name() { return t('canvas.keyAttribute') }, get hint() { return t('canvas.erPrimaryKeyOval') }, create: () => [oval(80, 30, 'id', true, 2)] },
+  { id: 'db-note', get name() { return t('canvas.dbNote') }, get hint() { return t('canvas.schemaAnnotation') }, create: () => [node(200, 80, 'Note: indexed on email', { kind: 'document', width: 1.5, size: 13 })] },
 ]
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -111,38 +112,38 @@ const DB_ELEMENTS: CategoryElement[] = [
 // ─────────────────────────────────────────────────────────────────────────────
 
 const ARCH_ELEMENTS: CategoryElement[] = [
-  { id: 'arch-client',   name: 'Web Client',     hint: 'Browser / web app',          create: () => [node(180, 110, 'Web App', { kind: 'browser', radius: 6 })] },
-  { id: 'arch-mobile',   name: 'Mobile App',     hint: 'Phone client',               create: () => [node(96, 160, 'Mobile', { kind: 'mobile' })] },
-  { id: 'arch-user',     name: 'User',           hint: 'Person / actor',             create: () => [node(150, 64, 'User', { icon: 'user', radius: 32 })] },
-  { id: 'arch-server',   name: 'Service / API',  hint: 'Backend service',            create: () => [node(180, 72, 'API Service', { icon: 'code' })] },
-  { id: 'arch-gateway',  name: 'API Gateway',    hint: 'Edge / gateway',             create: () => [node(190, 80, 'API Gateway', { kind: 'hexagon' })] },
-  { id: 'arch-lb',       name: 'Load Balancer',  hint: 'Distributes traffic',        create: () => [node(190, 72, 'Load Balancer', { icon: 'balance' })] },
-  { id: 'arch-db',       name: 'Database',       hint: 'SQL / NoSQL database',       create: () => [node(150, 120, 'Database\nPostgres', { kind: 'cylinder' })] },
-  { id: 'arch-cache',    name: 'Cache',          hint: 'Redis / in-memory cache',    create: () => [node(180, 72, 'Cache\nRedis', { icon: 'bolt', radius: 36 })] },
-  { id: 'arch-search',   name: 'Search',         hint: 'Search index',               create: () => [node(200, 72, 'Search\nElasticsearch', { icon: 'search' })] },
-  { id: 'arch-queue',    name: 'Message Queue',  hint: 'Queue / topic / stream',     create: () => [node(220, 72, 'Queue', { kind: 'queue' })] },
-  { id: 'arch-storage',  name: 'Object Storage', hint: 'S3 / blob bucket',           create: () => [node(180, 72, 'Storage\nS3', { icon: 'bucket' })] },
-  { id: 'arch-cdn',      name: 'CDN / Internet', hint: 'Cloud, CDN or internet',     create: () => [node(200, 120, 'CDN', { kind: 'cloud' })] },
-  { id: 'arch-fn',       name: 'Function',       hint: 'Serverless function',        create: () => [node(170, 72, 'Function', { icon: 'function' })] },
-  { id: 'arch-worker',   name: 'Worker',         hint: 'Background worker / job',    create: () => [node(170, 72, 'Worker', { icon: 'gear' })] },
-  { id: 'arch-vm',       name: 'Server / VM',    hint: 'Host machine',               create: () => [node(170, 72, 'Server', { icon: 'server', radius: 4 })] },
-  { id: 'arch-container', name: 'Container',     hint: 'Docker / pod',               create: () => [node(170, 72, 'Container', { icon: 'box' })] },
-  { id: 'arch-replicas', name: 'Replicas',       hint: 'Scaled instances',           create: () => [node(180, 84, 'Service ×3', { kind: 'stack', radius: 6 })] },
-  { id: 'arch-auth',     name: 'Auth',           hint: 'Identity / auth service',    create: () => [node(160, 72, 'Auth', { icon: 'lock' })] },
-  { id: 'arch-scheduler', name: 'Scheduler',     hint: 'Cron / scheduled jobs',      create: () => [node(170, 72, 'Scheduler', { icon: 'clock' })] },
-  { id: 'arch-notify',   name: 'Notifications',  hint: 'Push / pub-sub',             create: () => [node(190, 72, 'Notifications', { icon: 'bell' })] },
-  { id: 'arch-email',    name: 'Email',          hint: 'Mail provider',              create: () => [node(160, 72, 'Email', { icon: 'mail' })] },
-  { id: 'arch-analytics', name: 'Analytics',     hint: 'Metrics / warehouse',        create: () => [node(180, 72, 'Analytics', { icon: 'chart' })] },
-  { id: 'arch-secrets',  name: 'Secrets',        hint: 'Vault / KMS',                create: () => [node(160, 72, 'Secrets', { icon: 'key' })] },
-  { id: 'arch-external', name: 'External API',   hint: 'Third-party service',        create: () => [node(180, 72, 'Stripe', { icon: 'globe' })] },
+  { id: 'arch-client',   get name() { return t('canvas.webClient') },     get hint() { return t('canvas.browserWebApp') },          create: () => [node(180, 110, 'Web App', { kind: 'browser', radius: 6 })] },
+  { id: 'arch-mobile',   get name() { return t('canvas.mobileApp') },     get hint() { return t('canvas.phoneClient') },               create: () => [node(96, 160, 'Mobile', { kind: 'mobile' })] },
+  { id: 'arch-user',     get name() { return t('canvas.user') },           get hint() { return t('canvas.personActor') },             create: () => [node(150, 64, 'User', { icon: 'user', radius: 32 })] },
+  { id: 'arch-server',   get name() { return t('canvas.serviceApi') },  get hint() { return t('canvas.backendService') },            create: () => [node(180, 72, 'API Service', { icon: 'code' })] },
+  { id: 'arch-gateway',  name: 'API Gateway',    get hint() { return t('canvas.edgeGateway') },             create: () => [node(190, 80, 'API Gateway', { kind: 'hexagon' })] },
+  { id: 'arch-lb',       name: 'Load Balancer',  get hint() { return t('canvas.distributesTraffic') },        create: () => [node(190, 72, 'Load Balancer', { icon: 'balance' })] },
+  { id: 'arch-db',       get name() { return t('canvas.database') },       get hint() { return t('canvas.sqlNosqlDatabase') },       create: () => [node(150, 120, 'Database\nPostgres', { kind: 'cylinder' })] },
+  { id: 'arch-cache',    get name() { return t('canvas.cache') },          get hint() { return t('canvas.redisInMemoryCache') },    create: () => [node(180, 72, 'Cache\nRedis', { icon: 'bolt', radius: 36 })] },
+  { id: 'arch-search',   get name() { return t('canvas.search') },         get hint() { return t('canvas.searchIndex') },               create: () => [node(200, 72, 'Search\nElasticsearch', { icon: 'search' })] },
+  { id: 'arch-queue',    get name() { return t('canvas.messageQueue') },  get hint() { return t('canvas.queueTopicStream') },     create: () => [node(220, 72, 'Queue', { kind: 'queue' })] },
+  { id: 'arch-storage',  get name() { return t('canvas.objectStorage') }, get hint() { return t('canvas.s3BlobBucket') },           create: () => [node(180, 72, 'Storage\nS3', { icon: 'bucket' })] },
+  { id: 'arch-cdn',      get name() { return t('canvas.cdnInternet') }, get hint() { return t('canvas.cloudCdnOrInternet') },     create: () => [node(200, 120, 'CDN', { kind: 'cloud' })] },
+  { id: 'arch-fn',       get name() { return t('canvas.function') },       get hint() { return t('canvas.serverlessFunction') },        create: () => [node(170, 72, 'Function', { icon: 'function' })] },
+  { id: 'arch-worker',   get name() { return t('canvas.worker') },         get hint() { return t('canvas.backgroundWorkerJob') },    create: () => [node(170, 72, 'Worker', { icon: 'gear' })] },
+  { id: 'arch-vm',       get name() { return t('canvas.serverVm') },    get hint() { return t('canvas.hostMachine') },               create: () => [node(170, 72, 'Server', { icon: 'server', radius: 4 })] },
+  { id: 'arch-container', get name() { return t('canvas.container') },     get hint() { return t('canvas.dockerPod') },               create: () => [node(170, 72, 'Container', { icon: 'box' })] },
+  { id: 'arch-replicas', get name() { return t('canvas.replicas') },       get hint() { return t('canvas.scaledInstances') },           create: () => [node(180, 84, 'Service ×3', { kind: 'stack', radius: 6 })] },
+  { id: 'arch-auth',     get name() { return t('canvas.auth') },           get hint() { return t('canvas.identityAuthService') },    create: () => [node(160, 72, 'Auth', { icon: 'lock' })] },
+  { id: 'arch-scheduler', get name() { return t('canvas.scheduler') },     get hint() { return t('canvas.cronScheduledJobs') },      create: () => [node(170, 72, 'Scheduler', { icon: 'clock' })] },
+  { id: 'arch-notify',   get name() { return t('canvas.notifications') },  get hint() { return t('canvas.pushPubSub') },             create: () => [node(190, 72, 'Notifications', { icon: 'bell' })] },
+  { id: 'arch-email',    get name() { return t('canvas.email') },          get hint() { return t('canvas.mailProvider') },              create: () => [node(160, 72, 'Email', { icon: 'mail' })] },
+  { id: 'arch-analytics', get name() { return t('canvas.analytics') },     get hint() { return t('canvas.metricsWarehouse') },        create: () => [node(180, 72, 'Analytics', { icon: 'chart' })] },
+  { id: 'arch-secrets',  get name() { return t('canvas.secrets') },        get hint() { return t('canvas.vaultKms') },                create: () => [node(160, 72, 'Secrets', { icon: 'key' })] },
+  { id: 'arch-external', get name() { return t('canvas.externalApi') },   get hint() { return t('canvas.thirdPartyService') },        create: () => [node(180, 72, 'Stripe', { icon: 'globe' })] },
   {
-    id: 'arch-boundary', name: 'Boundary', hint: 'VPC / region / subnet frame',
+    id: 'arch-boundary', get name() { return t('canvas.boundary') }, get hint() { return t('canvas.vpcRegionSubnetFrame') },
     create: () => [
       s({ type: 'rect', x: -200, y: -130, w: 400, h: 260, radius: 12, width: 1.5 }),
       txt(-186, -106, 'VPC', true, 14),
     ],
   },
-  { id: 'arch-arrow-label', name: 'Labeled Arrow', hint: 'HTTP / gRPC / event connector', create: () => [arrow(220, 'HTTP')] },
+  { id: 'arch-arrow-label', get name() { return t('canvas.labeledArrow') }, get hint() { return t('canvas.httpGrpcEventConnector') }, create: () => [arrow(220, 'HTTP')] },
 ]
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -150,9 +151,9 @@ const ARCH_ELEMENTS: CategoryElement[] = [
 // ─────────────────────────────────────────────────────────────────────────────
 
 const DESIGN_ELEMENTS: CategoryElement[] = [
-  { id: 'ui-button', name: 'Button', hint: 'Primary action button', create: () => [node(160, 52, 'Button', { radius: 12, bold: true })] },
+  { id: 'ui-button', get name() { return t('canvas.button') }, get hint() { return t('canvas.primaryActionButton') }, create: () => [node(160, 52, 'Button', { radius: 12, bold: true })] },
   {
-    id: 'ui-input', name: 'Input Field', hint: 'Text input with label',
+    id: 'ui-input', get name() { return t('canvas.inputField') }, get hint() { return t('canvas.textInputWithLabel') },
     create: () => [
       txt(-140, -34, 'Label', false, 13),
       s({ type: 'rect', x: -140, y: -24, w: 280, h: 52, radius: 8, width: 1.5 }),
@@ -160,7 +161,7 @@ const DESIGN_ELEMENTS: CategoryElement[] = [
     ],
   },
   {
-    id: 'ui-card', name: 'Card', hint: 'Content card container',
+    id: 'ui-card', get name() { return t('canvas.card') }, get hint() { return t('canvas.contentCardContainer') },
     create: () => [
       s({ type: 'rect', x: -130, y: -120, w: 260, h: 240, radius: 16, width: 1.5 }),
       node(260, 100, 'Image', { x: -130, y: -120, radius: 16, width: 1 }),
@@ -169,9 +170,9 @@ const DESIGN_ELEMENTS: CategoryElement[] = [
       node(110, 40, 'Action', { x: -114, y: 52, radius: 8, width: 1.5, size: 14 }),
     ],
   },
-  { id: 'ui-badge', name: 'Badge / Chip', hint: 'Status or category pill', create: () => [node(120, 36, 'Badge', { radius: 18, width: 1.5, size: 13 })] },
+  { id: 'ui-badge', get name() { return t('canvas.badgeChip') }, get hint() { return t('canvas.statusOrCategoryPill') }, create: () => [node(120, 36, 'Badge', { radius: 18, width: 1.5, size: 13 })] },
   {
-    id: 'ui-checkbox', name: 'Checkbox', hint: 'Checkbox with label',
+    id: 'ui-checkbox', get name() { return t('canvas.checkbox') }, get hint() { return t('canvas.checkboxWithLabel') },
     create: () => [
       s({ type: 'rect', x: -12, y: -12, w: 24, h: 24, radius: 4, width: 1.5 }),
       s({ type: 'path', pts: [{ x: -6, y: 1 }, { x: -1, y: 6 }, { x: 7, y: -6 }], width: 2 }),
@@ -179,7 +180,7 @@ const DESIGN_ELEMENTS: CategoryElement[] = [
     ],
   },
   {
-    id: 'ui-toggle', name: 'Toggle Switch', hint: 'On/Off toggle control',
+    id: 'ui-toggle', get name() { return t('canvas.toggleSwitch') }, get hint() { return t('canvas.onOffToggleControl') },
     create: () => [
       s({ type: 'rect', x: -36, y: -14, w: 72, h: 28, radius: 14, width: 1.5 }),
       s({ type: 'ellipse', cx: 22, cy: 0, rx: 10, ry: 10, width: 1.5 }),
@@ -187,7 +188,7 @@ const DESIGN_ELEMENTS: CategoryElement[] = [
     ],
   },
   {
-    id: 'ui-nav', name: 'Nav Bar', hint: 'Top navigation header',
+    id: 'ui-nav', get name() { return t('canvas.navBar') }, get hint() { return t('canvas.topNavigationHeader') },
     create: () => [
       s({ type: 'rect', x: -200, y: -28, w: 400, h: 56, radius: 6, width: 1.5 }),
       txt(-186, 5, 'Logo', true, 15),
@@ -197,7 +198,7 @@ const DESIGN_ELEMENTS: CategoryElement[] = [
     ],
   },
   {
-    id: 'ui-modal', name: 'Modal / Dialog', hint: 'Overlay dialog container',
+    id: 'ui-modal', get name() { return t('canvas.modalDialog') }, get hint() { return t('canvas.overlayDialogContainer') },
     create: () => [
       s({ type: 'rect', x: -160, y: -120, w: 320, h: 240, radius: 14, width: 2 }),
       s({ type: 'line', x1: -160, y1: -76, x2: 160, y2: -76, width: 1 }),

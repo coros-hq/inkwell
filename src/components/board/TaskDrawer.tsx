@@ -8,13 +8,15 @@ import { DatePicker } from '../ui/DatePicker'
 import { NoteRefAutocomplete, NoteRefDisplay } from '../../lib/noteReferences'
 import { MarkdownField } from '../shared/MarkdownField'
 import type { Task } from '../../types'
+import { t as tr } from '../../i18n'
+import { formatDate as formatIntlDate } from '../../i18n/format'
 
 // ─── Old task drawer constants ─────────────────────────────────────────────────
 
 const STATUS_LABELS: Record<Task['status'], string> = {
-  'todo': 'To Do',
-  'in-progress': 'In Progress',
-  'in-review': 'In Review',
+  get 'todo'() { return tr('board.toDo') },
+  get 'in-progress'() { return tr('board.inProgress') },
+  get 'in-review'() { return tr('board.inReview') },
   'done': 'Done',
 }
 
@@ -146,9 +148,9 @@ function BoardTaskDrawer() {
 
   const handleDeleteTask = () => {
     openConfirm({
-      title: 'Delete this task?',
-      description: 'This will remove the task and its subtasks permanently.',
-      confirmLabel: 'Delete task',
+      title: tr('board.deleteThisTask'),
+      description: tr('board.thisWillRemoveTheTask'),
+      confirmLabel: tr('board.deleteTask'),
       destructive: true,
       onConfirm: () => {
         setActiveBoardTaskId(null)
@@ -159,8 +161,7 @@ function BoardTaskDrawer() {
 
   const formatCommentTime = (iso: string) => {
     const d = new Date(iso)
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' at ' +
-      d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+    return formatIntlDate(d, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
   }
 
   return (
@@ -172,7 +173,7 @@ function BoardTaskDrawer() {
       />
 
       {/* Drawer */}
-      <div className="fixed right-0 top-0 bottom-0 z-50 w-[560px] bg-panel border-l border-border flex flex-col shadow-2xl">
+      <div className="fixed end-0 top-0 bottom-0 z-50 w-[560px] bg-panel border-s border-border flex flex-col shadow-2xl">
 
         {/* ── Header ─────────────────────────────────────────────────────────── */}
         <div className="flex items-start gap-3 p-4 border-b border-border shrink-0">
@@ -193,7 +194,7 @@ function BoardTaskDrawer() {
             <h2
               className="flex-1 text-base font-semibold text-foreground leading-snug cursor-text hover:text-foreground/80 transition-colors"
               onClick={() => { setTitleDraft(task.title); setEditingTitle(true) }}
-              title="Click to rename"
+              title={tr('board.clickToRename')}
             >
               {task.title}
             </h2>
@@ -202,14 +203,14 @@ function BoardTaskDrawer() {
             <button
               onClick={handleDeleteTask}
               className="w-7 h-7 flex items-center justify-center rounded text-muted-foreground hover:text-red-400 hover:bg-surface transition-colors"
-              title="Delete task"
+              title={tr('board.deleteTask')}
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => setActiveBoardTaskId(null)}
               className="w-7 h-7 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
-              title="Close (Esc)"
+              title={tr('board.close2', { key: 'Esc' })}
             >
               <X className="w-4 h-4" />
             </button>
@@ -224,7 +225,7 @@ function BoardTaskDrawer() {
 
             {/* Status */}
             <div className="relative">
-              <p className="text-[10px] uppercase tracking-widest text-tertiary mb-1.5">Status</p>
+              <p className="text-[10px] uppercase tracking-widest text-tertiary mb-1.5">{tr('board.status')}</p>
               <button
                 onClick={() => setStatusOpen(v => !v)}
                 className="flex items-center gap-1.5 text-xs font-medium text-foreground hover:text-foreground/70 transition-colors"
@@ -243,7 +244,7 @@ function BoardTaskDrawer() {
               {statusOpen && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setStatusOpen(false)} />
-                  <div className="absolute top-full left-0 mt-1 z-20 bg-panel border border-border rounded-lg shadow-xl py-1 min-w-[140px]">
+                  <div className="absolute top-full start-0 mt-1 z-20 bg-panel border border-border rounded-lg shadow-xl py-1 min-w-[140px]">
                     {boardCols.map(col => (
                       <button
                         key={col.id}
@@ -252,7 +253,7 @@ function BoardTaskDrawer() {
                           setStatusOpen(false)
                         }}
                         className={cn(
-                          'w-full text-left px-3 py-1.5 text-xs transition-colors flex items-center gap-2',
+                          'w-full text-start px-3 py-1.5 text-xs transition-colors flex items-center gap-2',
                           col.id === task.columnId
                             ? 'text-accent font-medium bg-active'
                             : 'text-foreground hover:bg-surface'
@@ -270,7 +271,7 @@ function BoardTaskDrawer() {
 
             {/* Priority */}
             <div className="relative">
-              <p className="text-[10px] uppercase tracking-widest text-tertiary mb-1.5">Priority</p>
+              <p className="text-[10px] uppercase tracking-widest text-tertiary mb-1.5">{tr('board.priority2')}</p>
               <button
                 onClick={() => setPriorityOpen(v => !v)}
                 className="flex items-center gap-1.5 text-xs font-medium hover:opacity-70 transition-opacity"
@@ -282,13 +283,13 @@ function BoardTaskDrawer() {
               {priorityOpen && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setPriorityOpen(false)} />
-                  <div className="absolute top-full left-0 mt-1 z-20 bg-panel border border-border rounded-lg shadow-xl py-1 min-w-[120px]">
+                  <div className="absolute top-full start-0 mt-1 z-20 bg-panel border border-border rounded-lg shadow-xl py-1 min-w-[120px]">
                     {(['high', 'medium', 'low'] as const).map(p => (
                       <button
                         key={p}
                         onClick={() => { updateBoardTask(task.id, { priority: p }); setPriorityOpen(false) }}
                         className={cn(
-                          'w-full text-left px-3 py-1.5 text-xs transition-colors flex items-center gap-2',
+                          'w-full text-start px-3 py-1.5 text-xs transition-colors flex items-center gap-2',
                           p === task.priority ? 'bg-active' : 'hover:bg-surface'
                         )}
                       >
@@ -304,7 +305,7 @@ function BoardTaskDrawer() {
 
             {/* Assignee */}
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-tertiary mb-1.5">Assignee</p>
+              <p className="text-[10px] uppercase tracking-widest text-tertiary mb-1.5">{tr('board.assignee')}</p>
               {editingAssignee ? (
                 <input
                   autoFocus
@@ -321,7 +322,7 @@ function BoardTaskDrawer() {
                     }
                     if (e.key === 'Escape') setEditingAssignee(false)
                   }}
-                  placeholder="Name…"
+                  placeholder={tr('board.name')}
                   className="w-full text-xs bg-card border border-accent/40 rounded px-2 py-1 text-foreground placeholder:text-muted-foreground outline-none"
                 />
               ) : (
@@ -337,7 +338,7 @@ function BoardTaskDrawer() {
                       <span className="truncate">{task.assignee}</span>
                     </>
                   ) : (
-                    <span className="text-tertiary italic">Unassigned</span>
+                    <span className="text-tertiary italic">{tr('board.unassigned')}</span>
                   )}
                 </button>
               )}
@@ -345,23 +346,23 @@ function BoardTaskDrawer() {
 
             {/* Due Date */}
             <div className="col-span-2">
-              <p className="text-[10px] uppercase tracking-widest text-tertiary mb-1.5">Due Date</p>
+              <p className="text-[10px] uppercase tracking-widest text-tertiary mb-1.5">{tr('board.dueDate')}</p>
               <DatePicker
                 value={task.dueDate}
                 onChange={iso => updateBoardTask(task.id, { dueDate: iso })}
-                placeholder="No date"
+                placeholder={tr('board.noDate')}
               />
             </div>
           </div>
 
           {/* ── Details ──────────────────────────────────────────────────────── */}
           <div>
-            <SectionHeader>Details</SectionHeader>
+            <SectionHeader>{tr('board.details')}</SectionHeader>
             <MarkdownField
               key={task.id}
               value={task.description}
               onChange={v => updateBoardTask(task.id, { description: v })}
-              placeholder="Add details… ( / for commands, @ to link a note )"
+              placeholder={tr('board.addDetailsForCommandsTo')}
               minHeight="140px"
               vaultPath={vaultPath ?? undefined}
             />
@@ -372,11 +373,11 @@ function BoardTaskDrawer() {
             <SectionHeader
               right={
                 <span className="text-[11px] text-muted-foreground font-medium">
-                  {completedCount} of {task.subtasks.length} done
+                  {tr('common.doneOfTotal', { done: completedCount, total: task.subtasks.length })}
                 </span>
               }
             >
-              Subtasks
+              {tr('board.subtasks')}
             </SectionHeader>
 
             {task.subtasks.length > 0 && (
@@ -389,7 +390,7 @@ function BoardTaskDrawer() {
             )}
 
             {task.subtasks.length === 0 && !addingSubtask && (
-              <p className="text-xs text-tertiary italic mb-2">Break this task into steps.</p>
+              <p className="text-xs text-tertiary italic mb-2">{tr('board.breakThisTaskIntoSteps')}</p>
             )}
 
             <div className="space-y-1.5">
@@ -437,7 +438,7 @@ function BoardTaskDrawer() {
                   onBlur={() => {
                     if (!subtaskDraft.trim()) setAddingSubtask(false)
                   }}
-                  placeholder="Subtask title…"
+                  placeholder={tr('board.subtaskTitle')}
                   className="flex-1 text-sm bg-transparent border-b border-accent/50 text-foreground placeholder:text-muted-foreground outline-none py-0.5"
                 />
               </div>
@@ -448,23 +449,23 @@ function BoardTaskDrawer() {
               className="mt-2 flex items-center gap-1.5 text-xs text-tertiary hover:text-accent transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
-              Add subtask
+              {tr('board.addSubtask')}
             </button>
           </div>
 
           {/* ── Tags ────────────────────────────────────────────────────────── */}
           <div>
-            <SectionHeader>Tags</SectionHeader>
+            <SectionHeader>{tr('board.tags')}</SectionHeader>
             <div className="flex flex-wrap gap-1.5 items-center">
               {task.tags.length === 0 && !addingTag && (
-                <span className="text-xs text-tertiary italic">No tags</span>
+                <span className="text-xs text-tertiary italic">{tr('board.noTags')}</span>
               )}
               {task.tags.map(tag => (
                 <button
                   key={tag}
                   onClick={() => handleRemoveTag(tag)}
                   className="group flex items-center gap-1 text-[11px] bg-tag-bg text-tag-text px-2 py-0.5 rounded-full hover:bg-red-500/10 hover:text-red-400 transition-colors"
-                  title="Remove tag"
+                  title={tr('board.removeTag')}
                 >
                   #{tag}
                   <X className="w-2.5 h-2.5 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -480,7 +481,7 @@ function BoardTaskDrawer() {
                     if (e.key === 'Escape') { setAddingTag(false); setTagDraft('') }
                   }}
                   onBlur={handleAddTag}
-                  placeholder="tag name…"
+                  placeholder={tr('board.tagName')}
                   className="text-[11px] bg-surface border border-accent/40 rounded-full px-2 py-0.5 text-foreground placeholder:text-muted-foreground outline-none w-24"
                 />
               ) : (
@@ -489,7 +490,7 @@ function BoardTaskDrawer() {
                   className="text-[11px] text-tertiary hover:text-accent transition-colors flex items-center gap-0.5"
                 >
                   <Plus className="w-3 h-3" />
-                  Add tag
+                  {tr('board.addTag')}
                 </button>
               )}
             </div>
@@ -497,10 +498,10 @@ function BoardTaskDrawer() {
 
           {/* ── Comments ────────────────────────────────────────────────────── */}
           <div>
-            <SectionHeader>Comments</SectionHeader>
+            <SectionHeader>{tr('board.comments')}</SectionHeader>
 
             {(!task.comments || task.comments.length === 0) && (
-              <p className="text-xs text-tertiary italic mb-3">No comments yet. Start the conversation.</p>
+              <p className="text-xs text-tertiary italic mb-3">{tr('board.noCommentsYetStartThe')}</p>
             )}
 
             {task.comments && task.comments.length > 0 && (
@@ -535,7 +536,7 @@ function BoardTaskDrawer() {
                   onKeyDown={e => {
                     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleAddComment()
                   }}
-                  placeholder="Leave a comment…"
+                  placeholder={tr('board.leaveAComment')}
                   rows={2}
                   className="w-full text-sm bg-surface border border-border rounded-md px-3 py-2 text-foreground placeholder:text-muted-foreground outline-none focus:border-accent/50 transition-colors resize-none"
                 />
@@ -549,7 +550,7 @@ function BoardTaskDrawer() {
                     onClick={handleAddComment}
                     className="mt-1.5 px-3 py-1 bg-accent text-accent-foreground text-xs font-medium rounded-md hover:opacity-90 transition-opacity"
                   >
-                    Comment
+                    {tr('board.comment')}
                   </button>
                 )}
               </div>
@@ -588,9 +589,9 @@ function OldTaskDrawer() {
         className="fixed inset-0 z-40 bg-black/40"
         onClick={() => setActiveTask(null)}
       />
-      <div className="fixed right-0 top-0 bottom-0 z-50 w-[340px] bg-panel border-l border-border flex flex-col shadow-2xl">
+      <div className="fixed end-0 top-0 bottom-0 z-50 w-[340px] bg-panel border-s border-border flex flex-col shadow-2xl">
         <div className="flex items-start justify-between p-4 border-b border-border shrink-0">
-          <h2 className="text-lg font-semibold text-foreground leading-snug pr-4">{task.title}</h2>
+          <h2 className="text-lg font-semibold text-foreground leading-snug pe-4">{task.title}</h2>
           <button
             onClick={() => setActiveTask(null)}
             className="w-7 h-7 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface transition-colors shrink-0"
@@ -602,20 +603,20 @@ function OldTaskDrawer() {
         <div className="flex-1 overflow-y-auto p-4 space-y-5">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-tertiary mb-1">Status</p>
+              <p className="text-[10px] uppercase tracking-widest text-tertiary mb-1">{tr('board.status')}</p>
               <span className={cn('text-xs font-medium px-2 py-1 rounded-full', STATUS_COLORS[task.status])}>
                 {STATUS_LABELS[task.status]}
               </span>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-tertiary mb-1">Priority</p>
+              <p className="text-[10px] uppercase tracking-widest text-tertiary mb-1">{tr('board.priority2')}</p>
               <span className={cn('text-xs font-semibold capitalize', PRIORITY_COLORS[task.priority])}>
                 {task.priority}
               </span>
             </div>
             {task.assignee && (
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-tertiary mb-1">Assignee</p>
+                <p className="text-[10px] uppercase tracking-widest text-tertiary mb-1">{tr('board.assignee')}</p>
                 <div className="flex items-center gap-1.5">
                   <div className="w-5 h-5 rounded-full bg-accent/20 text-accent text-[9px] font-bold flex items-center justify-center">
                     {task.assigneeAvatar}
@@ -626,7 +627,7 @@ function OldTaskDrawer() {
             )}
             {task.dueDate && (
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-tertiary mb-1">Due Date</p>
+                <p className="text-[10px] uppercase tracking-widest text-tertiary mb-1">{tr('board.dueDate')}</p>
                 <span className="text-xs text-foreground">{formatDate(task.dueDate)}</span>
               </div>
             )}
@@ -634,7 +635,7 @@ function OldTaskDrawer() {
 
           {task.description && (
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-tertiary mb-2">Description</p>
+              <p className="text-[10px] uppercase tracking-widest text-tertiary mb-2">{tr('board.description')}</p>
               <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap">{task.description}</p>
             </div>
           )}
@@ -642,7 +643,7 @@ function OldTaskDrawer() {
           {task.subtasks.length > 0 && (
             <div>
               <div className="flex items-center justify-between mb-2">
-                <p className="text-[10px] uppercase tracking-widest text-tertiary">Subtasks</p>
+                <p className="text-[10px] uppercase tracking-widest text-tertiary">{tr('board.subtasks')}</p>
                 <span className="text-xs text-muted-foreground">{completedCount}/{task.subtasks.length}</span>
               </div>
               <div className="h-1 bg-border rounded-full overflow-hidden mb-3">
@@ -674,7 +675,7 @@ function OldTaskDrawer() {
               value={newSubtask}
               onChange={e => setNewSubtask(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleAddSubtask()}
-              placeholder="Add a subtask…"
+              placeholder={tr('board.addASubtask')}
               className="flex-1 h-7 text-xs bg-surface border border-border rounded px-2 text-foreground placeholder:text-muted-foreground outline-none focus:border-accent transition-colors"
             />
             <button
@@ -688,7 +689,7 @@ function OldTaskDrawer() {
 
           {task.tags.length > 0 && (
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-tertiary mb-2">Tags</p>
+              <p className="text-[10px] uppercase tracking-widest text-tertiary mb-2">{tr('board.tags')}</p>
               <div className="flex flex-wrap gap-1">
                 {task.tags.map(tag => <TagChip key={tag} tag={tag} />)}
               </div>
@@ -697,7 +698,7 @@ function OldTaskDrawer() {
 
           {task.comments.length > 0 && (
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-tertiary mb-3">Comments</p>
+              <p className="text-[10px] uppercase tracking-widest text-tertiary mb-3">{tr('board.comments')}</p>
               <div className="space-y-3">
                 {task.comments.map(comment => (
                   <div key={comment.id} className="flex gap-2">
@@ -719,7 +720,7 @@ function OldTaskDrawer() {
 
           <div>
             <input
-              placeholder="Leave a comment…"
+              placeholder={tr('board.leaveAComment')}
               className="w-full h-9 text-sm bg-surface border border-border rounded-md px-3 text-foreground placeholder:text-muted-foreground outline-none focus:border-accent transition-colors"
             />
           </div>

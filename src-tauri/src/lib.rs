@@ -174,6 +174,76 @@ fn set_vibrancy(window: tauri::WebviewWindow, enabled: bool, dark: bool) {
     let _ = (window, enabled, dark);
 }
 
+/// Words for the native menu and window titles. The webview owns the translations and
+/// sends them here (src/i18n/native.ts); English covers the moment before it has loaded.
+#[derive(Clone, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct NativeLabels {
+    open: String,
+    quick_actions: String,
+    new_quick_note: String,
+    quit: String,
+    quick_note_title: String,
+}
+
+impl Default for NativeLabels {
+    fn default() -> Self {
+        Self {
+            open: "Open inkwell".into(),
+            quick_actions: "Quick Actions".into(),
+            new_quick_note: "New Quick Note".into(),
+            quit: "Quit inkwell".into(),
+            quick_note_title: "Quick Note".into(),
+        }
+    }
+}
+
+#[derive(Default)]
+struct NativeLabelState(std::sync::Mutex<NativeLabels>);
+
+fn native_labels(app: &tauri::AppHandle) -> NativeLabels {
+    app.try_state::<NativeLabelState>()
+        .and_then(|s| s.0.lock().ok().map(|l| l.clone()))
+        .unwrap_or_default()
+}
+
+#[cfg(desktop)]
+fn tray_menu(app: &tauri::AppHandle, labels: &NativeLabels) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
+    use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem};
+    let open = MenuItemBuilder::with_id("open", &labels.open).build(app)?;
+    let widget = MenuItemBuilder::with_id("widget", &labels.quick_actions)
+        .accelerator("CmdOrCtrl+Shift+Space")
+        .build(app)?;
+    let new_note = MenuItemBuilder::with_id("new-note", &labels.new_quick_note)
+        .accelerator("CmdOrCtrl+N")
+        .build(app)?;
+    let separator = PredefinedMenuItem::separator(app)?;
+    let quit = MenuItemBuilder::with_id("quit", &labels.quit).build(app)?;
+    MenuBuilder::new(app)
+        .items(&[&open, &widget, &new_note, &separator, &quit])
+        .build()
+}
+
+#[tauri::command]
+fn set_native_labels(app: tauri::AppHandle, labels: NativeLabels) -> Result<(), String> {
+    #[cfg(desktop)]
+    {
+        if let Some(tray) = app.tray_by_id(TRAY_ID) {
+            let menu = tray_menu(&app, &labels).map_err(|e| e.to_string())?;
+            tray.set_menu(Some(menu)).map_err(|e| e.to_string())?;
+        }
+        if let Some(win) = app.get_webview_window(WIDGET_LABEL) {
+            let _ = win.set_title(&labels.quick_actions);
+        }
+        if let Some(win) = app.get_webview_window(QUICK_NOTE_LABEL) {
+            let _ = win.set_title(&labels.quick_note_title);
+        }
+    }
+    let state = app.state::<NativeLabelState>();
+    *state.0.lock().map_err(|e| e.to_string())? = labels;
+    Ok(())
+}
+
 /// Show the quick-note popup, focusing an existing instance instead of
 /// spawning a duplicate. This is invoked from the global shortcut and from
 /// the tray menu, so it works even while the main window is hidden.
@@ -254,9 +324,9 @@ fn set_widget_shortcut(app: tauri::AppHandle, accelerator: String) -> Result<(),
         use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut};
         let next: Shortcut = accelerator
             .parse()
-            .map_err(|e| format!("Invalid shortcut \"{accelerator}\": {e}"))?;
+            .map_err(|e| format!("shortcut-invalid:{accelerator} ({e})"))?;
         if next == quick_note_shortcut() {
-            return Err("That shortcut is reserved for quick-note capture.".into());
+            return Err("shortcut-reserved".into());
         }
         let state = app.state::<WidgetShortcut>();
         let mut current = state.0.lock().map_err(|e| e.to_string())?;
@@ -267,7 +337,7 @@ fn set_widget_shortcut(app: tauri::AppHandle, accelerator: String) -> Result<(),
         let _ = gs.unregister(*current);
         if let Err(e) = gs.register(next) {
             let _ = gs.register(*current);
-            return Err(format!("Couldn't register {accelerator} (it may be taken by another app): {e}"));
+            return Err(format!("shortcut-taken:{accelerator} ({e})"));
         }
         *current = next;
     }
@@ -358,7 +428,7 @@ fn show_quick_note_window(app: &tauri::AppHandle) {
         QUICK_NOTE_LABEL,
         WebviewUrl::App("index.html?quicknote=1".into()),
     ))
-    .title("Quick Note")
+    .title(native_labels(app).quick_note_title)
     .inner_size(420.0, 320.0)
     .min_inner_size(300.0, 220.0)
     .resizable(true)
@@ -433,7 +503,8 @@ pub fn run() {
     }
 
     builder
-        .invoke_handler(tauri::generate_handler![open_quick_note, set_widget_shortcut, data_root_path, set_vibrancy, app_icon::set_app_icon, list_system_fonts, is_portable, claude_mcp_status, claude_mcp_set_enabled, chatgpt_mcp_status, chatgpt_mcp_set_enabled, chatgpt_mcp_regenerate_token, mac_calendar::mac_calendar_status, mac_calendar::mac_calendar_request_access, mac_calendar::mac_calendar_list, mac_calendar::mac_calendar_ensure_inkwell, mac_calendar::mac_calendar_fetch, mac_calendar::mac_calendar_upsert, mac_calendar::mac_calendar_delete])
+        .manage(NativeLabelState::default())
+        .invoke_handler(tauri::generate_handler![set_native_labels, open_quick_note, set_widget_shortcut, data_root_path, set_vibrancy, app_icon::set_app_icon, list_system_fonts, is_portable, claude_mcp_status, claude_mcp_set_enabled, chatgpt_mcp_status, chatgpt_mcp_set_enabled, chatgpt_mcp_regenerate_token, mac_calendar::mac_calendar_status, mac_calendar::mac_calendar_request_access, mac_calendar::mac_calendar_list, mac_calendar::mac_calendar_ensure_inkwell, mac_calendar::mac_calendar_fetch, mac_calendar::mac_calendar_upsert, mac_calendar::mac_calendar_delete])
         .setup(|app| {
             // A portable copy must not write into Claude Desktop's config (outside its folder)
             // unprompted; the Claude settings toggle still works if the user wants it.
@@ -457,7 +528,6 @@ pub fn run() {
 
             #[cfg(desktop)]
             {
-                use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem};
                 use tauri::tray::TrayIconBuilder;
                 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut};
 
@@ -481,23 +551,11 @@ pub fn run() {
 
                 // Menu bar tray icon — keeps inkwell reachable (and the
                 // shortcut alive) once the main window has been hidden.
-                let open_item = MenuItemBuilder::with_id("open", "Open inkwell").build(app)?;
-                let widget_item = MenuItemBuilder::with_id("widget", "Quick Actions")
-                    .accelerator("CmdOrCtrl+Shift+Space")
-                    .build(app)?;
-                let new_note_item = MenuItemBuilder::with_id("new-note", "New Quick Note")
-                    .accelerator("CmdOrCtrl+N")
-                    .build(app)?;
-                let separator = PredefinedMenuItem::separator(app)?;
-                let quit_item = MenuItemBuilder::with_id("quit", "Quit inkwell").build(app)?;
-
-                let tray_menu = MenuBuilder::new(app)
-                    .items(&[&open_item, &widget_item, &new_note_item, &separator, &quit_item])
-                    .build()?;
+                let menu = tray_menu(app.handle(), &NativeLabels::default())?;
 
                 TrayIconBuilder::with_id(TRAY_ID)
                     .icon(app.default_window_icon().unwrap().clone())
-                    .menu(&tray_menu)
+                    .menu(&menu)
                     .tooltip("inkwell")
                     .on_menu_event(move |app, event| match event.id.as_ref() {
                         "open" => show_main_window(app),

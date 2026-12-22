@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode, type RefObject } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { useSidebarSections } from '../../store/useSidebarSections'
+import { t } from '../../i18n'
 
 const MIN_H = 56
 const maxH = () => Math.round(window.innerHeight * 0.65)
@@ -15,7 +16,7 @@ export function SectionToggle({ id, label, className, icon }: { id: string; labe
       type="button"
       aria-expanded={!collapsed}
       onClick={(e) => { e.stopPropagation(); toggle(id) }}
-      className={cn('group/section flex items-center gap-1 rounded text-left hover:text-foreground', className)}
+      className={cn('group/section flex items-center gap-1 rounded text-start hover:text-foreground', className)}
     >
       <ChevronRight className={cn('h-3 w-3 shrink-0 text-tertiary transition-transform duration-150 group-hover/section:text-foreground', !collapsed && 'rotate-90')} />
       {icon}
@@ -36,12 +37,12 @@ export function ResizeHandle({ id, label, targetRef }: { id: string; label: stri
     <div
       role="slider"
       aria-orientation="vertical"
-      aria-label={`Resize ${label}`}
+      aria-label={t('layout.resize', { label })}
       aria-valuemin={MIN_H}
       aria-valuemax={maxH()}
       aria-valuenow={Math.round(targetRef.current?.getBoundingClientRect().height ?? MIN_H)}
       tabIndex={0}
-      title="Drag to resize this section · double-click to reset"
+      title={t('layout.dragToResizeThisSection')}
       data-testid={`resize-${id}`}
       onPointerDown={(e) => {
         if (e.button !== 0) return

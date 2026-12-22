@@ -15,6 +15,8 @@ import { useUiStore } from '../../store/useUiStore'
 import { DEFAULT_UI, RANGES } from '../../lib/uiSettings'
 import { startColumnResize } from '../../lib/columnResize'
 import { notePreview } from '../../lib/notePreview'
+import { t } from '../../i18n'
+import { compareText } from '../../i18n/format'
 
 const ROW_PADDING = { compact: 'py-1.5', default: 'py-2.5', comfortable: 'py-3.5' }
 const PREVIEW_CLAMP = ['hidden', 'line-clamp-1', 'line-clamp-2', 'line-clamp-3']
@@ -67,7 +69,7 @@ export function NoteList() {
   displayNotes = [...displayNotes].sort((a, b) =>
     sortBy === 'date'
       ? b.updatedAt.getTime() - a.updatedAt.getTime()
-      : a.title.localeCompare(b.title)
+      : compareText(a.title, b.title)
   )
 
   const rows = flattenNoteTree(displayNotes, collapsed)
@@ -100,7 +102,7 @@ export function NoteList() {
           onResize: width => setUi({ noteListWidth: width }),
         })}
         onDoubleClick={() => setUi({ noteListWidth: DEFAULT_UI.noteListWidth })}
-        className="absolute top-0 right-0 h-full w-1 z-20 cursor-col-resize hover:bg-accent/40 active:bg-accent/60 transition-colors"
+        className="absolute top-0 end-0 h-full w-1 z-20 cursor-col-resize hover:bg-accent/40 active:bg-accent/60 transition-colors"
       />
       <div
         className={cn(
@@ -131,21 +133,21 @@ export function NoteList() {
         {(!sidebarOpen || sidebarSide === 'right') && !isWindowsApp && <div className="w-20 shrink-0" data-tauri-drag-region />}
         <span className="text-[14px] font-bold text-foreground truncate">
           {selectedNoteIds.length > 1
-            ? `${selectedNoteIds.length} selected`
-            : (folder?.name ?? 'Unfiled')}
+            ? t('layout.selected', { count: selectedNoteIds.length })
+            : (folder?.name ?? t('layout.unfiled'))}
         </span>
         <div className="flex items-center gap-1.5">
           <div className="flex items-center gap-0 bg-muted border border-border-strong rounded-md p-0.5">
             <button
               className="w-6 h-6 flex items-center justify-center rounded bg-card text-foreground shadow-sm"
-              title="Notes list"
+              title={t('layout.notesList')}
             >
               <List className="w-3.5 h-3.5" />
             </button>
             <button
               className="w-6 h-6 flex items-center justify-center rounded transition-colors text-muted-foreground hover:text-foreground"
               onClick={() => setNoteSidebarMode('tabs')}
-              title="Switch to open tabs"
+              title={t('layout.switchToOpenTabs')}
             >
               <PanelTop className="w-3.5 h-3.5" />
             </button>
@@ -153,7 +155,7 @@ export function NoteList() {
           <button
             className="w-[30px] h-[30px] flex items-center justify-center rounded-md border border-border-strong bg-muted text-muted-foreground hover:text-foreground transition-colors"
             onClick={() => setSortBy(sortBy === 'date' ? 'name' : 'date')}
-            title={sortBy === 'date' ? 'Sorted by date — click to sort by name' : 'Sorted by name — click to sort by date'}
+            title={sortBy === 'date' ? t('layout.sortedByDateClickTo') : t('layout.sortedByNameClickTo')}
           >
             {sortBy === 'date' ? <Clock className="w-3.5 h-3.5" /> : <ArrowDownAZ className="w-3.5 h-3.5" />}
           </button>
@@ -174,14 +176,14 @@ export function NoteList() {
                 tabIndex={-1}
                 data-nav="note"
                 data-nav-id={`note:${note.id}`}
-                style={depth > 0 ? { marginLeft: depth * 14 } : undefined}
+                style={depth > 0 ? { marginInlineStart: depth * 14 } : undefined}
                 className={cn(
                   'group relative rounded-lg px-2.5 my-0.5 outline-none focus-visible:bg-accent/25 focus-visible:text-foreground cursor-grab active:cursor-grabbing transition-colors',
                   ROW_PADDING[density],
-                  colorBars && 'pl-4',
+                  colorBars && 'ps-4',
                   noteDividers && 'after:absolute after:inset-x-2.5 after:-bottom-[3px] after:h-px after:bg-border',
                   isSelected ? 'bg-active' : 'hover:bg-surface',
-                  depth > 0 && !colorBars && 'border-l border-border-strong',
+                  depth > 0 && !colorBars && 'border-s border-border-strong',
                   dragOverNoteId === note.id && 'ring-1 ring-inset ring-accent bg-accent/10',
                 )}
                 onClick={e => handleNoteSelect(e, note.id, orderedIds)}
@@ -226,7 +228,7 @@ export function NoteList() {
                   <span
                     aria-hidden
                     data-testid="note-color-bar"
-                    className="absolute left-1.5 top-3 bottom-3 w-0.5 rounded-full bg-accent"
+                    className="absolute start-1.5 top-3 bottom-3 w-0.5 rounded-full bg-accent"
                   />
                 )}
                 <div className="flex items-start justify-between gap-2 mb-1">
@@ -234,7 +236,7 @@ export function NoteList() {
                     {childCount > 0 && (
                       <button
                         className="mt-0.5 w-4 h-4 shrink-0 flex items-center justify-center rounded text-muted-foreground hover:text-foreground"
-                        title={isCollapsed ? `Expand ${childCount} sub-notes` : 'Collapse sub-notes'}
+                        title={isCollapsed ? t('layout.expandSubNotes', { childCount }) : t('layout.collapseSubNotes')}
                         onClick={e => { e.stopPropagation(); toggleCollapsed(note.id) }}
                       >
                         <ChevronRight className={cn('w-3.5 h-3.5 transition-transform', !isCollapsed && 'rotate-90')} />
@@ -265,7 +267,7 @@ export function NoteList() {
                           'text-muted-foreground hover:text-foreground hover:bg-surface',
                           isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
                         )}
-                        title="Move out of parent"
+                        title={t('layout.moveOutOfParent')}
                         onClick={e => { e.stopPropagation(); setNoteParent(note.id, null) }}
                       >
                         <CornerLeftUp className="w-3.5 h-3.5" />
@@ -277,7 +279,7 @@ export function NoteList() {
                         'text-muted-foreground hover:text-foreground hover:bg-surface',
                         isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
                       )}
-                      title="New sub-note"
+                      title={t('layout.newSubNote')}
                       onClick={e => {
                         e.stopPropagation()
                         createNote(note.folder, note.id)
@@ -291,7 +293,7 @@ export function NoteList() {
                         'text-muted-foreground hover:text-destructive hover:bg-destructive/10',
                         isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
                       )}
-                      title="Delete note"
+                      title={t('layout.deleteNote')}
                       onClick={e => {
                         e.stopPropagation()
                         handleDeleteClick(note.id, note.title)
@@ -326,10 +328,10 @@ export function NoteList() {
       </div>
       {noteMenu && <ContextMenu x={noteMenu.x} y={noteMenu.y} onClose={() => setNoteMenu(null)} items={[
         ...(selectedNoteIds.length > 1 && selectedNoteIds.includes(noteMenu.id) ? [{
-          label: `Open ${selectedNoteIds.length} notes as tabs`,
+          label: t('layout.openNotesAsTabs', { count: selectedNoteIds.length }),
           onClick: () => { const s = useAppStore.getState(); s.setNoteSidebarMode('tabs'); s.openNotesInPane(orderedIds.filter(id => selectedNoteIds.includes(id)), s.activeNotePaneId) },
         }] : []),
-        { label: 'Open to the right', onClick: () => useAppStore.getState().openNoteToRight(noteMenu.id) },
+        { label: t('layout.openToTheRight'), onClick: () => useAppStore.getState().openNoteToRight(noteMenu.id) },
       ]} />}
     </div>
   )

@@ -6,6 +6,7 @@ import {
   COLOR_PRESETS, GRADIENT_PRESETS, backgroundStyle, pickBackgroundImage,
 } from '../../lib/boardBackgrounds'
 import type { Board, BoardBackground } from '../../types'
+import { t } from '../../i18n'
 
 /** Top-bar button + popover for choosing a board's wallpaper (Trello-style). */
 export function BoardBackgroundPicker({ board }: { board: Board }) {
@@ -42,8 +43,8 @@ export function BoardBackgroundPicker({ board }: { board: Board }) {
           'w-7 h-7 flex items-center justify-center rounded transition-colors',
           open || current ? 'text-accent bg-accent/10' : 'text-muted-foreground hover:text-foreground hover:bg-surface',
         )}
-        title="Board background"
-        aria-label="Board background"
+        title={t('board.boardBackground')}
+        aria-label={t('board.boardBackground')}
         aria-expanded={open}
       >
         <ImageIcon className="w-3.5 h-3.5" />
@@ -52,28 +53,28 @@ export function BoardBackgroundPicker({ board }: { board: Board }) {
       {open && (
         <div
           role="dialog"
-          aria-label="Board background"
-          className="absolute right-0 top-full z-30 mt-1.5 w-72 rounded-lg border border-border bg-panel p-3 shadow-xl"
+          aria-label={t('board.boardBackground')}
+          className="absolute end-0 top-full z-30 mt-1.5 w-72 rounded-lg border border-border bg-panel p-3 shadow-xl"
         >
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs font-semibold text-foreground">Background</span>
+            <span className="text-xs font-semibold text-foreground">{t('board.background')}</span>
             <button
               onClick={() => setOpen(false)}
               className="text-muted-foreground hover:text-foreground"
-              aria-label="Close"
+              aria-label={t('board.close')}
             >
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <Section label="Gradients">
+          <Section label={t('board.gradients')}>
             {GRADIENT_PRESETS.map(g => {
               const bg: BoardBackground = { type: 'gradient', value: g.value }
               return <Swatch key={g.name} label={g.name} style={backgroundStyle(bg, null)!} active={isActive(bg)} onClick={() => choose(bg)} />
             })}
           </Section>
 
-          <Section label="Colors">
+          <Section label={t('board.colors')}>
             {COLOR_PRESETS.map(c => {
               const bg: BoardBackground = { type: 'color', value: c.value }
               return <Swatch key={c.name} label={c.name} style={backgroundStyle(bg, null)!} active={isActive(bg)} onClick={() => choose(bg)} />
@@ -86,14 +87,14 @@ export function BoardBackgroundPicker({ board }: { board: Board }) {
               className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs text-foreground transition-colors hover:bg-background"
             >
               <Upload className="h-3.5 w-3.5" />
-              Upload image…
+              {t('board.uploadImage')}
             </button>
             {current && (
               <button
                 onClick={() => choose(null)}
                 className="rounded-md border border-border px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:text-red-500"
               >
-                Remove
+                {t('board.remove')}
               </button>
             )}
           </div>

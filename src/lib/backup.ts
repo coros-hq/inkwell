@@ -7,6 +7,7 @@
  * OS junk, and the backup folder itself when it lives inside the vault.
  */
 import { zipSync, type Zippable } from 'fflate'
+import { t } from '../i18n'
 
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
@@ -55,7 +56,7 @@ export function getLastBackup(vaultPath: string): Date | null {
 export async function pickBackupDirectory(): Promise<string | null> {
   if (!isTauri) return null
   const { open } = await import('@tauri-apps/plugin-dialog')
-  const result = await open({ directory: true, multiple: false, title: 'Choose backup folder' })
+  const result = await open({ directory: true, multiple: false, title: t('backup.chooseBackupFolder') })
   return typeof result === 'string' ? result : null
 }
 

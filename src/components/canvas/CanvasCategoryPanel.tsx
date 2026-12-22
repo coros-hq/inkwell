@@ -4,6 +4,7 @@ import { CATEGORY_ELEMENTS, elementPreview, type CategoryElement } from './canva
 import { TEMPLATE_CATEGORIES, type TemplateCategory } from './canvasTemplates'
 import type { Shape } from './canvasTypes'
 import { cn } from '../../lib/utils'
+import { t } from '../../i18n'
 
 // ── Element card ──────────────────────────────────────────────────────────────
 
@@ -27,7 +28,7 @@ function ElementCard({
       onClick={handleAdd}
       title={el.hint}
       className={cn(
-        'group flex flex-col gap-1.5 p-2 rounded-xl border transition-all text-left w-full',
+        'group flex flex-col gap-1.5 p-2 rounded-xl border transition-all text-start w-full',
         added
           ? 'border-accent/60 bg-accent/10'
           : 'border-border bg-background hover:bg-surface hover:border-accent/30',
@@ -46,7 +47,7 @@ function ElementCard({
       {/* Label */}
       <div className="px-0.5">
         <p className={cn('text-[10px] font-medium leading-tight transition-colors', added ? 'text-accent' : 'text-foreground')}>
-          {added ? '✓ Added' : el.name}
+          {added ? t('canvas.added') : el.name}
         </p>
       </div>
     </button>
@@ -70,14 +71,14 @@ export function CanvasCategoryPanel({ category, onAdd, onClose }: Props) {
 
   return (
     <div
-      className="absolute right-4 top-1/2 -translate-y-1/2 z-20 flex items-stretch"
+      className="absolute end-4 top-1/2 -translate-y-1/2 z-20 flex items-stretch"
       style={{ maxHeight: 'calc(100vh - 140px)' }}
     >
       {/* Collapse toggle strip */}
       <button
         onClick={() => setExpanded(v => !v)}
-        className="flex flex-col items-center justify-center gap-1 px-1 py-3 rounded-l-xl bg-panel border border-r-0 border-border text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
-        title={expanded ? 'Collapse panel' : 'Expand panel'}
+        className="flex flex-col items-center justify-center gap-1 px-1 py-3 rounded-s-xl bg-panel border border-e-0 border-border text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
+        title={expanded ? t('canvas.collapsePanel') : t('canvas.expandPanel')}
       >
         {expanded
           ? <ChevronRight className="w-3.5 h-3.5" />
@@ -96,7 +97,7 @@ export function CanvasCategoryPanel({ category, onAdd, onClose }: Props) {
       {/* Main panel */}
       {expanded && (
         <div
-          className="flex flex-col bg-panel border border-border rounded-r-xl shadow-xl overflow-hidden"
+          className="flex flex-col bg-panel border border-border rounded-e-xl shadow-xl overflow-hidden"
           style={{ width: 172 }}
         >
           {/* Header */}
@@ -106,7 +107,7 @@ export function CanvasCategoryPanel({ category, onAdd, onClose }: Props) {
             </span>
             <button
               onClick={onClose}
-              aria-label="Close elements"
+              aria-label={t('canvas.closeElements')}
               className="w-5 h-5 flex items-center justify-center rounded-md text-tertiary hover:text-muted-foreground hover:bg-muted transition-colors"
             >
               <X className="w-3 h-3" />
@@ -141,7 +142,7 @@ export function CanvasCategoryPanel({ category, onAdd, onClose }: Props) {
           {/* Footer hint */}
           <div className="flex-shrink-0 px-3 py-2 border-t border-border">
             <p className="text-[9px] text-tertiary leading-tight">
-              Click any element to add it to the canvas
+              {t('canvas.clickAnyElementToAdd')}
             </p>
           </div>
         </div>

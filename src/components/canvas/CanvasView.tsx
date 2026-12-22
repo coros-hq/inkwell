@@ -31,6 +31,7 @@ import {
   bindingAt, connectionDots, resolveArrow, SIDE_POINTS,
 } from './canvasBindings'
 import type { Shape, Tool, Point, PathShape, RectShape, EllipseShape, LineShape, ArrowShape, TextShape, BoundText, StickyShape, ImageShape, TextAlign } from './canvasTypes'
+import { t as tr } from '../../i18n'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -447,7 +448,7 @@ async function preloadImages(shapes: Shape[]) {
 }
 
 const SHAPE_TYPE_LABELS: Record<Shape['type'], string> = {
-  path: 'Path', rect: 'Rectangle', ellipse: 'Ellipse', line: 'Line', arrow: 'Arrow', text: 'Text', sticky: 'Sticky note', image: 'Image',
+  path: 'Path', rect: 'Rectangle', ellipse: 'Ellipse', line: 'Line', arrow: 'Arrow', get text() { return tr('canvas.text') }, get sticky() { return tr('canvas.stickyNote') }, image: 'Image',
 }
 
 /** Friendly label for a shape's notes-panel title: its bound-text label if it has one, else its type */
@@ -596,45 +597,45 @@ const NOTES_MIN_W     = 280
 
 const SHORTCUT_GROUPS: { title: string; items: [string, string][] }[] = [
   {
-    title: 'Tools',
-    items: [
-      ['V', 'Select'], ['P', 'Pen'], ['R', 'Rectangle'], ['E', 'Ellipse'],
-      ['L', 'Line'], ['A', 'Arrow'], ['T', 'Text'], ['F', 'Frame (moves its contents as one block)'], ['Esc', 'Back to select'],
-    ],
+    get title() { return tr('canvas.tools') },
+    get items(): [string, string][] { return [
+      ['V', tr('canvas.keys.select')], ['P', tr('canvas.keys.pen')], ['R', tr('canvas.keys.rectangle')], ['E', tr('canvas.keys.ellipse')],
+      ['L', tr('canvas.keys.line')], ['A', tr('canvas.keys.arrow')], ['T', tr('canvas.keys.text')], ['F', tr('canvas.keys.frame_moves_its_contents_as_one_block')], ['Esc', tr('canvas.keys.back_to_select')],
+    ] },
   },
   {
-    title: 'Canvas',
-    items: [
-      ['Space + drag', 'Pan'], ['⌘/Ctrl + scroll', 'Zoom'],
-      ['⇧1', 'Zoom to fit all'], ['⇧2', 'Zoom to fit selection'], ['⇧0', 'Reset zoom'],
-      ['⇧M', 'Toggle minimap'],
-    ],
+    get title() { return tr('canvas.canvas') },
+    get items(): [string, string][] { return [
+      [tr('canvas.gesture.spaceDrag'), tr('canvas.keys.pan')], [tr('canvas.gesture.modScroll', { key: '⌘/Ctrl' }), tr('canvas.keys.zoom')],
+      ['⇧1', tr('canvas.keys.zoom_to_fit_all')], ['⇧2', tr('canvas.keys.zoom_to_fit_selection')], ['⇧0', tr('canvas.keys.reset_zoom')],
+      ['⇧M', tr('canvas.keys.toggle_minimap')],
+    ] },
   },
   {
-    title: 'Text',
-    items: [
-      ['Double-click', 'Edit text (standalone or inside a shape)'],
-      ['⇧ + Enter', 'New line in standalone text'],
-      ['Enter', 'Finish standalone text'],
-      ['⌘/Ctrl + Enter', 'Finish text inside a shape'],
-      ['Esc', 'Finish editing'],
-    ],
+    get title() { return tr('canvas.text') },
+    get items(): [string, string][] { return [
+      [tr('canvas.gesture.doubleClick'), tr('canvas.keys.edit_text_standalone_or_inside_a_shape')],
+      ['⇧ + Enter', tr('canvas.keys.new_line_in_standalone_text')],
+      ['Enter', tr('canvas.keys.finish_standalone_text')],
+      ['⌘/Ctrl + Enter', tr('canvas.keys.finish_text_inside_a_shape')],
+      ['Esc', tr('canvas.keys.finish_editing')],
+    ] },
   },
   {
-    title: 'Selection',
-    items: [
-      ['⌘/Ctrl + A', 'Select all'], ['⇧ + click', 'Add/remove from selection'],
-      ['Delete / Backspace', 'Delete selected'], ['Arrow keys', 'Nudge (⇧ for 10px)'],
-      ['⌘/Ctrl + D', 'Duplicate'], ['⌘/Ctrl + C / X / V', 'Copy / cut / paste (images, Excalidraw and Mermaid code too)'],
-      ['⌘/Ctrl + G', 'Group'], ['⌘/Ctrl + ⇧ + G', 'Ungroup'],
-      ['⌘/Ctrl + ⇧ + ]', 'Bring to front'], ['⌘/Ctrl + ⇧ + [', 'Send to back'],
-    ],
+    get title() { return tr('canvas.selection2') },
+    get items(): [string, string][] { return [
+      ['⌘/Ctrl + A', tr('canvas.keys.select_all')], [tr('canvas.gesture.shiftClick', { key: '⇧' }), tr('canvas.keys.add_remove_from_selection')],
+      ['Delete / Backspace', tr('canvas.keys.delete_selected')], [tr('canvas.gesture.arrowKeys'), tr('canvas.keys.nudge_for_px')],
+      ['⌘/Ctrl + D', tr('canvas.keys.duplicate')], ['⌘/Ctrl + C / X / V', tr('canvas.keys.copy_cut_paste_images_excalidraw_and_mermaid_code_too')],
+      ['⌘/Ctrl + G', tr('canvas.keys.group')], ['⌘/Ctrl + ⇧ + G', tr('canvas.keys.ungroup')],
+      ['⌘/Ctrl + ⇧ + ]', tr('canvas.keys.bring_to_front')], ['⌘/Ctrl + ⇧ + [', tr('canvas.keys.send_to_back')],
+    ] },
   },
   {
-    title: 'History & panels',
-    items: [
-      ['⌘/Ctrl + Z', 'Undo'], ['⌘/Ctrl + ⇧ + Z', 'Redo'], ['⌘/Ctrl + /', 'Toggle notes'],
-    ],
+    get title() { return tr('canvas.historyPanels') },
+    get items(): [string, string][] { return [
+      ['⌘/Ctrl + Z', tr('canvas.keys.undo')], ['⌘/Ctrl + ⇧ + Z', tr('canvas.keys.redo')], ['⌘/Ctrl + /', tr('canvas.keys.toggle_notes')],
+    ] },
   },
 ]
 
@@ -680,10 +681,10 @@ function ShortcutsPanel({ onClose }: { onClose: () => void }) {
     <>
       {/* Click-outside backdrop */}
       <div className="fixed inset-0 z-20" onClick={onClose} />
-      <div className="absolute top-14 right-14 z-30 w-80 max-h-[70vh] flex flex-col bg-surface border border-border rounded-2xl shadow-2xl overflow-hidden">
+      <div className="absolute top-14 end-14 z-30 w-80 max-h-[70vh] flex flex-col bg-surface border border-border rounded-2xl shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-4 pt-4 pb-2 flex-shrink-0">
-          <p className="text-sm font-semibold text-foreground">Keyboard shortcuts</p>
+          <p className="text-sm font-semibold text-foreground">{tr('canvas.keyboardShortcuts')}</p>
           <button
             onClick={onClose}
             className="w-6 h-6 flex items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
@@ -704,12 +705,12 @@ function ShortcutsPanel({ onClose }: { onClose: () => void }) {
                 // Esc clears the search first, then closes the panel.
                 if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (query) setQuery(''); else onClose() }
               }}
-              placeholder="Search shortcuts"
-              aria-label="Search shortcuts"
+              placeholder={tr('canvas.searchShortcuts')}
+              aria-label={tr('canvas.searchShortcuts')}
               className="flex-1 min-w-0 bg-transparent outline-none text-[12px] text-foreground placeholder:text-muted-foreground"
             />
             {query && (
-              <button onClick={() => setQuery('')} title="Clear search" className="text-muted-foreground hover:text-foreground">
+              <button onClick={() => setQuery('')} title={tr('canvas.clearSearch')} className="text-muted-foreground hover:text-foreground">
                 <X size={12} />
               </button>
             )}
@@ -719,7 +720,7 @@ function ShortcutsPanel({ onClose }: { onClose: () => void }) {
         {/* Groups — scrollable */}
         <div className="overflow-y-auto px-4 py-3">
           {groups.length === 0 && (
-            <p className="text-[12px] text-muted-foreground text-center py-6">No shortcuts match “{query.trim()}”</p>
+            <p className="text-[12px] text-muted-foreground text-center py-6">{tr('canvas.noShortcutsMatch', { query: query.trim() })}</p>
           )}
           {groups.map(group => (
             <div key={group.title} className="mb-4 last:mb-0">
@@ -1588,7 +1589,7 @@ export function CanvasView() {
       case 'rect':    drawingRef.current = { ...base, type: 'rect',    x: wp.x, y: wp.y, w: 0, h: 0, radius: radiusRef.current }; break
       case 'frame': {
         const n = shapesRef.current.filter(isFrame).length + 1
-        drawingRef.current = { ...base, fill: 'none', width: 1.5, type: 'rect', kind: 'frame', title: `Frame ${n}`, x: wp.x, y: wp.y, w: 0, h: 0, radius: 8 }
+        drawingRef.current = { ...base, fill: 'none', width: 1.5, type: 'rect', kind: 'frame', title: tr('canvas.frame2', { n }), x: wp.x, y: wp.y, w: 0, h: 0, radius: 8 }
         break
       }
       case 'ellipse': drawingRef.current = { ...base, type: 'ellipse', cx: wp.x, cy: wp.y, rx: 0, ry: 0 }; break
@@ -2662,7 +2663,7 @@ export function CanvasView() {
 
   if (!vaultPath) return (
     <div className="flex-1 h-full flex items-center justify-center text-muted-foreground text-sm">
-      Open a vault first.
+      {tr('canvas.openAVaultFirst')}
     </div>
   )
 
@@ -2674,10 +2675,10 @@ export function CanvasView() {
   const editingArrowLabel = !!textInput?.containerId && shapesRef.current.find(s => s.id === textInput.containerId)?.type === 'arrow'
 
   const notesPanelTitle = notesTarget === 'global'
-    ? 'Diagram Notes'
+    ? tr('canvas.diagramNotes')
     : notesTarget.kind === 'shape'
-      ? `Note — ${(() => { const s = shapesRef.current.find(sh => sh.id === notesTarget.id); return s ? shapeLabel(s) : 'Shape' })()}`
-      : `Note — Group (${shapesRef.current.filter(s => s.groupId === notesTarget.groupId).length} shapes)`
+      ? tr('canvas.noteFor', { label: (() => { const s = shapesRef.current.find(sh => sh.id === notesTarget.id); return s ? shapeLabel(s) : tr('canvas.shape') })() })
+      : tr('canvas.noteGroupShapes', { count: shapesRef.current.filter(s => s.groupId === notesTarget.groupId).length })
 
   return (
     <div
@@ -2692,7 +2693,7 @@ export function CanvasView() {
       {/* ── Canvas area ── */}
       <div ref={containerRef} className="relative h-full overflow-hidden flex-1">
         {/* Window drag strip — sits above canvas (z-10) but below toolbar buttons (z-20) */}
-        <div className="absolute top-0 left-0 right-0 h-8 z-10" data-tauri-drag-region />
+        <div className="absolute top-0 start-0 end-0 h-8 z-10" data-tauri-drag-region />
 
         {showDrawings && drawingsLayout === 'tabs' && (
           <DrawingsTabs onExport={exportDrawing} onSidebar={() => setDrawingsLayoutPersist('sidebar')} onHide={() => setDrawingsVisible(false)} />
@@ -2704,7 +2705,7 @@ export function CanvasView() {
             onClick={() => setImportError(null)}
             className="absolute top-14 left-1/2 -translate-x-1/2 z-30 max-w-md px-3 py-2 rounded-lg border border-border bg-surface shadow-lg text-xs text-foreground cursor-pointer"
           >
-            <span className="font-semibold">Couldn’t read that Mermaid diagram.</span>
+            <span className="font-semibold">{tr('canvas.couldntReadThatMermaidDiagram')}</span>
             <span className="block mt-0.5 text-muted-foreground whitespace-pre-wrap line-clamp-3">{importError}</span>
           </div>
         )}
@@ -2796,8 +2797,8 @@ export function CanvasView() {
         {/* Shortcuts dropdown — top-right, next to the notes button */}
         <button
           onClick={() => setShowShortcuts(v => !v)}
-          title="Keyboard shortcuts"
-          className={`absolute top-3 right-14 z-20 w-8 h-8 flex items-center justify-center rounded-lg border transition-colors shadow-sm ${
+          title={tr('canvas.keyboardShortcuts')}
+          className={`absolute top-3 end-14 z-20 w-8 h-8 flex items-center justify-center rounded-lg border transition-colors shadow-sm ${
             showShortcuts
               ? 'bg-accent text-white border-accent'
               : 'bg-surface border-border text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -2810,8 +2811,8 @@ export function CanvasView() {
         {/* Notes toggle button — top-right of canvas area */}
         <button
           onClick={() => { setNotesTarget('global'); setShowNotes(v => !v) }}
-          title="Toggle diagram notes (⌘/)"
-          className={`absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded-lg border transition-colors shadow-sm ${
+          title={tr('canvas.toggleDiagramNotes', { key: '⌘/' })}
+          className={`absolute top-3 end-3 z-20 w-8 h-8 flex items-center justify-center rounded-lg border transition-colors shadow-sm ${
             showNotes
               ? 'bg-accent text-white border-accent'
               : 'bg-surface border-border text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -2935,8 +2936,8 @@ export function CanvasView() {
           <div
             onMouseDown={startNotesResize}
             onDoubleClick={() => setNotesWidthPersist(NOTES_DEFAULT_W)}
-            title="Drag to resize · double-click to reset"
-            className="absolute left-0 top-0 bottom-0 w-1.5 -ml-0.5 z-10 cursor-col-resize hover:bg-accent/40 transition-colors"
+            title={tr('canvas.dragToResizeDoubleClick')}
+            className="absolute start-0 top-0 bottom-0 w-1.5 -ms-0.5 z-10 cursor-col-resize hover:bg-accent/40 transition-colors"
           />
         )}
         {/* Keep mounted so CodeMirror state isn't lost when toggling */}

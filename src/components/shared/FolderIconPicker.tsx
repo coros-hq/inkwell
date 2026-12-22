@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Search, X } from 'lucide-react'
 import { ALL_ICONS, FOLDER_ICONS, FolderIcon } from './FolderIcon'
 import { cn } from '../../lib/utils'
+import { t } from '../../i18n'
 
 interface Props {
   current?: string
@@ -38,20 +39,20 @@ export function FolderIconPicker({ current, onSelect, onClose }: Props) {
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-semibold text-foreground">Folder icon</span>
+          <span className="text-sm font-semibold text-foreground">{t('shared.folderIcon')}</span>
           <button onClick={onClose} className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface">
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
 
         <div className="relative mb-2">
-          <Search className="w-3.5 h-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="w-3.5 h-3.5 absolute start-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${Object.keys(ALL_ICONS).length} icons…`}
-            className="w-full text-sm bg-card border border-border rounded-md pl-7 pr-2 py-1 text-foreground placeholder:text-muted-foreground outline-none focus:border-accent/60"
+            placeholder={t('shared.searchIcons', { count: Object.keys(ALL_ICONS).length })}
+            className="w-full text-sm bg-card border border-border rounded-md ps-7 pe-2 py-1 text-foreground placeholder:text-muted-foreground outline-none focus:border-accent/60"
           />
         </div>
 
@@ -62,7 +63,7 @@ export function FolderIconPicker({ current, onSelect, onClose }: Props) {
             </button>
           ))}
           {names.length === 0 && (
-            <p className="col-span-9 text-xs text-muted-foreground py-4 text-center">No icons match “{query}”</p>
+            <p className="col-span-9 text-xs text-muted-foreground py-4 text-center">{t('shared.noIconsMatch', { query })}</p>
           )}
         </div>
 
@@ -70,7 +71,7 @@ export function FolderIconPicker({ current, onSelect, onClose }: Props) {
           onClick={() => pick(null)}
           className="w-full text-xs text-muted-foreground border border-border rounded-md py-1.5 hover:text-foreground hover:bg-surface transition-colors"
         >
-          Reset to default
+          {t('shared.resetToDefault')}
         </button>
       </div>
     </div>,

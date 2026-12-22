@@ -1,5 +1,6 @@
 import { useAppStore } from "../store/useAppStore";
 import type { Folder } from "../types";
+import { t } from '../i18n'
 
 /** Opens the "New Folder" prompt with an explicit destination picker, so the
  *  sidebar button and the keyboard shortcut behave identically. */
@@ -17,10 +18,10 @@ export function openNewFolderPrompt() {
     ]);
 
   openPrompt({
-    title: "New Folder",
-    placeholder: "Folder name",
-    confirmLabel: "Create",
-    destinations: [{ id: null, label: "Library (root)" }, ...flatten(folders, 0)],
+    title: t('newFolderPrompt.newFolder'),
+    placeholder: t('newFolderPrompt.folderName'),
+    confirmLabel: t('newFolderPrompt.create'),
+    destinations: [{ id: null, label: t('newFolderPrompt.libraryRoot') }, ...flatten(folders, 0)],
     initialDestinationId: selectedFolderId ?? null,
     onConfirm: (name, destinationId) => createFolder(name, destinationId ?? null),
   });

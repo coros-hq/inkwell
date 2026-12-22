@@ -8,6 +8,7 @@ import { TagDialog } from '../shared/TagDialog'
 import { cn } from '../../lib/utils'
 import type { Folder, Note } from '../../types'
 import { FileText } from 'lucide-react'
+import { t as tr } from '../../i18n'
 
 function flattenFolders(folders: Folder[], out: Folder[] = []): Folder[] {
   for (const f of folders) { out.push(f); flattenFolders(f.children, out) }
@@ -51,11 +52,11 @@ export function TagsSection({ active, onSelect }: SectionProps) {
   return (
     <div>
       <div className="flex items-center px-2 mb-1">
-        <SectionToggle id="tags" label="Tags" className="flex-1 text-[12px] font-semibold text-tertiary" />
+        <SectionToggle id="tags" label={tr('layout.tags')} className="flex-1 text-[12px] font-semibold text-tertiary" />
         <button
           className="w-5 h-5 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"
           onClick={() => setDialog('new')}
-          title="New tag"
+          title={tr('layout.newTag')}
         >
           <Plus className="w-3.5 h-3.5" />
         </button>
@@ -64,16 +65,16 @@ export function TagsSection({ active, onSelect }: SectionProps) {
       {picking && !collapsed && (
         <div className="mx-1 mb-1 flex items-center gap-1.5 rounded-md bg-accent/10 border border-accent/25 px-2 py-1">
           <span className="text-[11px] font-medium text-accent flex-1">
-            {selectedFolderIds.length} folder{selectedFolderIds.length > 1 ? 's' : ''} — pick a tag
+            {tr('layout.foldersPickTag', { count: selectedFolderIds.length })}
           </span>
-          <button className="text-muted-foreground hover:text-foreground" onClick={clearSelectedFolders} title="Clear selection">
+          <button className="text-muted-foreground hover:text-foreground" onClick={clearSelectedFolders} title={tr('layout.clearSelection')}>
             <X className="w-3 h-3" />
           </button>
         </div>
       )}
 
       {tagDefs.length === 0 && !collapsed && (
-        <p className="text-xs text-muted-foreground px-2 py-1">No tags yet — press + to create one</p>
+        <p className="text-xs text-muted-foreground px-2 py-1">{tr('layout.noTagsYetPressTo')}</p>
       )}
 
       {/* Own scroll area (like the folder tree above) so a long tag list doesn't
@@ -99,7 +100,7 @@ export function TagsSection({ active, onSelect }: SectionProps) {
               <button
                 className="opacity-0 group-hover:opacity-100 w-5 h-5 flex items-center justify-center rounded text-muted-foreground hover:text-foreground"
                 onClick={(e) => { e.stopPropagation(); setDialog({ name, color }) }}
-                title="Edit tag"
+                title={tr('layout.editTag')}
               >
                 <Pencil className="w-3 h-3" />
               </button>
@@ -180,10 +181,10 @@ export function TagFolderResults({ tag, onClear, onFolderContextMenu, onOpenFold
     <div
       key={n.id}
       className={cn(
-        'flex items-center gap-1.5 h-[28px] pr-2 rounded-md text-[13px] text-foreground hover:bg-surface cursor-pointer',
+        'flex items-center gap-1.5 h-[28px] pe-2 rounded-md text-[13px] text-foreground hover:bg-surface cursor-pointer',
         selectedNoteIds.includes(n.id) && 'bg-active',
       )}
-      style={{ paddingLeft: 8 + depth * 14 }}
+      style={{ paddingInlineStart: 8 + depth * 14 }}
       onClick={() => selectNote(n.id)}
       onContextMenu={(e) => onNoteContextMenu?.(e, n)}
       title={n.path}
@@ -196,15 +197,15 @@ export function TagFolderResults({ tag, onClear, onFolderContextMenu, onOpenFold
   const renderNode = ({ folder, matched, notes: hits, kids }: TagNode, depth: number): React.ReactNode => (
     <div key={folder.id}>
       <div
-        className="flex items-center gap-1.5 h-[28px] pr-2 rounded-md text-[13px] hover:bg-surface cursor-pointer"
-        style={{ paddingLeft: 8 + depth * 14 }}
+        className="flex items-center gap-1.5 h-[28px] pe-2 rounded-md text-[13px] hover:bg-surface cursor-pointer"
+        style={{ paddingInlineStart: 8 + depth * 14 }}
         onClick={() => onOpenFolder(folder)}
         onContextMenu={(e) => onFolderContextMenu(e, folder)}
         title={folder.path}
       >
         <FolderIcon icon={folderMeta[folder.id]?.icon} className={cn('w-3.5 h-3.5 shrink-0', matched ? 'text-accent' : 'text-muted-foreground')} />
         <span className={cn('truncate', matched ? 'font-medium text-foreground' : 'text-muted-foreground')}>{folder.name}</span>
-        {matched && <span className="w-2 h-2 rounded-full shrink-0 ml-auto" style={{ background: color }} />}
+        {matched && <span className="w-2 h-2 rounded-full shrink-0 ms-auto" style={{ background: color }} />}
       </div>
       {kids.map((k) => renderNode(k, depth + 1))}
       {hits.map((n) => noteRow(n, depth + 1))}
@@ -216,16 +217,16 @@ export function TagFolderResults({ tag, onClear, onFolderContextMenu, onOpenFold
     <div className="rounded-lg border border-border bg-surface/40 p-1">
       <div className="flex items-center gap-1.5 px-1.5 pt-0.5 pb-1">
         <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: color }} />
-        <span className="text-[12px] font-semibold text-foreground truncate flex-1">Tagged “{tag}”</span>
+        <span className="text-[12px] font-semibold text-foreground truncate flex-1">{tr('layout.tagged', { tag })}</span>
         <button
           className="w-5 h-5 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"
           onClick={onClear}
-          title="Clear tag filter"
+          title={tr('layout.clearTagFilter')}
         >
           <X className="w-3 h-3" />
         </button>
       </div>
-      {empty && <p className="text-xs text-muted-foreground px-2 py-1">Nothing has this tag yet</p>}
+      {empty && <p className="text-xs text-muted-foreground px-2 py-1">{tr('layout.nothingHasThisTagYet')}</p>}
       {looseNotes.map((n) => noteRow(n, 0))}
       {tree.map((node) => renderNode(node, 0))}
     </div>

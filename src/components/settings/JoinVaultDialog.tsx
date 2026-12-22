@@ -9,6 +9,7 @@ import {
   listSharedVaults, acceptInviteLink, getMyVaultRole, type SharedVault, type VaultRole,
 } from '../../lib/team'
 import { folderHasContent, joinVaultInto } from '../../lib/sync/vaultSession'
+import { t } from '../../i18n'
 
 interface Props {
   open: boolean
@@ -40,7 +41,7 @@ export function JoinVaultDialog({ open, onClose, initialLink }: Props) {
     setLoading(true)
     Promise.all([listSharedVaults(), linkedVaultIds()])
       .then(([v, l]) => { setVaults(v); setLinked(l) })
-      .catch(e => setError(e instanceof Error ? e.message : 'Failed to load shared vaults.'))
+      .catch(e => setError(e instanceof Error ? e.message : t('settings.failedToLoadShared')))
       .finally(() => setLoading(false))
   }
 
@@ -69,7 +70,7 @@ export function JoinVaultDialog({ open, onClose, initialLink }: Props) {
       const role = (await getMyVaultRole(vault.id)) ?? 'viewer'
       if (await downloadInto(vault, role)) onClose()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to join vault.')
+      setError(e instanceof Error ? e.message : t('settings.failedToJoinVault'))
     } finally {
       setJoining(null)
     }
@@ -84,7 +85,7 @@ export function JoinVaultDialog({ open, onClose, initialLink }: Props) {
       if (await downloadInto({ id: accepted.vaultId, team_id: null }, accepted.role)) onClose()
       else refresh() // folder picker cancelled — the vault now shows in the list
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to accept invite.')
+      setError(e instanceof Error ? e.message : t('settings.failedToAcceptInvite'))
     } finally {
       setJoining(null)
     }
@@ -102,7 +103,7 @@ export function JoinVaultDialog({ open, onClose, initialLink }: Props) {
           )}
         >
           <div className="flex items-center justify-between mb-1">
-            <Dialog.Title className="text-sm font-semibold text-foreground">Join a shared vault</Dialog.Title>
+            <Dialog.Title className="text-sm font-semibold text-foreground">{t('settings.joinASharedVault')}</Dialog.Title>
             <Dialog.Close asChild>
               <button className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface transition-colors">
                 <X className="w-3.5 h-3.5" />
@@ -110,11 +111,11 @@ export function JoinVaultDialog({ open, onClose, initialLink }: Props) {
             </Dialog.Close>
           </div>
           <Dialog.Description className="text-xs text-muted-foreground mb-4">
-            Pick an empty local folder. Notes, folders, boards and attachments download into it and stay in sync.
+            {t('settings.pickAnEmptyLocalFolder')}
           </Dialog.Description>
 
           <div className="space-y-1.5 mb-4">
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Invite link</label>
+            <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">{t('settings.inviteLink')}</label>
             <div className="flex items-center gap-2">
               <input
                 type="text"
@@ -133,16 +134,16 @@ export function JoinVaultDialog({ open, onClose, initialLink }: Props) {
                 className="flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-medium bg-accent text-white hover:opacity-90 transition-colors disabled:opacity-40"
               >
                 <Link2 className="w-3 h-3" />
-                {joining === 'link' ? 'Joining…' : 'Join'}
+                {joining === 'link' ? t('settings.joining') : t('settings.join')}
               </button>
             </div>
           </div>
 
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-2">Shared with you</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-2">{t('settings.sharedWithYou')}</p>
           {loading ? (
-            <p className="text-xs text-muted-foreground">Loading…</p>
+            <p className="text-xs text-muted-foreground">{t('settings.loading')}</p>
           ) : vaults.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No shared vaults yet. Ask the owner for an invite.</p>
+            <p className="text-xs text-muted-foreground">{t('settings.noSharedVaultsYetAsk')}</p>
           ) : (
             <div className="rounded-lg border border-border overflow-hidden">
               {vaults.map((v, i) => (
@@ -155,7 +156,7 @@ export function JoinVaultDialog({ open, onClose, initialLink }: Props) {
                   </div>
                   <span className="flex-1 text-xs font-medium text-foreground truncate">{v.name}</span>
                   {linked.has(v.id) ? (
-                    <span className="text-[10px] text-tertiary shrink-0">On this device</span>
+                    <span className="text-[10px] text-tertiary shrink-0">{t('settings.onThisDevice')}</span>
                   ) : (
                     <button
                       onClick={() => handleJoin(v)}
@@ -167,7 +168,7 @@ export function JoinVaultDialog({ open, onClose, initialLink }: Props) {
                       )}
                     >
                       <FolderDown className="w-3 h-3" />
-                      {joining === v.id ? 'Joining…' : 'Download & open'}
+                      {joining === v.id ? t('settings.joining') : t('settings.downloadOpen')}
                     </button>
                   )}
                 </div>
@@ -176,7 +177,7 @@ export function JoinVaultDialog({ open, onClose, initialLink }: Props) {
           )}
 
           {syncProgress !== null && (
-            <p className="text-[11px] text-muted-foreground mt-3">Downloading… {syncProgress} changes applied</p>
+            <p className="text-[11px] text-muted-foreground mt-3">{t('settings.downloadingChangesApplied', { syncProgress })}</p>
           )}
           {error && <p className="text-xs text-red-400 mt-3">{error}</p>}
         </Dialog.Content>

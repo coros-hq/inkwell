@@ -11,6 +11,7 @@ import { CanvasHero } from './steps/CanvasHero'
 import { VaultHero } from './steps/VaultHero'
 import { EASE, SPRING, SPRING_SOFT } from './presets'
 import { getRecentVaults, getLastVaultPath } from '../../lib/vault'
+import { t as tr, logicalKey } from '../../i18n'
 
 const ONBOARDED_KEY = 'inkwell-onboarded'
 
@@ -36,10 +37,10 @@ export function markOnboarded() {
 interface Slide { title: string; body: string; hero: () => ReactNode }
 
 const SLIDES: Slide[] = [
-  { title: 'Write in plain Markdown', body: 'Live preview, Mermaid, math and tables. Every note stays a regular .md file.', hero: () => <NotesHero /> },
-  { title: 'Plan with boards', body: 'Kanban boards and a calendar live right next to your notes.', hero: () => <BoardHero /> },
-  { title: 'Think on the canvas', body: 'Sketch diagrams and group ideas in frames on an infinite whiteboard.', hero: () => <CanvasHero /> },
-  { title: 'Your notes, your folder', body: 'Everything lives on your own disk. No account, no lock-in.', hero: () => <VaultHero /> },
+  { get title() { return tr('onboarding.writeInPlainMarkdown') }, get body() { return tr('onboarding.livePreviewMermaidMathAnd') }, hero: () => <NotesHero /> },
+  { get title() { return tr('onboarding.planWithBoards') }, get body() { return tr('onboarding.kanbanBoardsAndACalendar') }, hero: () => <BoardHero /> },
+  { get title() { return tr('onboarding.thinkOnTheCanvas') }, get body() { return tr('onboarding.sketchDiagramsAndGroupIdeas') }, hero: () => <CanvasHero /> },
+  { get title() { return tr('onboarding.yourNotesYourFolder') }, get body() { return tr('onboarding.everythingLivesOnYourOwn') }, hero: () => <VaultHero /> },
 ]
 
 const INTRO_MS = 5400
@@ -76,8 +77,8 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); next() }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); back() }
+      if (logicalKey(e.key) === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); next() }
+      else if (logicalKey(e.key) === 'ArrowLeft') { e.preventDefault(); back() }
       else if (e.key === 'Escape') finish()
     }
     window.addEventListener('keydown', onKey)
@@ -98,10 +99,10 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
           >
             <Stage index={index}>
               <button
-                className="absolute right-6 top-5 z-40 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                className="absolute end-6 top-5 z-40 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
                 onClick={finish}
               >
-                Skip
+                {tr('onboarding.skip')}
               </button>
 
               <div className="relative z-10 flex w-full max-w-[760px] flex-col items-center px-8">
@@ -175,7 +176,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
                             className="flex items-center gap-2"
                             initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.15 }}
                           >
-                            {last ? <>Get started <Check className="h-4 w-4" /></> : 'Continue'}
+                            {last ? <>{tr('onboarding.getStarted')} {' '}<Check className="h-4 w-4" /></> : tr('onboarding.continue')}
                           </motion.span>
                         </AnimatePresence>
                       </motion.button>

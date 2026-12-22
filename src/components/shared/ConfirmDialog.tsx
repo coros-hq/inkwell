@@ -1,6 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { useAppStore } from '../../store/useAppStore'
 import { cn } from '../../lib/utils'
+import { t } from '../../i18n'
 
 export function ConfirmDialog() {
   const { confirm, closeConfirm } = useAppStore()
@@ -35,7 +36,7 @@ export function ConfirmDialog() {
                 type="button"
                 className="px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
-                {confirm?.cancelLabel ?? 'Cancel'}
+                {confirm?.cancelLabel ?? t('shared.cancel')}
               </button>
             </Dialog.Close>
             <button
@@ -48,7 +49,7 @@ export function ConfirmDialog() {
                   : 'bg-accent text-accent-foreground',
               )}
             >
-              {confirm?.confirmLabel ?? 'Confirm'}
+              {confirm?.confirmLabel ?? t('shared.confirm')}
             </button>
           </div>
         </Dialog.Content>

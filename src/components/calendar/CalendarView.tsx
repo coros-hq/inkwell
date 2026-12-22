@@ -46,6 +46,8 @@ import {
   weekDays,
 } from '../../lib/calendar'
 import type { CalendarEvent } from '../../types'
+import { t as tr, isRtl } from '../../i18n'
+import { formatTime, formatDate } from '../../i18n/format'
 
 // Personal weekly planner. Hours run down the left; a card with a start time sits
 // in the hour grid at its time (drag to move, drag its top/bottom edge to change
@@ -240,7 +242,7 @@ export function CalendarView() {
     if (colWidth <= 0) return
     const origEnd = eventEnd(event)
     const endFor = (x: number) => {
-      const delta = Math.round((x - startX) / colWidth)
+      const delta = Math.round((x - startX) / colWidth) * (isRtl() ? -1 : 1)
       const span = Math.min(MAX_SPAN_DAYS, Math.max(0, diffDays(event.date, origEnd) + delta))
       return shiftKey(event.date, span)
     }
@@ -320,36 +322,36 @@ export function CalendarView() {
           <CalendarDays className="w-4 h-4 text-muted-foreground" />
           <h1 className="text-[15px] font-semibold text-foreground">{formatWeekRange(weekStart)}</h1>
           {weekEvents.length > 0 && (
-            <span className="text-[12px] text-tertiary">{doneCount}/{weekEvents.length} done</span>
+            <span className="text-[12px] text-tertiary">{tr('common.doneOfTotal', { done: doneCount, total: weekEvents.length })}</span>
           )}
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ms-auto flex items-center gap-1">
             {macCalendarSupported && <MacSyncButton />}
             <button
               onClick={() => setWeekStart(startOfWeek(new Date()))}
               className="px-2.5 py-1 rounded-md text-[12px] font-medium text-foreground hover:bg-surface"
             >
-              Today
+              {tr('calendar.today')}
             </button>
             <button
               onClick={() => setWeekStart(w => addDays(w, -7))}
-              title="Previous week"
+              title={tr('calendar.previousWeek')}
               className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={() => setWeekStart(w => addDays(w, 7))}
-              title="Next week"
+              title={tr('calendar.nextWeek')}
               className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
             <button
               onClick={() => setCreating({ date: weekKeys.includes(todayKey) ? todayKey : weekKeys[0] })}
-              className="ml-2 flex items-center gap-1 px-2.5 py-1 rounded-md bg-accent text-white text-[12px] font-medium hover:opacity-90"
+              className="ms-2 flex items-center gap-1 px-2.5 py-1 rounded-md bg-accent text-white text-[12px] font-medium hover:opacity-90"
             >
               <Plus className="w-3.5 h-3.5" />
-              New
+              {tr('calendar.new')}
             </button>
           </div>
         </header>
@@ -363,7 +365,7 @@ export function CalendarView() {
         >
           <div className="flex-1 flex flex-col min-h-0">
             {/* Day headers */}
-            <div ref={rowRef} className="grid shrink-0" style={{ ...GRID_COLS, paddingRight: scrollbarW }}>
+            <div ref={rowRef} className="grid shrink-0" style={{ ...GRID_COLS, paddingInlineEnd: scrollbarW }}>
               <div />
               {days.map(d => {
                 const key = toDateKey(d)
@@ -373,7 +375,7 @@ export function CalendarView() {
 
             {/* Multi-day bars */}
             {bars.length > 0 && (
-              <div className="grid auto-rows-min gap-y-1 pb-1.5 shrink-0" style={{ ...GRID_COLS, paddingRight: scrollbarW }}>
+              <div className="grid auto-rows-min gap-y-1 pb-1.5 shrink-0" style={{ ...GRID_COLS, paddingInlineEnd: scrollbarW }}>
                 {bars.map(b => (
                   <div
                     key={b.event.id}
@@ -394,8 +396,8 @@ export function CalendarView() {
             )}
 
             {/* All-day row (reorderable) */}
-            <div className="grid shrink-0 border-y border-border" style={{ ...GRID_COLS, paddingRight: scrollbarW }}>
-              <div className="pt-2 pr-2 text-[10px] tracking-wide text-tertiary text-right whitespace-nowrap">all-day</div>
+            <div className="grid shrink-0 border-y border-border" style={{ ...GRID_COLS, paddingInlineEnd: scrollbarW }}>
+              <div className="pt-2 pe-2 text-[10px] tracking-wide text-tertiary text-end whitespace-nowrap">{tr('calendar.allDay')}</div>
               {days.map(d => {
                 const key = toDateKey(d)
                 return (
@@ -418,7 +420,7 @@ export function CalendarView() {
                   {Array.from({ length: 24 }, (_, h) => (
                     <div
                       key={h}
-                      className="absolute right-2 text-[10.5px] text-tertiary tabular-nums leading-none"
+                      className="absolute end-2 text-[10.5px] text-tertiary tabular-nums leading-none"
                       style={{ top: h * HOUR_PX, transform: h === 0 ? undefined : 'translateY(-50%)' }}
                     >
                       {String(h).padStart(2, '0')}:00
@@ -489,10 +491,10 @@ function MacSyncButton() {
   const title = error
     ? error
     : !enabled
-      ? 'Sync with macOS Calendar'
+      ? tr('calendar.syncWithMacosCalendar')
       : lastSync
-        ? `Synced ${new Date(lastSync).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}${summary ? `\n${summary}` : ''}\nClick to sync again`
-        : 'Sync with macOS Calendar'
+        ? [tr('calendar.syncedAt', { time: formatTime(lastSync) }), summary, tr('calendar.clickToSyncAgain')].filter(Boolean).join('\n')
+        : tr('calendar.syncWithMacosCalendar')
 
   return (
     <button
@@ -500,22 +502,22 @@ function MacSyncButton() {
       disabled={busy}
       title={title}
       className={cn(
-        'relative mr-1 flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-medium hover:bg-surface disabled:opacity-60',
+        'relative me-1 flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-medium hover:bg-surface disabled:opacity-60',
         enabled ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
       )}
     >
       <RefreshCw className={cn('w-3.5 h-3.5', busy && 'animate-spin')} />
-      Sync
-      {error && !busy && <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-red-500" />}
+      {tr('calendar.sync')}
+      {error && !busy && <span className="absolute top-1 end-1 w-1.5 h-1.5 rounded-full bg-red-500" />}
     </button>
   )
 }
 
 function DayHeader({ date, isToday, onAdd }: { date: Date; isToday: boolean; onAdd: () => void }) {
   return (
-    <div className="px-3 pt-3 pb-2 flex items-center gap-1.5 border-l border-border">
+    <div className="px-3 pt-3 pb-2 flex items-center gap-1.5 border-s border-border">
       <span className="uppercase text-[10.5px] font-semibold tracking-wider text-tertiary">
-        {date.toLocaleDateString(undefined, { weekday: 'short' })}
+        {formatDate(date, { weekday: 'short' })}
       </span>
       <span
         className={cn(
@@ -529,8 +531,8 @@ function DayHeader({ date, isToday, onAdd }: { date: Date; isToday: boolean; onA
       </span>
       <button
         onClick={onAdd}
-        title="Add to this day"
-        className="ml-auto w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"
+        title={tr('calendar.addToThisDay')}
+        className="ms-auto w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"
       >
         <Plus className="w-3.5 h-3.5" />
       </button>
@@ -547,7 +549,7 @@ function AllDayCell({ dateKey, events, activeId, onOpen, onResizeStart }: {
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `allday:${dateKey}` })
   return (
-    <div ref={setNodeRef} className={cn('min-h-[40px] px-2 py-1.5 space-y-1.5 border-l border-border', isOver && 'bg-active/40')}>
+    <div ref={setNodeRef} className={cn('min-h-[40px] px-2 py-1.5 space-y-1.5 border-s border-border', isOver && 'bg-active/40')}>
       {events.map(ev => (
         <EventCard
           key={ev.id}
@@ -578,7 +580,7 @@ function GridColumn({ dateKey, blocks, activeId, onOpen, onTimeResize, onPointer
     <div
       ref={el => { setNodeRef(el); setRef(el) }}
       onPointerDown={onPointerDown}
-      className={cn('relative border-l border-border cursor-cell', isOver && 'bg-active/30')}
+      className={cn('relative border-s border-border cursor-cell', isOver && 'bg-active/30')}
       style={{
         backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${HOUR_PX - 1}px, hsl(var(--border)) ${HOUR_PX - 1}px, hsl(var(--border)) ${HOUR_PX}px)`,
       }}
@@ -594,16 +596,16 @@ function GridColumn({ dateKey, blocks, activeId, onOpen, onTimeResize, onPointer
       ))}
       {draft && (
         <div
-          className="absolute left-1 right-1 rounded-md bg-accent/25 border border-accent/60 pointer-events-none text-[11px] text-accent px-1.5 py-0.5"
+          className="absolute start-1 end-1 rounded-md bg-accent/25 border border-accent/60 pointer-events-none text-[11px] text-accent px-1.5 py-0.5"
           style={{ top: (draft.start / 60) * HOUR_PX, height: ((draft.end - draft.start) / 60) * HOUR_PX - 1 }}
         >
           {fromMin(draft.start)} – {fromMin(Math.min(draft.end, DAY_MIN))}
         </div>
       )}
       {nowMin != null && (
-        <div className="absolute left-0 right-0 z-10 pointer-events-none" style={{ top: (nowMin / 60) * HOUR_PX }}>
+        <div className="absolute start-0 end-0 z-10 pointer-events-none" style={{ top: (nowMin / 60) * HOUR_PX }}>
           <div className="h-px bg-red-500" />
-          <div className="absolute -left-1 -top-[3px] w-1.5 h-1.5 rounded-full bg-red-500" />
+          <div className="absolute -start-1 -top-[3px] w-1.5 h-1.5 rounded-full bg-red-500" />
         </div>
       )}
     </div>
@@ -622,8 +624,8 @@ function TimedCard({ block, active, onOpen, onResizeStart }: {
   const grip = (edge: 'start' | 'end') => (
     <div
       onPointerDown={e => { e.stopPropagation(); e.preventDefault(); onResizeStart(edge, e.clientY) }}
-      title={edge === 'end' ? 'Drag to change the end time' : 'Drag to change the start time'}
-      className={cn('absolute left-0 right-0 h-2 cursor-ns-resize z-10', edge === 'end' ? 'bottom-0' : 'top-0')}
+      title={edge === 'end' ? tr('calendar.dragToChangeTheEnd') : tr('calendar.dragToChangeTheStart')}
+      className={cn('absolute start-0 end-0 h-2 cursor-ns-resize z-10', edge === 'end' ? 'bottom-0' : 'top-0')}
     />
   )
   return (
@@ -637,7 +639,7 @@ function TimedCard({ block, active, onOpen, onResizeStart }: {
       style={{
         top: (start / 60) * HOUR_PX + 1,
         height,
-        left: `calc(${(col / cols) * 100}% + 2px)`,
+        insetInlineStart: `calc(${(col / cols) * 100}% + 2px)`,
         width: `calc(${100 / cols}% - 4px)`,
       }}
     >
@@ -680,8 +682,8 @@ function EventCard({ event, active, onOpen, contLeft, contRight, onResizeStart, 
             e.preventDefault()
             onResizeStart(e.clientX)
           }}
-          title="Drag to stretch across days"
-          className="absolute right-0 top-0 bottom-0 w-2.5 cursor-ew-resize flex items-center justify-center opacity-0 group-hover/card:opacity-100"
+          title={tr('calendar.dragToStretchAcrossDays')}
+          className="absolute end-0 top-0 bottom-0 w-2.5 cursor-ew-resize flex items-center justify-center opacity-0 group-hover/card:opacity-100"
         >
           <span className="w-0.5 h-4 rounded-full bg-foreground/40" />
         </div>
@@ -713,8 +715,8 @@ function EventCardBody({ event, active, lifted, contLeft, contRight, fill, compa
         'rounded-lg border flex gap-2 items-start overflow-hidden transition-[box-shadow,transform,background-color]',
         compact ? 'px-2 py-0.5' : 'px-2.5 py-2',
         (fill || lifted) && 'h-full',
-        contLeft && 'rounded-l-none',
-        contRight && 'rounded-r-none',
+        contLeft && 'rounded-s-none',
+        contRight && 'rounded-e-none',
         event.done && 'opacity-60',
         lifted
           ? 'cursor-grabbing shadow-2xl rotate-2 scale-105'
@@ -732,7 +734,7 @@ function EventCardBody({ event, active, lifted, contLeft, contRight, fill, compa
       <button
         onPointerDown={e => e.stopPropagation()}
         onClick={e => { e.stopPropagation(); update(event.id, { done: !event.done }) }}
-        title={event.done ? 'Mark as not done' : 'Mark as done'}
+        title={event.done ? tr('calendar.markAsNotDone') : tr('calendar.markAsDone')}
         className={cn(
           'mt-[1px] w-4 h-4 shrink-0 rounded-full border-[1.5px] flex items-center justify-center transition-colors',
           compact && 'w-3.5 h-3.5 mt-[3px]',
@@ -744,8 +746,8 @@ function EventCardBody({ event, active, lifted, contLeft, contRight, fill, compa
       </button>
       <div className="min-w-0 flex-1">
         <p className={cn('font-medium leading-snug', compact ? 'text-[11.5px] truncate' : 'text-[12.5px] break-words', event.done && 'line-through')}>
-          {event.title || 'Untitled'}
-          {compact && time && <span className="ml-1.5 font-normal opacity-75">{event.startTime}</span>}
+          {event.title || tr('calendar.untitled')}
+          {compact && time && <span className="ms-1.5 font-normal opacity-75">{event.startTime}</span>}
         </p>
         {!compact && time && <p className="text-[11px] mt-0.5 opacity-75">{time}</p>}
       </div>
@@ -767,7 +769,7 @@ function ColorPicker({ value, onChange }: { value: string; onChange: (c: string)
           key={c}
           type="button"
           onClick={() => onChange(c)}
-          aria-label="Set color"
+          aria-label={tr('calendar.setColor')}
           className={cn('w-5 h-5 rounded-full transition-transform', value === c ? 'ring-2 ring-offset-2 ring-offset-panel ring-foreground/70 scale-110' : 'hover:scale-110')}
           style={{ background: c }}
         />
@@ -794,7 +796,7 @@ function EndDateField({ startKey, endKey, onChange }: {
   return (
     <DatePicker
       value={endKey ? fromDateKey(endKey).toISOString() : null}
-      placeholder="Single day"
+      placeholder={tr('calendar.singleDay')}
       onChange={iso => {
         const key = iso ? toDateKey(new Date(iso)) : undefined
         onChange(key && key > startKey ? key : undefined)
@@ -827,7 +829,7 @@ function TimeFields({ start, end, onChange }: {
     <div className="flex items-center gap-2">
       <Select
         value={start ?? NO_TIME}
-        options={timeOptions({ label: 'All day' }, TIME_SLOTS, start)}
+        options={timeOptions({ label: tr('calendar.allDay2') }, TIME_SLOTS, start)}
         onChange={v => {
           const startTime = v === NO_TIME ? undefined : v
           // The end must stay after the start; drop it if the start moved past it.
@@ -839,7 +841,7 @@ function TimeFields({ start, end, onChange }: {
       <Select
         value={end ?? NO_TIME}
         disabled={!start}
-        options={timeOptions({ label: 'No end' }, TIME_SLOTS.filter(t => !start || t > start), end)}
+        options={timeOptions({ label: tr('calendar.noEnd') }, TIME_SLOTS.filter(t => !start || t > start), end)}
         onChange={v => onChange({ startTime: start, endTime: v === NO_TIME ? undefined : v })}
         className={triggerCls}
       />
@@ -875,18 +877,18 @@ function CreateEventDialog({ seed, onClose, onCreated }: {
           className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-sm bg-panel border border-border rounded-lg shadow-lg p-5 focus:outline-none"
           onOpenAutoFocus={e => e.preventDefault()}
         >
-          <Dialog.Title className="text-sm font-semibold text-foreground mb-3">New event</Dialog.Title>
-          <Dialog.Description className="sr-only">Add an event or task to your week.</Dialog.Description>
+          <Dialog.Title className="text-sm font-semibold text-foreground mb-3">{tr('calendar.newEvent')}</Dialog.Title>
+          <Dialog.Description className="sr-only">{tr('calendar.addAnEventOrTask')}</Dialog.Description>
           <form onSubmit={submit} className="space-y-3.5">
             <input
               autoFocus
               value={title}
               onChange={e => setTitle(e.target.value)}
-              placeholder="What are you planning?"
+              placeholder={tr('calendar.whatAreYouPlanning')}
               className={cn(fieldCls, 'h-9')}
             />
             <div>
-              <Label>Date</Label>
+              <Label>{tr('calendar.date')}</Label>
               <DateField
                 dateKey={date}
                 onChange={key => {
@@ -897,31 +899,31 @@ function CreateEventDialog({ seed, onClose, onCreated }: {
               />
             </div>
             <div>
-              <Label>Ends (optional)</Label>
+              <Label>{tr('calendar.endsOptional')}</Label>
               <EndDateField startKey={date} endKey={endDate} onChange={setEndDate} />
             </div>
             <div>
-              <Label>Time (optional)</Label>
+              <Label>{tr('calendar.timeOptional')}</Label>
               <TimeFields start={time.startTime} end={time.endTime} onChange={setTime} />
             </div>
             <div>
-              <Label>Notes</Label>
+              <Label>{tr('calendar.notes')}</Label>
               <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={3} className={cn(fieldCls, 'resize-none')} />
             </div>
             <div>
-              <Label>Color</Label>
+              <Label>{tr('calendar.color')}</Label>
               <ColorPicker value={color} onChange={setColor} />
             </div>
             <div className="flex items-center justify-end gap-2 pt-1">
               <button type="button" className="px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground" onClick={onClose}>
-                Cancel
+                {tr('calendar.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={!title.trim()}
                 className="px-3 py-1.5 text-xs font-medium bg-accent text-white rounded-md hover:opacity-90 disabled:opacity-40"
               >
-                Create
+                {tr('calendar.create')}
               </button>
             </div>
           </form>
@@ -945,9 +947,9 @@ function EventSheet({ event, onClose }: { event: CalendarEvent; onClose: () => v
 
   const handleDelete = () =>
     openConfirm({
-      title: `Delete "${event.title}"?`,
-      description: 'This removes the event from your calendar.',
-      confirmLabel: 'Delete event',
+      title: tr('calendar.delete', { title: event.title }),
+      description: tr('calendar.thisRemovesTheEventFrom'),
+      confirmLabel: tr('calendar.deleteEvent'),
       destructive: true,
       onConfirm: () => { remove(event.id); onClose() },
     })
@@ -956,13 +958,13 @@ function EventSheet({ event, onClose }: { event: CalendarEvent; onClose: () => v
   // stays transparent and simply shows the calendar card's own glass.
   return (
     <aside
-      className="w-[380px] max-w-[45%] shrink-0 border-l border-border flex flex-col"
-      aria-label="Event details"
+      className="w-[380px] max-w-[45%] shrink-0 border-s border-border flex flex-col"
+      aria-label={tr('calendar.eventDetails')}
     >
       <div className="flex items-start gap-3 p-4 border-b border-border shrink-0" style={{ borderTop: `3px solid ${color}` }}>
         <button
           onClick={() => update(event.id, { done: !event.done })}
-          title={event.done ? 'Mark as not done' : 'Mark as done'}
+          title={event.done ? tr('calendar.markAsNotDone') : tr('calendar.markAsDone')}
           className={cn(
             'mt-1 w-4 h-4 shrink-0 rounded border flex items-center justify-center',
             event.done ? 'bg-accent border-accent text-white' : 'border-tertiary hover:border-accent',
@@ -974,7 +976,7 @@ function EventSheet({ event, onClose }: { event: CalendarEvent; onClose: () => v
           value={event.title}
           onChange={e => update(event.id, { title: e.target.value.replace(/\n/g, ' ') })}
           rows={2}
-          aria-label="Title"
+          aria-label={tr('calendar.title')}
           className={cn(
             'flex-1 min-w-0 resize-none bg-transparent text-[15px] font-semibold outline-none',
             event.done ? 'line-through text-muted-foreground' : 'text-foreground',
@@ -982,15 +984,15 @@ function EventSheet({ event, onClose }: { event: CalendarEvent; onClose: () => v
         />
         <button
           onClick={handleDelete}
-          title="Delete event"
-          aria-label="Delete event"
+          title={tr('calendar.deleteEvent')}
+          aria-label={tr('calendar.deleteEvent')}
           className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10"
         >
           <Trash2 className="w-4 h-4" />
         </button>
         <button
           onClick={onClose}
-          aria-label="Close"
+          aria-label={tr('calendar.close')}
           className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface"
         >
           <X className="w-4 h-4" />
@@ -999,7 +1001,7 @@ function EventSheet({ event, onClose }: { event: CalendarEvent; onClose: () => v
 
       <div className="flex-1 overflow-y-auto p-4 space-y-5">
         <div>
-          <Label>Date</Label>
+          <Label>{tr('calendar.date')}</Label>
           <DateField
             dateKey={event.date}
             onChange={date =>
@@ -1011,30 +1013,30 @@ function EventSheet({ event, onClose }: { event: CalendarEvent; onClose: () => v
           />
         </div>
         <div>
-          <Label>Ends</Label>
+          <Label>{tr('calendar.ends')}</Label>
           <EndDateField startKey={event.date} endKey={event.endDate} onChange={endDate => update(event.id, { endDate })} />
         </div>
         <div>
-          <Label>Time</Label>
+          <Label>{tr('calendar.time')}</Label>
           <TimeFields start={event.startTime} end={event.endTime} onChange={patch => update(event.id, patch)} />
         </div>
         <div>
-          <Label>Notes</Label>
+          <Label>{tr('calendar.notes')}</Label>
           <textarea
             value={event.notes ?? ''}
             onChange={e => update(event.id, { notes: e.target.value || undefined })}
-            placeholder="Add details…"
+            placeholder={tr('calendar.addDetails')}
             rows={8}
             className={cn(fieldCls, 'resize-none')}
           />
         </div>
         {event.mac?.readOnly && (
           <p className="text-[11px] text-tertiary">
-            From macOS Calendar — repeating, overnight or read-only events can only be changed there.
+            {tr('calendar.fromMacosCalendarRepeatingOvernight')}
           </p>
         )}
         <div>
-          <Label>Color</Label>
+          <Label>{tr('calendar.color')}</Label>
           <ColorPicker value={color} onChange={c => update(event.id, { color: c })} />
         </div>
       </div>

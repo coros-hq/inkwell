@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { cn } from '../../lib/utils'
+import { t } from '../../i18n'
 
 export const TAG_COLORS = [
   'hsl(210 80% 58%)', 'hsl(135 55% 48%)', 'hsl(5 75% 58%)', 'hsl(265 65% 62%)',
@@ -35,15 +36,15 @@ export function TagDialog({ initial, onSave, onDelete, onClose }: Props) {
           onOpenAutoFocus={(e) => e.preventDefault()}
         >
           <Dialog.Title className="text-sm font-semibold text-foreground mb-3">
-            {initial ? 'Edit tag' : 'New tag'}
+            {initial ? t('shared.editTag') : t('shared.newTag')}
           </Dialog.Title>
-          <Dialog.Description className="sr-only">Choose a name and a colour for the tag.</Dialog.Description>
+          <Dialog.Description className="sr-only">{t('shared.chooseANameAndA')}</Dialog.Description>
           <form onSubmit={submit}>
             <input
               autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Tag name"
+              placeholder={t('shared.tagName')}
               className="w-full h-9 px-3 text-sm bg-surface border border-border rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent"
             />
             <div className="flex gap-2 mt-3">
@@ -51,7 +52,7 @@ export function TagDialog({ initial, onSave, onDelete, onClose }: Props) {
                 <button
                   key={c}
                   type="button"
-                  aria-label={`Colour ${c}`}
+                  aria-label={t('shared.colour', { c })}
                   className={cn(
                     'w-6 h-6 rounded-full transition-transform',
                     color === c ? 'ring-2 ring-offset-2 ring-offset-panel ring-foreground/70 scale-110' : 'hover:scale-110',
@@ -68,19 +69,19 @@ export function TagDialog({ initial, onSave, onDelete, onClose }: Props) {
                   className="px-3 py-1.5 text-xs text-destructive hover:bg-destructive/10 rounded-md"
                   onClick={() => { onDelete(); onClose() }}
                 >
-                  Delete
+                  {t('shared.delete')}
                 </button>
               )}
               <div className="flex-1" />
               <button type="button" className="px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground" onClick={onClose}>
-                Cancel
+                {t('shared.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={!name.trim()}
                 className="px-3 py-1.5 text-xs font-medium bg-accent text-accent-foreground rounded-md hover:opacity-90 disabled:opacity-40"
               >
-                {initial ? 'Save' : 'Create'}
+                {initial ? t('shared.save') : t('shared.create')}
               </button>
             </div>
           </form>

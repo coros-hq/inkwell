@@ -1,5 +1,7 @@
 import type { Attachment } from '../types'
 import { runUploads } from './uploads'
+import { t } from '../i18n'
+import { formatBytes } from '../i18n/format'
 
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
@@ -17,11 +19,7 @@ function detectType(ext: string): Attachment['type'] {
 
 // ─── Size formatter ───────────────────────────────────────────────────────────
 
-export function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
+export { formatBytes as formatFileSize }
 
 // ─── Markdown embed snippet ───────────────────────────────────────────────────
 
@@ -112,7 +110,7 @@ export async function pickAndCopyAttachments(vaultPath: string): Promise<Attachm
         { name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'avif'] },
         { name: 'Documents', extensions: ['pdf', 'doc', 'docx', 'txt', 'md', 'csv', 'xls', 'xlsx', 'ppt', 'pptx'] },
         { name: 'Videos', extensions: ['mp4', 'mov', 'avi', 'mkv', 'webm'] },
-        { name: 'All files', extensions: ['pdf', 'doc', 'docx', 'txt', 'md', 'csv', 'xls', 'xlsx', 'ppt', 'pptx', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'avif', 'mp4', 'mov', 'avi', 'mkv', 'webm', 'zip', 'tar', 'gz'] },
+        { name: t('attachments.allFiles'), extensions: ['pdf', 'doc', 'docx', 'txt', 'md', 'csv', 'xls', 'xlsx', 'ppt', 'pptx', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'avif', 'mp4', 'mov', 'avi', 'mkv', 'webm', 'zip', 'tar', 'gz'] },
       ],
     })
     if (!selected) return []

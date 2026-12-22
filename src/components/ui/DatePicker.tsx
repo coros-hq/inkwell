@@ -1,14 +1,13 @@
 import { useState, useRef, useEffect } from 'react'
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from 'lucide-react'
 import { cn } from '../../lib/utils'
+import { t } from '../../i18n'
+import { formatDate } from '../../i18n/format'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-]
+// Monday first. 2024-01-01 was a Monday.
+const weekdayNames = () => Array.from({ length: 7 }, (_, i) => formatDate(new Date(2024, 0, i + 1), { weekday: 'short' }))
 
 function getDaysInMonth(year: number, month: number) {
   return new Date(year, month + 1, 0).getDate()
@@ -70,7 +69,7 @@ function Calendar({ value, onChange }: CalendarProps) {
           <ChevronLeft className="w-4 h-4" />
         </button>
         <span className="text-sm font-semibold text-foreground">
-          {MONTHS[viewMonth]} {viewYear}
+          {formatDate(new Date(viewYear, viewMonth, 1), { month: 'long', year: 'numeric' })}
         </span>
         <button
           onClick={nextMonth}
@@ -82,7 +81,7 @@ function Calendar({ value, onChange }: CalendarProps) {
 
       {/* Day headers */}
       <div className="grid grid-cols-7 mb-1">
-        {DAYS.map(d => (
+        {weekdayNames().map(d => (
           <div key={d} className="text-center text-[11px] font-medium text-tertiary py-1">
             {d}
           </div>
@@ -129,7 +128,7 @@ interface DatePickerProps {
   className?: string
 }
 
-export function DatePicker({ value, onChange, placeholder = 'Pick a date', className }: DatePickerProps) {
+export function DatePicker({ value, onChange, placeholder = t('common.pickADate'), className }: DatePickerProps) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -158,7 +157,7 @@ export function DatePicker({ value, onChange, placeholder = 'Pick a date', class
   }
 
   const formatDisplay = (d: Date) =>
-    d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    formatDate(d)
 
   return (
     <div ref={ref} className={cn('relative', className)}>
@@ -174,14 +173,14 @@ export function DatePicker({ value, onChange, placeholder = 'Pick a date', class
         )}
       >
         <CalendarIcon className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-        <span className={cn('flex-1 text-left text-sm', !parsed && 'text-muted-foreground')}>
+        <span className={cn('flex-1 text-start text-sm', !parsed && 'text-muted-foreground')}>
           {parsed ? formatDisplay(parsed) : placeholder}
         </span>
         {parsed && (
           <button
             onClick={handleClear}
-            className="text-muted-foreground hover:text-foreground transition-colors text-xs leading-none ml-auto"
-            title="Clear date"
+            className="text-muted-foreground hover:text-foreground transition-colors text-xs leading-none ms-auto"
+            title={t('common.clearDate')}
           >
             ×
           </button>
@@ -191,7 +190,7 @@ export function DatePicker({ value, onChange, placeholder = 'Pick a date', class
       {/* Dropdown */}
       {open && (
         <div className={cn(
-          'absolute z-50 top-full mt-1 left-0',
+          'absolute z-50 top-full mt-1 start-0',
           'bg-panel border border-border rounded-lg shadow-xl',
           'min-w-[240px]',
         )}>

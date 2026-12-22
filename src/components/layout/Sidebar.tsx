@@ -89,6 +89,8 @@ import {
   confirmDeleteSelectedNotes,
 } from "../../lib/deleteActions";
 import { handleNoteSelect } from "../../lib/noteSelection";
+import { t as tr } from '../../i18n'
+import { compareText } from '../../i18n/format'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -137,7 +139,7 @@ function TreeBranch({ depth, contentStart, children }: { depth: number; contentS
 }
 
 const treeRowClass = cn(
-  "ui-row flex items-center gap-1.5 h-[30px] pr-1.5 rounded-md transition-colors min-w-0 text-[13px] font-medium outline-none focus-visible:bg-accent/25 focus-visible:text-foreground",
+  "ui-row flex items-center gap-1.5 h-[30px] pe-1.5 rounded-md transition-colors min-w-0 text-[13px] font-medium outline-none focus-visible:bg-accent/25 focus-visible:text-foreground",
 );
 
 /** Drop insertion line — dot + rule, like Finder/VSCode. */
@@ -145,11 +147,11 @@ function DropLine({ pos }: { pos: "top" | "bottom" }) {
   return (
     <div
       className={cn(
-        "absolute left-0 right-0 z-10 pointer-events-none flex items-center",
+        "absolute start-0 end-0 z-10 pointer-events-none flex items-center",
         pos === "top" ? "top-0 -translate-y-1/2" : "bottom-0 translate-y-1/2",
       )}
     >
-      <span className="w-2 h-2 rounded-full bg-accent shrink-0 ml-1.5" />
+      <span className="w-2 h-2 rounded-full bg-accent shrink-0 ms-1.5" />
       <div className="flex-1 h-[1.5px] bg-accent" />
     </div>
   );
@@ -262,13 +264,13 @@ function NoteRow({
         ref={setDragRef}
         className={cn(
           treeRowClass,
-          note.external ? "pr-1" : "cursor-grab active:cursor-grabbing pr-1",
+          note.external ? "pe-1" : "cursor-grab active:cursor-grabbing pe-1",
           !isSelected && "hover:bg-surface",
           isSelected && "bg-active",
           isDragging && "opacity-20 pointer-events-none",
           isRenaming && "cursor-default",
         )}
-        style={{ paddingLeft }}
+        style={{ paddingInlineStart: paddingLeft }}
         data-nav="note"
         data-nav-id={`note:${note.id}`}
         onClick={(e) => !isRenaming && handleNoteSelect(e, note.id, orderedIds)}
@@ -309,7 +311,7 @@ function NoteRow({
         )}
 
         {!isRenaming && note.tags.length > 0 && (
-          <span className="flex items-center gap-1 shrink-0 group-hover:hidden pointer-events-none pr-1">
+          <span className="flex items-center gap-1 shrink-0 group-hover:hidden pointer-events-none pe-1">
             {note.tags.map((t) => {
               const def = tagDefs.find((d) => d.name === t);
               return def ? <span key={t} className="w-2 h-2 rounded-full" style={{ background: def.color }} title={t} /> : null;
@@ -324,7 +326,7 @@ function NoteRow({
               onClick={(e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); setTagMenu({ x: r.left, y: r.bottom + 4 }); }}
               onPointerDown={(e) => e.stopPropagation()}
               tabIndex={-1}
-              title="Tags"
+              title={tr('layout.tags')}
             >
               <TagIcon className="w-3 h-3" />
             </button>
@@ -333,7 +335,7 @@ function NoteRow({
               onClick={(e) => { e.stopPropagation(); onContextMenu(e); }}
               onPointerDown={(e) => e.stopPropagation()}
               tabIndex={-1}
-              title="More options"
+              title={tr('layout.moreOptions')}
             >
               <MoreHorizontal className="w-3 h-3" />
             </button>
@@ -342,7 +344,7 @@ function NoteRow({
               onClick={(e) => { e.stopPropagation(); onDelete(); }}
               onPointerDown={(e) => e.stopPropagation()}
               tabIndex={-1}
-              title={note.external ? "Remove from library" : "Delete note"}
+              title={note.external ? tr('layout.removeFromLibrary') : tr('layout.deleteNote')}
             >
               <Trash2 className="w-3 h-3" />
             </button>
@@ -437,7 +439,7 @@ function FolderRow({
         };
         for (const c of folder.children) bucket(allFolderMeta[c.id]?.tags?.[0]).folders.push(c);
         for (const n of folder.notes) bucket(n.tags[0]).notes.push(n);
-        const list = [...byTag.values()].sort((a, b) => a.tag.localeCompare(b.tag)) as typeof untagged[];
+        const list = [...byTag.values()].sort((a, b) => compareText(a.tag, b.tag)) as typeof untagged[];
         if (untagged.folders.length || untagged.notes.length) list.push(untagged);
         return list;
       })()
@@ -547,7 +549,7 @@ function FolderRow({
             dropInto && "ring-2 ring-accent bg-accent/15",
             isDragging && "opacity-20 pointer-events-none",
           )}
-          style={{ paddingLeft }}
+          style={{ paddingInlineStart: paddingLeft }}
           data-nav="folder"
           data-nav-id={`folder:${folder.id}`}
           data-nav-expanded={folder.expanded}
@@ -616,7 +618,7 @@ function FolderRow({
           )}
 
           {!isRenamingThis && (folderMeta?.tags?.length ?? 0) > 0 && (
-            <span className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 group-hover:hidden pointer-events-none">
+            <span className="absolute end-2 top-1/2 -translate-y-1/2 flex items-center gap-1 group-hover:hidden pointer-events-none">
               {folderMeta!.tags!.map((t) => {
                 const def = tagDefs.find((d) => d.name === t);
                 return def ? (
@@ -627,13 +629,13 @@ function FolderRow({
           )}
 
           {!isRenamingThis && (
-            <div className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity shrink-0 flex items-center gap-0.5">
+            <div className="ms-auto opacity-0 group-hover:opacity-100 transition-opacity shrink-0 flex items-center gap-0.5">
               <button
                 className="w-5 h-5 flex items-center justify-center rounded text-muted-foreground/60 hover:text-foreground hover:bg-muted"
                 onClick={(e) => { e.stopPropagation(); createNote(folder.id); }}
                 onPointerDown={(e) => e.stopPropagation()}
                 tabIndex={-1}
-                title="New note in this folder"
+                title={tr('layout.newNoteInThisFolder')}
               >
                 <PenLine className="w-3 h-3" />
               </button>
@@ -642,7 +644,7 @@ function FolderRow({
                 onClick={(e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); setTagMenu({ x: r.left, y: r.bottom + 4 }); }}
                 onPointerDown={(e) => e.stopPropagation()}
                 tabIndex={-1}
-                title="Tags"
+                title={tr('layout.tags')}
               >
                 <TagIcon className="w-3 h-3" />
               </button>
@@ -651,7 +653,7 @@ function FolderRow({
                 onClick={(e) => { e.stopPropagation(); onFolderContextMenu(e, folder); }}
                 onPointerDown={(e) => e.stopPropagation()}
                 tabIndex={-1}
-                title="More options"
+                title={tr('layout.moreOptions')}
               >
                 <MoreHorizontal className="w-3 h-3" />
               </button>
@@ -684,7 +686,7 @@ function FolderRow({
                     <TreeBranch depth={depth} contentStart={notePadding(depth)}>
                     <button
                       className="w-full flex items-center gap-1 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
-                      style={{ paddingLeft: notePadding(depth) }}
+                      style={{ paddingInlineStart: notePadding(depth) }}
                       onClick={() =>
                         setCollapsedTags((prev) => {
                           const next = new Set(prev);
@@ -695,8 +697,8 @@ function FolderRow({
                       }
                     >
                       {collapsed ? <ChevronRight className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-                      <span className="truncate">{g.tag ? `#${g.tag}` : "Untagged"}</span>
-                      <span className="ml-1 opacity-60">{g.folders.length + g.notes.length}</span>
+                      <span className="truncate">{g.tag ? `#${g.tag}` : tr('layout.untagged')}</span>
+                      <span className="ms-1 opacity-60">{g.folders.length + g.notes.length}</span>
                     </button>
                     </TreeBranch>
                     {!collapsed && g.folders.map(renderChild)}
@@ -841,8 +843,8 @@ export function Sidebar() {
       onClick: () => open(v.path),
     }));
     items.push(
-      { label: "Open folder…", separator: items.length > 0, onClick: async () => open(await pickVaultDirectory()) },
-      { label: "New vault…", onClick: async () => open(await pickVaultDirectory(), true) },
+      { label: tr('layout.openFolder'), separator: items.length > 0, onClick: async () => open(await pickVaultDirectory()) },
+      { label: tr('layout.newVault'), onClick: async () => open(await pickVaultDirectory(), true) },
     );
     setContextMenu({ x: rect.left, y: rect.bottom + 4, items });
   };
@@ -1160,18 +1162,18 @@ export function Sidebar() {
       x: e.clientX,
       y: e.clientY,
       items: [
-        { label: "New note", onClick: () => createNote(folder.id) },
-        { label: "Rename", onClick: () => startRename(folder.id) },
-        { label: "Change icon…", onClick: () => setIconPickerFolderId(folder.id) },
+        { label: tr('layout.newNote'), onClick: () => createNote(folder.id) },
+        { label: tr('layout.rename'), onClick: () => startRename(folder.id) },
+        { label: tr('layout.changeIcon'), onClick: () => setIconPickerFolderId(folder.id) },
         ...tagMenuItems(folder),
         {
           label: useAppStore.getState().folderMeta[folder.id]?.groupByTags
-            ? "Ungroup"
-            : "Group by tag",
+            ? tr('layout.ungroup')
+            : tr('layout.groupByTag'),
           onClick: () => toggleFolderGroupByTags(folder.id),
         },
         {
-          label: "Delete folder",
+          label: tr('layout.deleteFolder'),
           destructive: true,
           onClick: () => confirmDeleteFolderItem(folder),
         },
@@ -1191,17 +1193,17 @@ export function Sidebar() {
       x: e.clientX,
       y: e.clientY,
       items: [
-        { label: "Open to the right", onClick: () => useAppStore.getState().openNoteToRight(noteId) },
-        { label: "Rename", onClick: () => startRename(noteId) },
+        { label: tr('layout.openToTheRight'), onClick: () => useAppStore.getState().openNoteToRight(noteId) },
+        { label: tr('layout.rename'), onClick: () => startRename(noteId) },
         ...(external ? [] : noteTagMenuItems(noteId)),
-        { label: "Save as template", onClick: () => useAppStore.getState().saveAsTemplate(noteId) },
+        { label: tr('layout.saveAsTemplate'), onClick: () => useAppStore.getState().saveAsTemplate(noteId) },
         external
           ? {
-            label: "Remove from library",
+            label: tr('layout.removeFromLibrary'),
             onClick: () => confirmDeleteNote(noteId, noteTitle, true),
           }
           : {
-            label: "Delete note",
+            label: tr('layout.deleteNote'),
             destructive: true,
             onClick: () => confirmDeleteNote(noteId, noteTitle),
           },
@@ -1261,16 +1263,16 @@ export function Sidebar() {
           onDoubleClick={() => setUi({ sidebarWidth: DEFAULT_UI.sidebarWidth })}
           className={cn(
             "absolute top-0 h-full w-1.5 z-20 cursor-col-resize hover:bg-accent/40 active:bg-accent/60 transition-colors",
-            sidebarSide === "right" ? "left-0" : "right-0",
+            sidebarSide === "right" ? "start-0" : "end-0",
           )}
         />
         {!isWindowsApp && <div className="h-8 shrink-0" data-tauri-drag-region />}
 
         <div className="flex items-center justify-between px-3 pb-3.5">
           <button
-            className="flex items-center gap-1 min-w-0 -ml-1.5 pl-1.5 pr-1 py-0.5 rounded-md hover:bg-surface transition-colors"
+            className="flex items-center gap-1 min-w-0 -ms-1.5 ps-1.5 pe-1 py-0.5 rounded-md hover:bg-surface transition-colors"
             onClick={openVaultMenu}
-            title={`Switch vault — ${vaultPath ?? ""}`}
+            title={tr('layout.switchVault', { vaultPath: vaultPath ?? "" })}
           >
             <span className="font-sans text-[17px] font-bold text-foreground tracking-tight truncate">
               {vaultPath?.split("/").pop() || "Inkwell"}
@@ -1282,7 +1284,7 @@ export function Sidebar() {
               className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
               onClick={handleNewFolder}
               data-guide="new-folder"
-              title={selectedFolderId ? "New subfolder" : "New folder"}
+              title={selectedFolderId ? tr('layout.newSubfolder') : tr('layout.newFolder2')}
             >
               <FolderPlus className="w-4 h-4" strokeWidth={2.25} />
             </button>
@@ -1290,14 +1292,14 @@ export function Sidebar() {
               className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
               onClick={handleNewNote}
               data-guide="new-note"
-              title="New note"
+              title={tr('layout.newNote')}
             >
               <PenLine className="w-4 h-4" strokeWidth={2.25} />
             </button>
             <button
               className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
               onClick={() => openExternalNote()}
-              title="Open file... (⌘O)"
+              title={tr('layout.openFile', { key: '⌘O' })}
             >
               <FileInput className="w-4 h-4" strokeWidth={2.25} />
             </button>
@@ -1312,7 +1314,7 @@ export function Sidebar() {
               data-testid="large-new-note"
             >
               <PenLine className="w-3.5 h-3.5" strokeWidth={2.25} />
-              <span className="flex-1 text-left">New note</span>
+              <span className="flex-1 text-start">{tr('layout.newNote')}</span>
               {newNoteShortcut && <span className="text-[10px] opacity-60">{formatCombo(newNoteShortcut)}</span>}
             </button>
           </div>
@@ -1325,7 +1327,7 @@ export function Sidebar() {
             data-guide="search"
           >
             <Search className="w-3.5 h-3.5" strokeWidth={2.25} />
-            <span className="flex-1 text-left">Search</span>
+            <span className="flex-1 text-start">{tr('layout.search')}</span>
             <span className="text-[10px] font-semibold text-tertiary">⌘K</span>
           </button>
         </div>
@@ -1333,17 +1335,14 @@ export function Sidebar() {
         {selectedNoteIds.length > 1 && (
           <div className="mx-2 mb-1 flex items-center gap-1.5 rounded-md bg-accent/10 border border-accent/25 px-2 py-1.5">
             <span className="text-[11px] font-medium text-accent flex-1">
-              {selectedNoteIds.length === 1
-                ? "1 note"
-                : `${selectedNoteIds.length} notes`}{" "}
-              selected
+              {tr('layout.notesSelected', { count: selectedNoteIds.length })}
             </span>
             <button
               className="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors shrink-0"
               onClick={confirmDeleteSelectedNotes}
             >
               <Trash2 className="w-3 h-3" />
-              Delete
+              {tr('layout.delete')}
             </button>
           </div>
         )}
@@ -1352,20 +1351,20 @@ export function Sidebar() {
             below scrolls inside its own box. */}
         <div className="flex-1 min-h-0 flex flex-col gap-5 px-2 overflow-hidden">
           <div className="shrink-0">
-            <SectionToggle id="quick" label="Quick links" className={sectionHeading} />
+            <SectionToggle id="quick" label={tr('layout.quickLinks')} className={sectionHeading} />
             {!quickCollapsed && (<>
-            <QuickLink icon={FileText} label="Notes" guide="nav-notes" active={activeView === "notes"} onClick={() => useAppStore.setState({ selectedFolderId: null, activeView: "notes" })} />
-            <QuickLink icon={LayoutGrid} label="Board" guide="nav-board" active={activeView === "board"} onClick={() => setActiveView("board")} />
+            <QuickLink icon={FileText} label={tr('layout.notes')} guide="nav-notes" active={activeView === "notes"} onClick={() => useAppStore.setState({ selectedFolderId: null, activeView: "notes" })} />
+            <QuickLink icon={LayoutGrid} label={tr('layout.board')} guide="nav-board" active={activeView === "board"} onClick={() => setActiveView("board")} />
             {brainstormEnabled && (
-              <QuickLink icon={Lightbulb} label="Brainstorm" guide="nav-brainstorm" active={activeView === "brainstorm"} onClick={() => setActiveView("brainstorm")} />
+              <QuickLink icon={Lightbulb} label={tr('layout.brainstorm')} guide="nav-brainstorm" active={activeView === "brainstorm"} onClick={() => setActiveView("brainstorm")} />
             )}
             {calendarEnabled && (
-              <QuickLink icon={CalendarDays} label="Calendar" guide="nav-calendar" active={activeView === "calendar"} onClick={() => setActiveView("calendar")} />
+              <QuickLink icon={CalendarDays} label={tr('layout.calendar')} guide="nav-calendar" active={activeView === "calendar"} onClick={() => setActiveView("calendar")} />
             )}
             {canvasEnabled && (
-              <QuickLink icon={PenSquare} label="Draw" guide="nav-canvas" active={activeView === "canvas"} onClick={() => setActiveView("canvas")} />
+              <QuickLink icon={PenSquare} label={tr('layout.draw')} guide="nav-canvas" active={activeView === "canvas"} onClick={() => setActiveView("canvas")} />
             )}
-            <QuickLink icon={Trash2} label="Trash" guide="nav-trash" active={activeView === "trash"} onClick={() => setActiveView("trash")} />
+            <QuickLink icon={Trash2} label={tr('layout.trash')} guide="nav-trash" active={activeView === "trash"} onClick={() => setActiveView("trash")} />
             </>)}
           </div>
 
@@ -1387,7 +1386,7 @@ export function Sidebar() {
           {pinnedNotes.length > 0 && (
             <div>
               <p className={sectionHeading}>
-                Pinned
+                {tr('layout.pinned')}
               </p>
               {pinnedNotes.map((note) => {
                 const isNoteSelected = selectedNoteIds.includes(note.id);
@@ -1426,7 +1425,7 @@ export function Sidebar() {
             >
               <SectionToggle
                 id="folders"
-                label="Folders"
+                label={tr('layout.folders')}
                 className={cn(
                   "text-[12px] font-semibold flex-1",
                   selectedFolderId === null
@@ -1436,7 +1435,7 @@ export function Sidebar() {
               />
               {isRootOver && (
                 <span className="text-[9px] text-accent font-medium">
-                  drop here
+                  {tr('layout.dropHere')}
                 </span>
               )}
             </div>
@@ -1482,7 +1481,7 @@ export function Sidebar() {
 
             {!foldersCollapsed && folders.length === 0 && rootNotes.length === 0 && (
               <p className="text-xs text-muted-foreground px-2 py-1">
-                No notes yet
+                {tr('layout.noNotesYet')}
               </p>
             )}
 
@@ -1511,9 +1510,9 @@ export function Sidebar() {
 
           {externalNotes.length > 0 && (
             <div className="shrink-0 -mx-1 px-1">
-              <SectionToggle id="openFiles" label="Open Files" className={sectionHeading} />
+              <SectionToggle id="openFiles" label={tr('layout.openFiles')} className={sectionHeading} />
               {!openFilesCollapsed && (
-              <Resizable id="openFiles" label="open files" maxVh={20}>
+              <Resizable id="openFiles" label={tr('layout.openFiles2')} maxVh={20}>
               {externalNotes.map((note) => {
                 const isNoteSelected = selectedNoteIds.includes(note.id);
                 return (

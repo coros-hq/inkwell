@@ -6,6 +6,7 @@ import { EditorToolbar } from './EditorToolbar'
 import { StructureRail } from './StructureRail'
 import { useAppStore } from '../../store/useAppStore'
 import { cn } from '../../lib/utils'
+import { isRtl } from '../../i18n'
 
 interface SplitViewProps {
   noteId: string
@@ -33,7 +34,7 @@ export function SplitView({ noteId, content }: SplitViewProps) {
     const rect = container.getBoundingClientRect()
 
     const onMove = (ev: PointerEvent) => {
-      const fraction = (ev.clientX - rect.left) / rect.width
+      const fraction = (isRtl() ? rect.right - ev.clientX : ev.clientX - rect.left) / rect.width
       setMarkdownSplitRatio(Math.min(1 - MIN_PANE_FRACTION, Math.max(MIN_PANE_FRACTION, fraction)))
     }
     const onUp = () => {

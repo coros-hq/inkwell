@@ -23,6 +23,7 @@ import {
   type GhRepo,
 } from "../../lib/github";
 import { useAppStore } from "../../store/useAppStore";
+import { t as tr } from '../../i18n'
 
 interface Props {
   open: boolean;
@@ -31,6 +32,12 @@ interface Props {
 }
 
 type PushResult = { noteId: string; ok: boolean; url?: string; error?: string };
+
+const LAST_REPO_KEY = "inkwell-github-last-repo";
+const normPrefix = (p: string) => {
+  const t = p.trim().replace(/^\/+/, "");
+  return !t || t.endsWith("/") ? t : `${t}/`;
+};
 
 export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
   const { notes, updateNote } = useAppStore();
@@ -60,9 +67,9 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
   const isMulti = selectedIds.size > 1;
 
   const [filePath, setFilePath] = useState(
-    note ? `docs/${slugifyTitle(note.title) || "note"}.md` : "docs/note.md",
+    note ? `${slugifyTitle(note.title) || "note"}.md` : "note.md",
   );
-  const [folderPrefix, setFolderPrefix] = useState("docs/");
+  const [folderPrefix, setFolderPrefix] = useState("");
   const [commitMsg, setCommitMsg] = useState("");
 
   // ── Push state ─────────────────────────────────────────────────────────────
@@ -82,10 +89,10 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
     setPushResults([]);
     setPullResult(null);
     setFilePath(
-      note ? `docs/${slugifyTitle(note.title) || "note"}.md` : "docs/note.md",
+      note ? `${slugifyTitle(note.title) || "note"}.md` : "note.md",
     );
     if (!isGithubConfigured()) {
-      setReposError("GitHub not configured. Go to Settings → GitHub.");
+      setReposError(tr('shared.githubNotConfigured'));
       return;
     }
     setLoadingRepos(true);
@@ -94,12 +101,15 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
       .then((r) => {
         setRepos(r);
         if (!selectedRepo && r.length > 0) {
-          const match = r.find((repo) => repo.name === "inkwell");
+          const saved = localStorage.getItem(LAST_REPO_KEY);
+          const match =
+            r.find((repo) => repo.full_name === saved) ??
+            r.find((repo) => repo.name === "inkwell");
           setSelectedRepo(match?.full_name ?? r[0].full_name);
         }
       })
       .catch((e) =>
-        setReposError(e instanceof Error ? e.message : "Failed to load repos"),
+        setReposError(e instanceof Error ? e.message : tr('shared.failedToLoadRepos')),
       )
       .finally(() => setLoadingRepos(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -128,7 +138,7 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
   const getNotePath = (n: typeof note) => {
     if (isMulti) {
       const slug = slugifyTitle(n!.title) || "note";
-      const prefix = folderPrefix.endsWith("/") ? folderPrefix : `${folderPrefix}/`;
+      const prefix = normPrefix(folderPrefix);
       return `${prefix}${slug}.md`;
     }
     return filePath;
@@ -154,7 +164,7 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
         const url = await syncNoteToGithub(repoOwner, repoName, path, n.content, msg);
         results.push({ noteId: n.id, ok: true, url });
       } catch (e) {
-        const raw = e instanceof Error ? e.message : "Push failed.";
+        const raw = e instanceof Error ? e.message : tr('shared.pushFailed');
         const friendly = raw.includes("403")
           ? `${raw} — token needs write access (repo scope or Contents → Read and write).`
           : raw;
@@ -174,7 +184,7 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
     if (!target) return;
     if (
       !confirm(
-        `Replace "${target.title}" with the version from ${repoOwner}/${repoName}/${filePath}?`,
+        tr('shared.replaceWithRemote', { title: target.title, source: `${repoOwner}/${repoName}/${filePath}` }),
       )
     )
       return;
@@ -183,9 +193,9 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
     try {
       const content = await pullNoteFromGithub(repoOwner, repoName, filePath);
       updateNote(target.id, content);
-      setPullResult({ ok: true, msg: "Pulled and updated note." });
+      setPullResult({ ok: true, msg: tr('shared.pulledAndUpdatedNote') });
     } catch (e) {
-      setPullResult({ ok: false, msg: e instanceof Error ? e.message : "Pull failed." });
+      setPullResult({ ok: false, msg: e instanceof Error ? e.message : tr('shared.pullFailed') });
     } finally {
       setPulling(false);
     }
@@ -210,7 +220,7 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
             <div className="flex items-center gap-2">
               <GitBranch className="w-4 h-4 text-foreground" />
               <Dialog.Title className="text-sm font-semibold text-foreground">
-                Sync with GitHub
+                {tr('shared.syncWithGithub')}
               </Dialog.Title>
             </div>
             <Dialog.Close asChild>
@@ -227,23 +237,23 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">
-                    Notes to push
+                    {tr('shared.notesToPush')}
                   </label>
                   <span className="text-[10px] text-muted-foreground">
-                    {selectedIds.size} selected
+                    {tr('layout.selected', { count: selectedIds.size })}
                   </span>
                 </div>
 
                 {/* Search */}
                 <div className="relative">
-                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-tertiary pointer-events-none" />
+                  <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-tertiary pointer-events-none" />
                   <input
                     type="text"
                     value={noteSearch}
                     onChange={(e) => setNoteSearch(e.target.value)}
-                    placeholder="Search notes…"
+                    placeholder={tr('shared.searchNotes')}
                     className={cn(
-                      "w-full pl-7 pr-3 py-1.5 rounded-lg text-xs bg-surface border border-border",
+                      "w-full ps-7 pe-3 py-1.5 rounded-lg text-xs bg-surface border border-border",
                       "text-foreground placeholder:text-tertiary",
                       "focus:outline-none focus:border-accent/50 transition-colors",
                     )}
@@ -253,7 +263,7 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
                 {/* Note list */}
                 <div className="max-h-[160px] overflow-y-auto rounded-lg border border-border divide-y divide-border">
                   {filteredNotes.length === 0 ? (
-                    <p className="px-3 py-2.5 text-xs text-muted-foreground">No notes found.</p>
+                    <p className="px-3 py-2.5 text-xs text-muted-foreground">{tr('shared.noNotesFound')}</p>
                   ) : (
                     filteredNotes.map((n) => {
                       const checked = selectedIds.has(n.id);
@@ -262,7 +272,7 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
                           key={n.id}
                           onClick={() => toggleNote(n.id)}
                           className={cn(
-                            "w-full flex items-center gap-2.5 px-3 py-2 text-left transition-colors",
+                            "w-full flex items-center gap-2.5 px-3 py-2 text-start transition-colors",
                             checked ? "bg-accent/10" : "hover:bg-surface",
                           )}
                         >
@@ -296,25 +306,28 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
               {/* ── Repository ────────────────────────────────────────────── */}
               <div className="space-y-1.5">
                 <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">
-                  Repository
+                  {tr('shared.repository')}
                 </label>
                 {loadingRepos ? (
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                    Loading repositories…
+                    {tr('shared.loadingRepositories')}
                   </div>
                 ) : reposError ? (
                   <p className="text-xs text-red-400">{reposError}</p>
                 ) : (
                   <Select
                     value={selectedRepo}
-                    onChange={setSelectedRepo}
+                    onChange={(v) => {
+                      setSelectedRepo(v);
+                      localStorage.setItem(LAST_REPO_KEY, v);
+                    }}
                     options={repos.map((r) => ({
                       value: r.full_name,
                       label: r.full_name,
-                      description: r.private ? "· private" : undefined,
+                      description: r.private ? tr('shared.private') : undefined,
                     }))}
-                    placeholder="Select a repository…"
+                    placeholder={tr('shared.selectARepository')}
                   />
                 )}
               </div>
@@ -323,13 +336,13 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
               {isMulti ? (
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">
-                    Folder prefix in repo
+                    {tr('shared.folderPrefixInRepo')}
                   </label>
                   <input
                     type="text"
                     value={folderPrefix}
                     onChange={(e) => setFolderPrefix(e.target.value)}
-                    placeholder="docs/"
+                    placeholder={tr('shared.repoRoot')}
                     className={cn(
                       "w-full px-3 py-2 rounded-lg text-xs bg-surface border border-border",
                       "text-foreground placeholder:text-tertiary font-mono",
@@ -337,9 +350,9 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
                     )}
                   />
                   <p className="text-[10px] text-muted-foreground">
-                    Each note will be saved as{" "}
+                    {tr('shared.eachNoteWillBeSaved')}{" "}
                     <span className="font-mono text-foreground/70">
-                      {folderPrefix.endsWith("/") ? folderPrefix : `${folderPrefix}/`}
+                      {normPrefix(folderPrefix)}
                       {"<slug>.md"}
                     </span>
                   </p>
@@ -347,13 +360,13 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
               ) : (
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">
-                    File path in repo
+                    {tr('shared.filePathInRepo')}
                   </label>
                   <input
                     type="text"
                     value={filePath}
                     onChange={(e) => setFilePath(e.target.value)}
-                    placeholder="docs/my-note.md"
+                    placeholder="my-note.md"
                     className={cn(
                       "w-full px-3 py-2 rounded-lg text-xs bg-surface border border-border",
                       "text-foreground placeholder:text-tertiary font-mono",
@@ -366,8 +379,8 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
               {/* ── Commit message ────────────────────────────────────────── */}
               <div className="space-y-1.5">
                 <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">
-                  Commit message{" "}
-                  <span className="normal-case font-normal">(optional)</span>
+                  {tr('shared.commitMessage')}{" "}
+                  <span className="normal-case font-normal">{tr('shared.optional')}</span>
                 </label>
                 <input
                   type="text"
@@ -403,7 +416,7 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
                       >
                         <span className="flex-1 truncate">
                           <span className="font-medium">{n?.title ?? r.noteId}</span>
-                          {r.ok ? " — pushed" : `: ${r.error}`}
+                          {r.ok ? tr('shared.pushed') : `: ${r.error}`}
                         </span>
                         {r.url && (
                           <a
@@ -450,20 +463,20 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
                     <>
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                       {pushProgress
-                        ? `Pushing ${pushProgress.done}/${pushProgress.total}…`
-                        : "Pushing…"}
+                        ? tr('shared.pushingProgress', { done: pushProgress.done, total: pushProgress.total })
+                        : tr('shared.pushing')}
                     </>
                   ) : (
                     <>
                       <ArrowUp className="w-3.5 h-3.5" />
-                      Push {selectedIds.size > 1 ? `${selectedIds.size} notes` : "note"}
+                      {tr('shared.pushNotes', { count: selectedIds.size || 1 })}
                     </>
                   )}
                 </button>
                 <button
                   onClick={handlePull}
                   disabled={!canSync || isMulti}
-                  title={isMulti ? "Select a single note to pull" : undefined}
+                  title={isMulti ? tr('shared.selectASingleNoteTo') : undefined}
                   className={cn(
                     "flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium border transition-colors",
                     "border-border text-muted-foreground hover:text-foreground hover:border-accent/50",
@@ -472,11 +485,11 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
                 >
                   {pulling ? (
                     <>
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Pulling…
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />{' '} {tr('shared.pulling')}
                     </>
                   ) : (
                     <>
-                      <ArrowDown className="w-3.5 h-3.5" /> Pull from GitHub
+                      <ArrowDown className="w-3.5 h-3.5" />{' '} {tr('shared.pullFromGithub')}
                     </>
                   )}
                 </button>

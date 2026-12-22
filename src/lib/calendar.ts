@@ -1,4 +1,5 @@
 import type { CalendarEvent } from '../types'
+import { formatDate } from '../i18n/format'
 
 // Days are plain local YYYY-MM-DD strings, so events never shift across
 // timezones or DST changes the way ISO timestamps would.
@@ -34,8 +35,8 @@ export function weekDays(weekStart: Date): Date[] {
 export function formatWeekRange(weekStart: Date): string {
   const end = addDays(weekStart, 6)
   const sameMonth = weekStart.getMonth() === end.getMonth()
-  const start = weekStart.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-  const last = end.toLocaleDateString(undefined, sameMonth ? { day: 'numeric' } : { month: 'short', day: 'numeric' })
+  const start = formatDate(weekStart, { month: 'short', day: 'numeric' })
+  const last = formatDate(end, sameMonth ? { day: 'numeric' } : { month: 'short', day: 'numeric' })
   return `${start} – ${last}, ${end.getFullYear()}`
 }
 

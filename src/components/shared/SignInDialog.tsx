@@ -3,6 +3,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { signIn, signUp } from '../../lib/auth'
+import { t } from '../../i18n'
 
 interface Props {
   open: boolean
@@ -30,7 +31,7 @@ export function SignInDialog({ open, onClose, onSignedIn }: Props) {
       onSignedIn()
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong.')
+      setError(err instanceof Error ? err.message : t('common.somethingWentWrong'))
     } finally {
       setBusy(false)
     }
@@ -49,7 +50,7 @@ export function SignInDialog({ open, onClose, onSignedIn }: Props) {
         >
           <div className="flex items-center justify-between mb-1">
             <Dialog.Title className="text-sm font-semibold text-foreground">
-              {mode === 'signUp' ? 'Create account' : 'Sign in'}
+              {mode === 'signUp' ? t('shared.createAccount') : t('shared.signIn')}
             </Dialog.Title>
             <Dialog.Close asChild>
               <button className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface transition-colors">
@@ -58,7 +59,7 @@ export function SignInDialog({ open, onClose, onSignedIn }: Props) {
             </Dialog.Close>
           </div>
           <Dialog.Description className="text-xs text-muted-foreground mb-4">
-            Sign in to share vaults with a team.
+            {t('shared.signInToShareVaults')}
           </Dialog.Description>
 
           <form onSubmit={handleSubmit} className="space-y-3">
@@ -79,7 +80,7 @@ export function SignInDialog({ open, onClose, onSignedIn }: Props) {
               type="password"
               value={password}
               onChange={e => setPassword(e.target.value)}
-              placeholder="Password"
+              placeholder={t('shared.password')}
               autoComplete={mode === 'signUp' ? 'new-password' : 'current-password'}
               className={cn(
                 'w-full h-9 px-3 text-sm bg-surface border border-border rounded-md',
@@ -96,14 +97,14 @@ export function SignInDialog({ open, onClose, onSignedIn }: Props) {
                 onClick={() => setMode(m => (m === 'signUp' ? 'signIn' : 'signUp'))}
                 className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
               >
-                {mode === 'signUp' ? 'Have an account? Sign in' : 'New here? Create an account'}
+                {mode === 'signUp' ? t('shared.haveAnAccountSignIn') : t('shared.newHereCreateAnAccount')}
               </button>
               <button
                 type="submit"
                 disabled={busy || !email.trim() || !password}
                 className="px-3 py-1.5 text-xs font-medium bg-accent text-accent-foreground rounded-md hover:opacity-90 transition-opacity disabled:opacity-40"
               >
-                {busy ? 'Please wait…' : mode === 'signUp' ? 'Create account' : 'Sign in'}
+                {busy ? t('shared.pleaseWait') : mode === 'signUp' ? t('shared.createAccount') : t('shared.signIn')}
               </button>
             </div>
           </form>

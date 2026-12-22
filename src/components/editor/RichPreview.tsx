@@ -27,6 +27,7 @@ import { cn } from '../../lib/utils'
 import { useAppStore } from '../../store/useAppStore'
 import { formatFileSize } from '../../lib/attachments'
 import { navigateToNote, navigateToWikiLink, WIKILINK_RE } from '../../lib/noteReferences'
+import { t } from '../../i18n'
 // No external hljs stylesheet — token colors come from CSS variables in globals.css
 
 // ─── Embed helpers ────────────────────────────────────────────────────────────
@@ -119,7 +120,7 @@ function VideoEmbedPlayer({ embed }: { embed: VideoEmbed }) {
             <div style={{ position: 'relative', paddingBottom: '56.25%', background: '#000' }}>
               <img
                 src={embed.thumbUrl}
-                alt={`${label} video thumbnail`}
+                alt={t('editor.videoThumbnail', { label })}
                 style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85 }}
               />
               <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -128,11 +129,11 @@ function VideoEmbedPlayer({ embed }: { embed: VideoEmbed }) {
             </div>
           ) : (
             <div style={{ padding: '24px', background: '#111', textAlign: 'center', color: '#888' }}>
-              ▶ {label} video
+              ▶ {t('editor.video', { label })}
             </div>
           )}
           <div style={{ padding: '8px 12px', fontSize: '12px', color: 'hsl(var(--muted-foreground))', background: 'hsl(var(--surface))' }}>
-            ▶ Watch on {label} ↗
+            ▶ {t('editor.watchOn', { label })} ↗
           </div>
         </a>
       </div>
@@ -150,7 +151,7 @@ function VideoEmbedPlayer({ embed }: { embed: VideoEmbed }) {
           className="absolute inset-0 w-full h-full border-none"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
           allowFullScreen
-          title={`${label} video`}
+          title={t('editor.video2', { label })}
         />
       </div>
     </div>
@@ -394,14 +395,14 @@ function PreviewFileEmbed({
         {imgUrl
           ? <img src={imgUrl} alt={displayName} data-note-image={relativePath} className="max-w-full rounded-lg border border-border/40 block cursor-zoom-in" />
           : <div className="h-32 w-full min-w-[200px] flex items-center justify-center text-sm text-muted-foreground border border-border/40 rounded-lg">
-              {notFound ? `Image not found: ${displayName}` : 'Loading…'}
+              {notFound ? t('editor.imageNotFound2', { displayName }) : t('editor.loading')}
             </div>
         }
         {noteId && (
           <button
-            title="Remove from note and list"
+            title={t('editor.removeFromNoteAndList')}
             onClick={e => { e.stopPropagation(); handleRemove() }}
-            className="absolute top-2 right-2 shrink-0 opacity-0 group-hover/embed:opacity-100 bg-background/80 hover:text-red-400 text-muted-foreground transition-opacity p-1 rounded-md border border-border/40"
+            className="absolute top-2 end-2 shrink-0 opacity-0 group-hover/embed:opacity-100 bg-background/80 hover:text-red-400 text-muted-foreground transition-opacity p-1 rounded-md border border-border/40"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
@@ -414,18 +415,18 @@ function PreviewFileEmbed({
     <div className="group/embed border border-border rounded-lg overflow-hidden my-3 bg-surface/60 not-prose">
       <button
         onClick={() => setExpanded(v => !v)}
-        className="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-surface transition-colors"
+        className="w-full flex items-center gap-2 px-3 py-2 text-start hover:bg-surface transition-colors"
       >
         <span className="text-base leading-none">{icon}</span>
         <span className="flex-1 text-sm text-foreground truncate">{displayName}</span>
         {sizeBytes > 0 && (
-          <span className="text-[11px] text-muted-foreground mr-1 shrink-0">
+          <span className="text-[11px] text-muted-foreground me-1 shrink-0">
             {formatFileSize(sizeBytes)}
           </span>
         )}
         {noteId && (
           <button
-            title="Remove from note and list"
+            title={t('editor.removeFromNoteAndList')}
             onClick={e => { e.stopPropagation(); handleRemove() }}
             className="shrink-0 opacity-0 group-hover/embed:opacity-100 hover:text-red-400 text-muted-foreground transition-opacity p-0.5 rounded"
           >
@@ -452,26 +453,26 @@ function PreviewFileEmbed({
                         <span className="text-2xl">📄</span>
                         <a href={pdfUrl} download={displayName}
                            className="text-sm text-accent underline underline-offset-2 hover:opacity-80">
-                          ⬇ Download {displayName}
+                          ⬇ {t('editor.downloadNamed', { name: displayName })}
                         </a>
                       </div>
                     : <iframe src={pdfUrl} className="w-full block border-none" style={{ height: 560 }} title={displayName} />
                 )
-              : <div className="flex items-center justify-center h-16 text-sm text-muted-foreground">{notFound ? `File not found: ${displayName}` : 'Loading PDF…'}</div>
+              : <div className="flex items-center justify-center h-16 text-sm text-muted-foreground">{notFound ? t('editor.fileNotFound', { displayName }) : t('editor.loadingPdf')}</div>
           )}
           {type === 'video' && (
             videoUrl
               ? <video controls src={videoUrl} className="w-full block bg-black" style={{ maxHeight: 400 }} />
-              : <div className="flex items-center justify-center h-16 text-sm text-muted-foreground">{notFound ? `File not found: ${displayName}` : 'Loading…'}</div>
+              : <div className="flex items-center justify-center h-16 text-sm text-muted-foreground">{notFound ? t('editor.fileNotFound', { displayName }) : t('editor.loading')}</div>
           )}
           {type === 'other' && (
             <div className="flex flex-col items-center gap-3 py-6">
-              <p className="text-sm text-muted-foreground">No inline preview for this file type.</p>
+              <p className="text-sm text-muted-foreground">{t('editor.noInlinePreviewForThis')}</p>
               <button
                 onClick={openExternally}
                 className="text-xs px-3 py-1.5 rounded border border-border bg-surface text-accent hover:opacity-80 transition-opacity"
               >
-                ↗ Open with system app
+                {t('editor.openWithSystemApp2')}
               </button>
             </div>
           )}
@@ -480,7 +481,7 @@ function PreviewFileEmbed({
               onClick={openExternally}
               className="text-[11px] px-2 py-1 rounded border border-border bg-surface text-foreground hover:opacity-80 transition-opacity"
             >
-              ↗ Open in Preview
+              {t('editor.openInPreview')}
             </button>
           </div>
         </div>
@@ -513,7 +514,7 @@ function ExternalImage({ src, alt }: { src: string; alt: string }) {
   if (failed) {
     return (
       <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground border border-border/40 rounded-md px-2 py-1 my-2">
-        <span className="opacity-60">⚠</span> Could not load image — make sure the URL points directly to an image, not a webpage.
+        <span className="opacity-60">⚠</span>{' '} {t('editor.couldNotLoadImageMake')}
       </span>
     )
   }
@@ -579,7 +580,7 @@ function LocalImage({ noteRef, absPath, alt, vaultPath, searchRoot }: { noteRef:
   if (notFound) {
     return (
       <div className="h-32 w-full max-w-full my-4 flex items-center justify-center text-sm text-muted-foreground border border-border/40 rounded-lg">
-        Image not found: {absPath.split('/').pop()}
+        {t('editor.imageNotFound', { name: absPath.split('/').pop() ?? '' })}
       </div>
     )
   }
@@ -623,9 +624,9 @@ function CopyButton({ getText }: { getText: () => string }) {
         setCopied(true)
         setTimeout(() => setCopied(false), 2000)
       }}
-      className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity text-[11px] px-2 py-0.5 rounded bg-surface border border-border text-muted-foreground hover:text-foreground"
+      className="absolute top-2 end-2 opacity-0 group-hover:opacity-100 transition-opacity text-[11px] px-2 py-0.5 rounded bg-surface border border-border text-muted-foreground hover:text-foreground"
     >
-      {copied ? 'Copied!' : 'Copy'}
+      {copied ? t('editor.copied') : t('editor.copy')}
     </button>
   )
 }
@@ -866,19 +867,19 @@ export function RichPreview({ content, noteId, searchQuery = '', searchMatchInde
           </div>
         )
       }
-      return <blockquote className="border-l-2 border-accent pl-4 my-4 text-muted-foreground italic">{children}</blockquote>
+      return <blockquote className="border-s-2 border-accent ps-4 my-4 text-muted-foreground italic">{children}</blockquote>
     },
 
     table:  ({ children }: any) => <div className="overflow-x-auto mb-4"><table className="w-full border-collapse text-sm">{children}</table></div>,
     thead:  ({ children }: any) => <thead className="border-b border-border">{children}</thead>,
     tbody:  ({ children }: any) => <tbody>{children}</tbody>,
     tr:     ({ children }: any) => <tr className="border-b border-border/50 hover:bg-surface/50 transition-colors">{children}</tr>,
-    th:     ({ children }: any) => <th className="px-3 py-2.5 text-left text-[12px] font-medium text-muted-foreground uppercase tracking-wide">{children}</th>,
+    th:     ({ children }: any) => <th className="px-3 py-2.5 text-start text-[12px] font-medium text-muted-foreground uppercase tracking-wide">{children}</th>,
     td:     ({ children }: any) => <td className="px-3 py-2.5 text-foreground text-[14px]">{children}</td>,
 
     ul: ({ children, className }: any) =>
       className === 'contains-task-list'
-        ? <ul className="mb-4 space-y-1 list-none pl-4">{children}</ul>
+        ? <ul className="mb-4 space-y-1 list-none ps-4">{children}</ul>
         : <ul className="list-disc list-inside mb-4 space-y-1 text-foreground">{children}</ul>,
 
     ol: ({ children }: any) => <ol className="list-decimal list-inside mb-4 space-y-1 text-foreground">{children}</ol>,

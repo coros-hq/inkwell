@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 // Customizable keyboard shortcuts. "mod" means Cmd on macOS / Ctrl on Windows &
 // Linux, matching the (e.metaKey || e.ctrlKey) convention used everywhere else
 // in this codebase. Only shortcuts bound to a printable key (letters, etc.) are
@@ -12,30 +13,30 @@ export interface ShortcutDef {
 }
 
 export const SHORTCUT_DEFS: ShortcutDef[] = [
-  { id: 'search', label: 'Search', description: 'Open the search overlay', defaultCombo: 'mod+k' },
-  { id: 'commandPalette', label: 'Command Palette', description: 'Search every shortcut and run it', defaultCombo: 'mod+shift+p' },
-  { id: 'toggleSidebar', label: 'Toggle Sidebar', description: 'Show or hide the sidebar', defaultCombo: 'mod+shift+b' },
-  { id: 'focusMode', label: 'Focus Mode', description: 'Hide everything except the open note', defaultCombo: 'mod+shift+d' },
-  { id: 'toggleEditorMode', label: 'Single / Split Mode', description: 'Switch the open note between Normal (single) and Markdown (split) mode', defaultCombo: 'mod+shift+e' },
-  { id: 'toggleViewMode', label: 'Reading View', description: 'Switch the open note between editing and a read-only rendered view', defaultCombo: 'mod+e' },
-  { id: 'focusFiles', label: 'Focus File Tree', description: 'Move keyboard focus to the folders & notes (arrows, Enter, F2 to rename, Esc to return to the editor)', defaultCombo: 'mod+0' },
-  { id: 'focusNotes', label: 'Focus Note List', description: 'Move keyboard focus to the notes of the open folder', defaultCombo: 'mod+9' },
-  { id: 'openFile', label: 'Open File', description: 'Open a standalone .md file into this vault', defaultCombo: 'mod+o' },
-  { id: 'toggleToolbar', label: 'Toggle Formatting Toolbar', description: 'Show or hide the floating formatting bar in the editor', defaultCombo: 'mod+shift+t' },
-  { id: 'findInNote', label: 'Find in Note', description: 'Search within the current note', defaultCombo: 'mod+f' },
+  { id: 'search', get label() { return t('shortcuts.search') }, get description() { return t('shortcuts.openTheSearchOverlay') }, defaultCombo: 'mod+k' },
+  { id: 'commandPalette', get label() { return t('shortcuts.commandPalette') }, get description() { return t('shortcuts.searchEveryShortcutAndRun') }, defaultCombo: 'mod+shift+p' },
+  { id: 'toggleSidebar', get label() { return t('shortcuts.toggleSidebar') }, get description() { return t('shortcuts.showOrHideTheSidebar') }, defaultCombo: 'mod+shift+b' },
+  { id: 'focusMode', get label() { return t('shortcuts.focusMode') }, get description() { return t('shortcuts.hideEverythingExceptTheOpen') }, defaultCombo: 'mod+shift+d' },
+  { id: 'toggleEditorMode', get label() { return t('shortcuts.singleSplitMode') }, get description() { return t('shortcuts.switchTheOpenNoteBetween') }, defaultCombo: 'mod+shift+e' },
+  { id: 'toggleViewMode', get label() { return t('shortcuts.readingView') }, get description() { return t('shortcuts.switchTheOpenNoteBetween2') }, defaultCombo: 'mod+e' },
+  { id: 'focusFiles', get label() { return t('shortcuts.focusFileTree') }, get description() { return t('shortcuts.moveKeyboardFocusToThe') }, defaultCombo: 'mod+0' },
+  { id: 'focusNotes', get label() { return t('shortcuts.focusNoteList') }, get description() { return t('shortcuts.moveKeyboardFocusToThe2') }, defaultCombo: 'mod+9' },
+  { id: 'openFile', get label() { return t('shortcuts.openFile') }, get description() { return t('shortcuts.openAStandaloneMdFile') }, defaultCombo: 'mod+o' },
+  { id: 'toggleToolbar', get label() { return t('shortcuts.toggleFormattingToolbar') }, get description() { return t('shortcuts.showOrHideTheFloating') }, defaultCombo: 'mod+shift+t' },
+  { id: 'findInNote', get label() { return t('shortcuts.findInNote') }, get description() { return t('shortcuts.searchWithinTheCurrentNote') }, defaultCombo: 'mod+f' },
   // Not "mod+n" — that combo is already claimed globally (even when the app is
   // unfocused) for the quick-note capture popup, see src-tauri/src/lib.rs.
-  { id: 'newNote', label: 'New Note', description: 'Create a note at the library root', defaultCombo: 'mod+shift+n' },
-  { id: 'templates', label: 'Templates', description: 'Insert a template, start a note from one, or save the open note as one', defaultCombo: 'mod+shift+m' },
-  { id: 'askCompanion', label: 'Ask the Companion', description: 'Open the little guide and ask where something is', defaultCombo: 'mod+/' },
-  { id: 'newFolder', label: 'New Folder', description: 'Create a folder inside the selected folder', defaultCombo: 'mod+shift+f' },
+  { id: 'newNote', get label() { return t('shortcuts.newNote') }, get description() { return t('shortcuts.createANoteAtThe') }, defaultCombo: 'mod+shift+n' },
+  { id: 'templates', get label() { return t('shortcuts.templates') }, get description() { return t('shortcuts.insertATemplateStartA') }, defaultCombo: 'mod+shift+m' },
+  { id: 'askCompanion', get label() { return t('shortcuts.askTheCompanion') }, get description() { return t('shortcuts.openTheLittleGuideAnd') }, defaultCombo: 'mod+/' },
+  { id: 'newFolder', get label() { return t('shortcuts.newFolder') }, get description() { return t('shortcuts.createAFolderInsideThe') }, defaultCombo: 'mod+shift+f' },
 ]
 
 // System-wide shortcuts — registered with the OS by the Rust side
 // (set_widget_shortcut in src-tauri/src/lib.rs), so they fire even while inkwell
 // is hidden. Kept apart from SHORTCUT_DEFS so the command palette doesn't list them.
 export const GLOBAL_SHORTCUT_DEFS: ShortcutDef[] = [
-  { id: 'quickWidget', label: 'Quick Widget', description: 'Show or hide the quick-actions widget, from anywhere', defaultCombo: 'mod+shift+space' },
+  { id: 'quickWidget', get label() { return t('shortcuts.quickWidget') }, get description() { return t('shortcuts.showOrHideTheQuick') }, defaultCombo: 'mod+shift+space' },
 ]
 
 export const DEFAULT_SHORTCUTS: Record<string, string> = Object.fromEntries(
@@ -95,6 +96,11 @@ export async function applyWidgetShortcut(combo: string): Promise<string | null>
     await invoke('set_widget_shortcut', { accelerator: comboToAccelerator(combo) })
     return null
   } catch (e) {
+    const [code, ...rest] = String(e).split(':')
+    const detail = rest.join(':')
+    if (code === 'shortcut-reserved') return t('shortcuts.error.reserved')
+    if (code === 'shortcut-invalid') return t('shortcuts.error.invalid', { detail })
+    if (code === 'shortcut-taken') return t('shortcuts.error.taken', { detail })
     return String(e)
   }
 }

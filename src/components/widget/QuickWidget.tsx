@@ -5,16 +5,17 @@ import { getCurrentWindow } from '@tauri-apps/api/window'
 import { CalendarPlus, Check, ChevronLeft, ExternalLink, Feather, ListPlus, PenLine, Pencil, type LucideIcon } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { localDay, sendWidgetAction, type WidgetAction } from '../../lib/widgetSync'
+import { t as tr } from '../../i18n'
 
 type Petal = 'note' | 'task' | 'draw' | 'event' | 'open'
 type Mode = 'menu' | 'task' | 'event'
 
 const PETALS: { id: Petal; label: string; key: string; Icon: LucideIcon }[] = [
-  { id: 'note', label: 'Quick note', key: 'N', Icon: PenLine },
-  { id: 'task', label: 'Add task', key: 'T', Icon: ListPlus },
-  { id: 'event', label: 'Add event', key: 'E', Icon: CalendarPlus },
-  { id: 'draw', label: 'New drawing', key: 'D', Icon: Pencil },
-  { id: 'open', label: 'Open inkwell', key: 'O', Icon: ExternalLink },
+  { id: 'note', get label() { return tr('widget.quickNote') }, key: 'N', Icon: PenLine },
+  { id: 'task', get label() { return tr('widget.addTask') }, key: 'T', Icon: ListPlus },
+  { id: 'event', get label() { return tr('widget.addEvent') }, key: 'E', Icon: CalendarPlus },
+  { id: 'draw', get label() { return tr('widget.newDrawing') }, key: 'D', Icon: Pencil },
+  { id: 'open', get label() { return tr('widget.openInkwell') }, key: 'O', Icon: ExternalLink },
 ]
 
 // Pie geometry (viewBox units = px): a donut of equal wedges, the first centred at 12 o'clock.
@@ -162,7 +163,7 @@ export function QuickWidget() {
       {mode === 'menu' ? (
         <>
           {/* The pie: one wedge per action */}
-          <svg viewBox="0 0 300 300" className="absolute h-[300px] w-[300px]" role="menu" aria-label="Quick actions">
+          <svg viewBox="0 0 300 300" className="absolute h-[300px] w-[300px]" role="menu" aria-label={tr('widget.quickActions')}>
             {PETALS.map(({ id, label }, i) => {
               const active = hover === id
               const mid = (-90 + SLICE * i) * (Math.PI / 180)
@@ -251,7 +252,7 @@ export function QuickWidget() {
             ) : (
               <>
                 <Feather className="h-6 w-6 text-accent" strokeWidth={1.5} />
-                <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">Capture</span>
+                <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">{tr('widget.capture')}</span>
               </>
             )}
           </div>
@@ -274,21 +275,21 @@ export function QuickWidget() {
             <button
               type="button"
               onClick={reset}
-              aria-label="Back"
-              className="-ml-1 flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
+              aria-label={tr('widget.back')}
+              className="-ms-1 flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent/15 text-accent">
               {mode === 'task' ? <ListPlus className="h-3.5 w-3.5" /> : <CalendarPlus className="h-3.5 w-3.5" />}
             </span>
-            <span className="text-[13px] font-semibold tracking-tight">{mode === 'task' ? 'New task' : 'New event'}</span>
+            <span className="text-[13px] font-semibold tracking-tight">{mode === 'task' ? tr('widget.newTask') : tr('widget.newEvent')}</span>
           </div>
           <input
             ref={titleRef}
             value={title}
             onChange={e => setTitle(e.target.value)}
-            placeholder={mode === 'task' ? 'What needs doing?' : 'Event title'}
+            placeholder={mode === 'task' ? tr('widget.whatNeedsDoing') : tr('widget.eventTitle')}
             className={cn(FIELD, 'text-sm')}
           />
           {mode === 'task' ? (
@@ -310,12 +311,12 @@ export function QuickWidget() {
           ) : (
             <div className="flex gap-1.5">
               <input type="date" value={date} onChange={e => setDate(e.target.value)} className={cn(FIELD, 'min-w-0 flex-1 text-[11px]')} />
-              <input type="time" value={time} onChange={e => setTime(e.target.value)} aria-label="Start time (optional)" className={cn(FIELD, 'w-[88px] text-[11px]')} />
+              <input type="time" value={time} onChange={e => setTime(e.target.value)} aria-label={tr('widget.startTimeOptional')} className={cn(FIELD, 'w-[88px] text-[11px]')} />
             </div>
           )}
           <div className="flex items-center justify-between gap-2">
             <span className={cn('truncate text-[10px]', error ? 'text-red-400' : 'text-tertiary')}>
-              {error ?? (mode === 'task' ? 'First column of your board' : 'No time = all-day')}
+              {error ?? (mode === 'task' ? tr('widget.firstColumnOfYourBoard') : tr('widget.noTimeAllDay'))}
             </span>
             <button
               type="submit"
@@ -328,10 +329,10 @@ export function QuickWidget() {
               )}
             >
               {done && <Check className="h-3.5 w-3.5" />}
-              {done ? 'Added' : busy ? 'Adding…' : 'Add'}
+              {done ? tr('widget.added') : busy ? tr('widget.adding') : tr('widget.add')}
             </button>
           </div>
-          <div className="-mb-1 text-center text-[9px] text-tertiary">↵ to add · Esc to go back</div>
+          <div className="-mb-1 text-center text-[9px] text-tertiary">{tr('widget.toAddEscToGo')}</div>
         </form>
       )}
     </div>

@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { Code2 } from 'lucide-react'
 import { ContextMenu } from '../shared/ContextMenu'
 import { cn } from '../../lib/utils'
+import { t as tr } from '../../i18n'
+import { formatNumber } from '../../i18n/format'
 
 // ─── Chart code-block support ────────────────────────────────────────────────
 // ```chart fenced blocks hold a small Chart.js-shaped JSON spec:
@@ -133,7 +135,7 @@ function niceMax(max: number): { max: number; step: number } {
 }
 
 function formatTick(n: number): string {
-  return Math.abs(n) >= 1000 ? n.toLocaleString() : String(Math.round(n * 100) / 100)
+  return Math.abs(n) >= 1000 ? formatNumber(n) : formatNumber(Math.round(n * 100) / 100)
 }
 
 /** Rounded-top, square-bottom bar path (6px radius, grows from the baseline). */
@@ -190,10 +192,10 @@ function DataTable({ spec }: { spec: ChartSpec }) {
       <table className="w-full border-collapse text-[13px]">
         <thead>
           <tr className="border-b border-border">
-            <th className="px-2 py-1.5 text-left text-[11px] font-medium text-muted-foreground uppercase tracking-wide"></th>
+            <th className="px-2 py-1.5 text-start text-[11px] font-medium text-muted-foreground uppercase tracking-wide"></th>
             {spec.datasets.map((d, i) => (
-              <th key={i} className="px-2 py-1.5 text-left text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
-                {d.label ?? `Series ${i + 1}`}
+              <th key={i} className="px-2 py-1.5 text-start text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+                {d.label ?? tr('editor.series2', { value: i + 1 })}
               </th>
             ))}
           </tr>
@@ -240,7 +242,7 @@ function CartesianChart({ spec }: { spec: ChartSpec }) {
 
   return (
     <div className="relative not-prose">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block" role="img" aria-label={spec.title ?? `${spec.type} chart`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block" role="img" aria-label={spec.title ?? tr('editor.chart', { type: spec.type })}>
         <ChartDefs ids={datasets.map((_, di) => SERIES_COLORS[di])} />
         {/* gridlines */}
         {ticks.map((t, i) => (
@@ -345,7 +347,7 @@ function PieChart({ spec, donut }: { spec: ChartSpec; donut: boolean }) {
 
   return (
     <div className="relative not-prose flex flex-col items-center">
-      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img" aria-label={spec.title ?? 'pie chart'}>
+      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img" aria-label={spec.title ?? tr('editor.pieChart')}>
         <ChartDefs ids={slices.map(s => s.color)} />
         {slices.map((s, i) => {
           const [x1, y1] = arcPoint(s.start, r)
@@ -407,10 +409,10 @@ function EditSourceMenu({ onEditAsText, onEditWithDialog, className }: EditMenuP
           const r = e.currentTarget.getBoundingClientRect()
           setMenuAnchor({ x: r.left, y: r.bottom + 4 })
         }}
-        title="Edit chart source"
+        title={tr('editor.editChartSource')}
         className={className}
       >
-        <Code2 className="w-3 h-3" /> Edit source
+        <Code2 className="w-3 h-3" />{' '} {tr('editor.editSource')}
       </button>
       {menuAnchor && (
         <ContextMenu
@@ -418,8 +420,8 @@ function EditSourceMenu({ onEditAsText, onEditWithDialog, className }: EditMenuP
           y={menuAnchor.y}
           onClose={() => setMenuAnchor(null)}
           items={[
-            ...(onEditWithDialog ? [{ label: 'Edit with chart builder', onClick: onEditWithDialog }] : []),
-            ...(onEditAsText ? [{ label: 'Edit as Markdown', onClick: onEditAsText }] : []),
+            ...(onEditWithDialog ? [{ label: tr('editor.editWithChartBuilder'), onClick: onEditWithDialog }] : []),
+            ...(onEditAsText ? [{ label: tr('editor.editAsMarkdown'), onClick: onEditAsText }] : []),
           ]}
         />
       )}
@@ -450,18 +452,18 @@ export function MarkdownChart({ spec: raw, onEditAsText, onEditWithDialog, bare 
     try {
       return { spec: parseSpec(raw), error: null as string | null }
     } catch (e) {
-      return { spec: null, error: e instanceof Error ? e.message : 'Invalid chart spec' }
+      return { spec: null, error: e instanceof Error ? e.message : tr('editor.invalidChartSpec') }
     }
   }, [raw])
 
   if (parsed.error || !parsed.spec) {
     return (
       <div className={cn('group relative not-prose text-[13px] text-destructive border border-destructive/30 bg-destructive/5 rounded-lg px-3 py-2', !bare && 'my-3')}>
-        Chart error: {parsed.error}
+        {tr('editor.chartError', { error: parsed.error ?? '' })}
         <EditSourceMenu
           onEditAsText={onEditAsText}
           onEditWithDialog={onEditWithDialog}
-          className="absolute top-1.5 right-1.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity text-[11px] px-2 py-1 rounded-md bg-panel border border-border text-muted-foreground hover:text-foreground"
+          className="absolute top-1.5 end-1.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity text-[11px] px-2 py-1 rounded-md bg-panel border border-border text-muted-foreground hover:text-foreground"
         />
       </div>
     )
@@ -471,14 +473,14 @@ export function MarkdownChart({ spec: raw, onEditAsText, onEditWithDialog, bare 
   const isPie = spec.type === 'pie' || spec.type === 'donut'
   const legendItems = isPie
     ? spec.labels.map((label, i) => ({ label, color: SERIES_COLORS[i % MAX_SERIES] }))
-    : spec.datasets.map((d, i) => ({ label: d.label ?? `Series ${i + 1}`, color: SERIES_COLORS[i % MAX_SERIES] }))
+    : spec.datasets.map((d, i) => ({ label: d.label ?? tr('editor.series2', { value: i + 1 }), color: SERIES_COLORS[i % MAX_SERIES] }))
 
   return (
     <div className={cn('group relative not-prose border border-border/50 rounded-lg p-4 bg-surface/30', !bare && 'my-4')}>
       <EditSourceMenu
         onEditAsText={onEditAsText}
         onEditWithDialog={onEditWithDialog}
-        className="absolute top-2 right-2 z-10 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity text-[11px] px-2 py-1 rounded-md bg-panel border border-border text-muted-foreground hover:text-foreground"
+        className="absolute top-2 end-2 z-10 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity text-[11px] px-2 py-1 rounded-md bg-panel border border-border text-muted-foreground hover:text-foreground"
       />
       {spec.title && <div className="text-[13px] font-medium text-foreground mb-3 text-center">{spec.title}</div>}
       {isPie
@@ -490,7 +492,7 @@ export function MarkdownChart({ spec: raw, onEditAsText, onEditWithDialog, bare 
           onClick={() => setShowTable(v => !v)}
           className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
         >
-          {showTable ? 'Hide data table' : 'Show data table'}
+          {showTable ? tr('editor.hideDataTable') : tr('editor.showDataTable')}
         </button>
       </div>
       {showTable && <DataTable spec={spec} />}

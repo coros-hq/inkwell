@@ -8,6 +8,7 @@ import { cn } from '../../lib/utils'
 import { pickAndCopyAttachments, makeAttachmentMarkdown } from '../../lib/attachments'
 import { insertAtCursor, applyFormatAction, applyColorFormat, applyBulletColorFormat, FORMAT_TOOLBAR_ITEMS, type FormatAction, type ColorKind } from '../../lib/editorFormatting'
 import { PALETTE } from '../../lib/palette'
+import { t } from '../../i18n'
 
 type PopoverPos = { left?: number; right?: number; top?: number; bottom?: number; transform: string }
 
@@ -88,10 +89,10 @@ function ColorMenu({ title, icon: Icon, current, onPick, resetLabel, tint, posit
 }
 
 const POSITION_OPTIONS: { value: ToolbarPosition; label: string; icon: typeof PanelBottom }[] = [
-  { value: 'top', label: 'Top', icon: PanelTop },
-  { value: 'bottom', label: 'Bottom', icon: PanelBottom },
-  { value: 'left', label: 'Left', icon: PanelLeft },
-  { value: 'right', label: 'Right', icon: PanelRight },
+  { value: 'top', get label() { return t('editor.top') }, icon: PanelTop },
+  { value: 'bottom', get label() { return t('editor.bottom') }, icon: PanelBottom },
+  { value: 'left', get label() { return t('editor.left') }, icon: PanelLeft },
+  { value: 'right', get label() { return t('editor.right') }, icon: PanelRight },
 ]
 
 /** The toolbar's own menu: move it to another edge, or hide it. */
@@ -107,7 +108,7 @@ function ToolbarOptions({ position, vertical }: { position: ToolbarPosition; ver
     <>
       <button
         ref={btnRef}
-        title="Toolbar options"
+        title={t('editor.toolbarOptions')}
         onMouseDown={e => { e.preventDefault(); setPos(p => p ? null : popoverPos(btnRef.current!, position)) }}
         className="text-muted-foreground hover:text-accent w-7 h-7 rounded-full hover:bg-active transition-colors flex items-center justify-center"
       >
@@ -121,7 +122,7 @@ function ToolbarOptions({ position, vertical }: { position: ToolbarPosition; ver
             className="fixed z-50 bg-card border border-border rounded-xl shadow-lg shadow-black/10 p-1.5 w-[188px]"
             onMouseDown={e => e.preventDefault()}
           >
-            <p className="px-1.5 pt-0.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-tertiary">Position</p>
+            <p className="px-1.5 pt-0.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-tertiary">{t('editor.position')}</p>
             <div className="grid grid-cols-4 gap-1">
               {POSITION_OPTIONS.map(o => (
                 <button
@@ -143,7 +144,7 @@ function ToolbarOptions({ position, vertical }: { position: ToolbarPosition; ver
               className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-active"
             >
               <EyeOff className="w-3.5 h-3.5" />
-              <span className="flex-1 text-left">Hide toolbar</span>
+              <span className="flex-1 text-start">{t('editor.hideToolbar')}</span>
               {toggleCombo && <span className="text-[10px] text-tertiary font-mono">{formatCombo(toggleCombo)}</span>}
             </button>
           </div>
@@ -188,10 +189,10 @@ export function EditorToolbar() {
   const handleImageUrl = () => {
     const targetView = viewRef.current
     openPrompt({
-      title: 'Insert Image from URL',
-      description: 'Paste any image URL. It must point directly to an image, not a webpage.',
+      title: t('editor.insertImageFromUrl'),
+      description: t('editor.pasteAnyImageUrlIt'),
       placeholder: 'https://example.com/photo.jpg',
-      confirmLabel: 'Insert',
+      confirmLabel: t('editor.insert'),
       onConfirm: (url) => {
         const view = targetView
         if (!view || view !== viewRef.current || !url.trim()) return
@@ -253,14 +254,14 @@ export function EditorToolbar() {
 
       <div className={sep} />
 
-      <ColorMenu title="Highlight text" icon={Highlighter} current={lastColor.highlight} tint onPick={n => handleColor('highlight', n)} resetLabel="Remove highlight" position={toolbarPosition} />
-      <ColorMenu title="Text color" icon={Baseline} current={lastColor.text} tint onPick={n => handleColor('text', n)} resetLabel="Default color" position={toolbarPosition} />
-      <ColorMenu title="Bullet color (selected list items)" icon={List} onPick={n => { const v = viewRef.current; if (v) applyBulletColorFormat(v, n) }} resetLabel="Default bullet color" position={toolbarPosition} />
+      <ColorMenu title={t('editor.highlightText')} icon={Highlighter} current={lastColor.highlight} tint onPick={n => handleColor('highlight', n)} resetLabel={t('editor.removeHighlight')} position={toolbarPosition} />
+      <ColorMenu title={t('editor.textColor')} icon={Baseline} current={lastColor.text} tint onPick={n => handleColor('text', n)} resetLabel={t('editor.defaultColor')} position={toolbarPosition} />
+      <ColorMenu title={t('editor.bulletColorSelectedListItems')} icon={List} onPick={n => { const v = viewRef.current; if (v) applyBulletColorFormat(v, n) }} resetLabel={t('editor.defaultBulletColor')} position={toolbarPosition} />
 
       <div className={sep} />
 
       <button
-        title="Insert board or task"
+        title={t('editor.insertBoardOrTask')}
         onMouseDown={e => { e.preventDefault(); const v = viewRef.current; if (v) openBoardRefDialog(v.state.selection.main.head) }}
         className="text-muted-foreground hover:text-accent w-7 h-7 rounded-full hover:bg-active transition-colors flex items-center justify-center"
       >
@@ -268,7 +269,7 @@ export function EditorToolbar() {
       </button>
 
       <button
-        title="Insert image from URL"
+        title={t('editor.insertImageFromUrl2')}
         onMouseDown={e => { e.preventDefault(); handleImageUrl() }}
         className="text-muted-foreground hover:text-accent w-7 h-7 rounded-full hover:bg-active transition-colors flex items-center justify-center"
       >
@@ -277,7 +278,7 @@ export function EditorToolbar() {
 
       {isTauri && (
         <button
-          title="Upload image from computer"
+          title={t('editor.uploadImageFromComputer')}
           onMouseDown={e => { e.preventDefault(); void handleAttachmentUpload() }}
           className="text-muted-foreground hover:text-accent w-7 h-7 rounded-full hover:bg-active transition-colors flex items-center justify-center"
         >
@@ -289,7 +290,7 @@ export function EditorToolbar() {
         <>
           <div className={sep} />
           <button
-            title="Attach file or document (PDF, Word, etc.)"
+            title={t('editor.attachFileOrDocumentPdf')}
             onMouseDown={e => { e.preventDefault(); void handleAttachmentUpload() }}
             className="text-muted-foreground hover:text-accent w-7 h-7 rounded-full hover:bg-active transition-colors flex items-center justify-center"
           >

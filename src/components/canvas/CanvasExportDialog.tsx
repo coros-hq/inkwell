@@ -6,6 +6,7 @@ import {
   buildSvg, exportBox, pngSize, renderPng, safeFileName, saveExport, EXPORT_BG,
   type ExportBackground, type ExportFormat, type ExportOptions, type PaintFn,
 } from './canvasExport'
+import { t } from '../../i18n'
 
 interface Props {
   title: string
@@ -78,7 +79,7 @@ export function CanvasExportDialog({ title, shapes, selected, appIsDark, initial
     ? format === 'png'
       ? (() => { const p = pngSize(box, scale); return `${p.w} × ${p.h} px${p.scale < scale ? ' (scaled down to fit)' : ''}` })()
       : `${box.w} × ${box.h}`
-    : 'Nothing to export'
+    : t('canvas.nothingToExport')
 
   useEffect(() => { setStatus(null) }, [format, background, scale, sketchy, scope])
 
@@ -99,7 +100,7 @@ export function CanvasExportDialog({ title, shapes, selected, appIsDark, initial
       if (ok) onClose()
     } catch (e) {
       console.error(e)
-      setStatus('Export failed.')
+      setStatus(t('canvas.exportFailed'))
     } finally {
       setBusy(false)
     }
@@ -117,42 +118,42 @@ export function CanvasExportDialog({ title, shapes, selected, appIsDark, initial
           className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-lg bg-panel border border-border rounded-lg shadow-lg p-5 focus:outline-none"
           onOpenAutoFocus={e => e.preventDefault()}
         >
-          <Dialog.Title className="text-sm font-semibold text-foreground mb-1">Export drawing</Dialog.Title>
+          <Dialog.Title className="text-sm font-semibold text-foreground mb-1">{t('canvas.exportDrawing')}</Dialog.Title>
           <Dialog.Description className="text-xs text-muted-foreground mb-4">
-            Save “{title}” as a vector SVG or a PNG image.
+            {t('canvas.saveAsImage', { title })}
           </Dialog.Description>
 
           <div className="h-52 rounded-md border border-border overflow-hidden flex items-center justify-center mb-4" style={checker}>
             {previewUrl
-              ? <img src={previewUrl} alt="Export preview" className="max-w-full max-h-full object-contain" draggable={false} />
-              : <span className="text-xs text-muted-foreground">This drawing is empty.</span>}
+              ? <img src={previewUrl} alt={t('canvas.exportPreview')} className="max-w-full max-h-full object-contain" draggable={false} />
+              : <span className="text-xs text-muted-foreground">{t('canvas.thisDrawingIsEmpty')}</span>}
           </div>
 
           <div className="flex flex-col gap-3 mb-4">
-            <Row label="Format">
+            <Row label={t('canvas.format')}>
               <Segmented value={format} onChange={setFormat} options={[{ value: 'png', label: 'PNG' }, { value: 'svg', label: 'SVG' }]} />
             </Row>
-            <Row label="Background">
+            <Row label={t('canvas.background')}>
               <Segmented
                 value={background} onChange={setBackground}
-                options={[{ value: 'transparent', label: 'Transparent' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]}
+                options={[{ value: 'transparent', label: t('canvas.transparent') }, { value: 'light', label: t('canvas.light') }, { value: 'dark', label: t('canvas.dark') }]}
               />
             </Row>
             {format === 'png' && (
-              <Row label="Scale">
+              <Row label={t('canvas.scale')}>
                 <Segmented value={scale} onChange={setScale} options={[1, 2, 3, 4].map(n => ({ value: n, label: `${n}×` }))} />
               </Row>
             )}
             {selected.length > 0 && (
-              <Row label="Include">
+              <Row label={t('canvas.include')}>
                 <Segmented
                   value={scope} onChange={setScope}
-                  options={[{ value: 'selection', label: `Selection (${selected.length})` }, { value: 'all', label: 'Whole drawing' }]}
+                  options={[{ value: 'selection', label: t('canvas.selection', { count: selected.length }) }, { value: 'all', label: t('canvas.wholeDrawing') }]}
                 />
               </Row>
             )}
-            <Row label="Hand-drawn style">
-              <Segmented value={sketchy ? 'on' : 'off'} onChange={v => setSketchy(v === 'on')} options={[{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }]} />
+            <Row label={t('canvas.handDrawnStyle')}>
+              <Segmented value={sketchy ? 'on' : 'off'} onChange={v => setSketchy(v === 'on')} options={[{ value: 'on', label: t('canvas.on') }, { value: 'off', label: t('canvas.off') }]} />
             </Row>
           </div>
 
@@ -160,7 +161,7 @@ export function CanvasExportDialog({ title, shapes, selected, appIsDark, initial
             <span className="text-[11px] text-muted-foreground">{status ?? dims}</span>
             <div className="flex gap-2">
               <Dialog.Close asChild>
-                <button type="button" className="px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">Cancel</button>
+                <button type="button" className="px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">{t('canvas.cancel')}</button>
               </Dialog.Close>
               <button
                 type="button"
@@ -168,7 +169,7 @@ export function CanvasExportDialog({ title, shapes, selected, appIsDark, initial
                 onClick={doExport}
                 className="px-3 py-1.5 text-xs font-medium rounded-md bg-accent text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
               >
-                {busy ? 'Exporting…' : `Export ${format.toUpperCase()}`}
+                {busy ? t('canvas.exporting') : t('canvas.export', { format: format.toUpperCase() })}
               </button>
             </div>
           </div>

@@ -1,5 +1,6 @@
 import type { Brainstorm } from '../types'
 import { exportXmind, importXmind } from './xmind'
+import { t } from '../i18n'
 
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
@@ -38,7 +39,7 @@ export async function pickXmindFile(): Promise<Brainstorm[] | null> {
     const path = await open({
       directory: false,
       multiple: false,
-      title: 'Import XMind file',
+      title: t('brainstormFiles.importXmindFile'),
       filters: [{ name: 'XMind', extensions: ['xmind'] }],
     })
     if (typeof path !== 'string') return null

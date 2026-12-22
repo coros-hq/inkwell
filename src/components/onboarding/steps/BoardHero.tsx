@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { SPRING } from '../presets'
+import { t } from '../../../i18n'
 
 type ColId = 'todo' | 'doing' | 'done'
 type Cols = Record<ColId, string[]>
 
-const TITLES: Record<ColId, string> = { todo: 'To do', doing: 'Doing', done: 'Done' }
+const TITLES: Record<ColId, string> = { get todo() { return t('onboarding.toDo') }, doing: 'Doing', done: 'Done' }
 const ORDER: ColId[] = ['todo', 'doing', 'done']
 const CARD_H = 50
 const START: Cols = { todo: ['a', 'b'], doing: ['c'], done: ['d', 'e'] }
@@ -137,7 +138,7 @@ export function BoardHero() {
       {overlay && (
         <motion.div
           key="drag"
-          className="pointer-events-none absolute left-0 top-0 z-10 rounded-xl border border-accent/60 bg-background p-2.5"
+          className="pointer-events-none absolute start-0 top-0 z-10 rounded-xl border border-accent/60 bg-background p-2.5"
           style={{ width: overlay.w, height: overlay.h }}
           initial={{ x: overlay.x, y: overlay.y, scale: 1, rotate: 0, boxShadow: '0 1px 2px rgba(0,0,0,0.1)' }}
           animate={{
