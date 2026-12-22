@@ -47,6 +47,7 @@ import {
 } from '../../lib/calendar'
 import type { CalendarEvent } from '../../types'
 import { t as tr } from '../../i18n'
+import { formatTime, formatDate } from '../../i18n/format'
 
 // Personal weekly planner. Hours run down the left; a card with a start time sits
 // in the hour grid at its time (drag to move, drag its top/bottom edge to change
@@ -321,7 +322,7 @@ export function CalendarView() {
           <CalendarDays className="w-4 h-4 text-muted-foreground" />
           <h1 className="text-[15px] font-semibold text-foreground">{formatWeekRange(weekStart)}</h1>
           {weekEvents.length > 0 && (
-            <span className="text-[12px] text-tertiary">{doneCount}/{weekEvents.length} done</span>
+            <span className="text-[12px] text-tertiary">{tr('common.doneOfTotal', { done: doneCount, total: weekEvents.length })}</span>
           )}
           <div className="ml-auto flex items-center gap-1">
             {macCalendarSupported && <MacSyncButton />}
@@ -492,7 +493,7 @@ function MacSyncButton() {
     : !enabled
       ? tr('calendar.syncWithMacosCalendar')
       : lastSync
-        ? `Synced ${new Date(lastSync).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}${summary ? `\n${summary}` : ''}\nClick to sync again`
+        ? [tr('calendar.syncedAt', { time: formatTime(lastSync) }), summary, tr('calendar.clickToSyncAgain')].filter(Boolean).join('\n')
         : tr('calendar.syncWithMacosCalendar')
 
   return (
@@ -516,7 +517,7 @@ function DayHeader({ date, isToday, onAdd }: { date: Date; isToday: boolean; onA
   return (
     <div className="px-3 pt-3 pb-2 flex items-center gap-1.5 border-l border-border">
       <span className="uppercase text-[10.5px] font-semibold tracking-wider text-tertiary">
-        {date.toLocaleDateString(undefined, { weekday: 'short' })}
+        {formatDate(date, { weekday: 'short' })}
       </span>
       <span
         className={cn(

@@ -1,6 +1,7 @@
 import type { Attachment } from '../types'
 import { runUploads } from './uploads'
 import { t } from '../i18n'
+import { formatBytes } from '../i18n/format'
 
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
@@ -18,11 +19,7 @@ function detectType(ext: string): Attachment['type'] {
 
 // ─── Size formatter ───────────────────────────────────────────────────────────
 
-export function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
+export { formatBytes as formatFileSize }
 
 // ─── Markdown embed snippet ───────────────────────────────────────────────────
 

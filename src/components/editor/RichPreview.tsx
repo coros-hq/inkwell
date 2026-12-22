@@ -129,11 +129,11 @@ function VideoEmbedPlayer({ embed }: { embed: VideoEmbed }) {
             </div>
           ) : (
             <div style={{ padding: '24px', background: '#111', textAlign: 'center', color: '#888' }}>
-              ▶ {label} video
+              ▶ {t('editor.video', { label })}
             </div>
           )}
           <div style={{ padding: '8px 12px', fontSize: '12px', color: 'hsl(var(--muted-foreground))', background: 'hsl(var(--surface))' }}>
-            ▶ Watch on {label} ↗
+            ▶ {t('editor.watchOn', { label })} ↗
           </div>
         </a>
       </div>
@@ -453,7 +453,7 @@ function PreviewFileEmbed({
                         <span className="text-2xl">📄</span>
                         <a href={pdfUrl} download={displayName}
                            className="text-sm text-accent underline underline-offset-2 hover:opacity-80">
-                          ⬇ Download {displayName}
+                          ⬇ {t('editor.downloadNamed', { name: displayName })}
                         </a>
                       </div>
                     : <iframe src={pdfUrl} className="w-full block border-none" style={{ height: 560 }} title={displayName} />
@@ -580,7 +580,7 @@ function LocalImage({ noteRef, absPath, alt, vaultPath, searchRoot }: { noteRef:
   if (notFound) {
     return (
       <div className="h-32 w-full max-w-full my-4 flex items-center justify-center text-sm text-muted-foreground border border-border/40 rounded-lg">
-        Image not found: {absPath.split('/').pop()}
+        {t('editor.imageNotFound', { name: absPath.split('/').pop() ?? '' })}
       </div>
     )
   }

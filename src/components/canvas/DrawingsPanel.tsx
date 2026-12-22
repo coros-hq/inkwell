@@ -8,6 +8,7 @@ import { ContextMenu, type ContextMenuItem } from '../shared/ContextMenu'
 import { TagPopover } from '../shared/TagPicker'
 import { cn } from '../../lib/utils'
 import { t as tr } from '../../i18n'
+import { formatTime, formatDate as formatIntlDate, compareText } from '../../i18n/format'
 
 interface Props {
   /** Called after the drawing has been made active; the parent opens the export dialog once it is loaded. */
@@ -31,8 +32,8 @@ function formatDate(ts: number): string {
   const d = new Date(ts)
   const today = new Date()
   return d.toDateString() === today.toDateString()
-    ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-    : d.toLocaleDateString([], { month: 'short', day: 'numeric' })
+    ? formatTime(d)
+    : formatIntlDate(d, { month: 'short', day: 'numeric' })
 }
 
 type Menu =
@@ -79,7 +80,7 @@ export function DrawingsPanel({ onExport, onTabs, onHide }: Props) {
     }
     // Unfiled first, then folders by name.
     return [...map.entries()].sort(([a], [b]) =>
-      a === UNFILED ? -1 : b === UNFILED ? 1 : folderName(a).localeCompare(folderName(b)))
+      a === UNFILED ? -1 : b === UNFILED ? 1 : compareText(folderName(a), folderName(b)))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtered, flatFolders])
 

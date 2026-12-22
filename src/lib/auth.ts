@@ -5,11 +5,10 @@
  */
 import type { Session, User } from '@supabase/supabase-js'
 import { supabase, isSupabaseConfigured } from './supabase'
+import { t } from '../i18n'
 
 export type { Session, User }
 
-const NOT_CONFIGURED =
-  'Team features are not available in this build (missing Supabase configuration).'
 
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
@@ -20,7 +19,7 @@ const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 export const AUTH_CALLBACK_PREFIX = 'inkwell://auth/callback'
 
 export async function signUp(email: string, password: string): Promise<User | null> {
-  if (!isSupabaseConfigured) throw new Error(NOT_CONFIGURED)
+  if (!isSupabaseConfigured) throw new Error(t('auth.notConfigured'))
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -46,7 +45,7 @@ export async function completeAuthCallback(link: string): Promise<void> {
 }
 
 export async function signIn(email: string, password: string): Promise<User | null> {
-  if (!isSupabaseConfigured) throw new Error(NOT_CONFIGURED)
+  if (!isSupabaseConfigured) throw new Error(t('auth.notConfigured'))
   const { data, error } = await supabase.auth.signInWithPassword({ email, password })
   if (error) throw new Error(error.message)
   return data.user

@@ -80,7 +80,7 @@ export function TagPicker({ isOn, onToggle, autoFocus = true }: PickerProps) {
               )}
             >
               <Plus className="w-3 h-3 text-accent shrink-0" />
-              <span className="truncate text-left">Create “{q}”</span>
+              <span className="truncate text-left">{tr('common.createNamed', { name: q })}</span>
             </button>
           ) : (
             <button

@@ -105,7 +105,7 @@ export function NoteWorkspace() {
       {switcher && <div className="h-9 shrink-0 flex items-stretch gap-1 px-1 border-b border-border" role="group" aria-label={t('layout.switchNotePane')}>
         {needsSpacer && <div className="w-20 shrink-0" data-tauri-drag-region />}
         {notePanes.map((p, i) => <button key={p.id} className={cn('px-3 text-xs border-r border-border text-foreground', activeNotePaneId === p.id ? 'bg-active' : 'text-muted-foreground hover:bg-surface')}
-          aria-pressed={activeNotePaneId === p.id} onClick={() => activate(p.id)}>Pane {i + 1}</button>)}
+          aria-pressed={activeNotePaneId === p.id} onClick={() => activate(p.id)}>{t('layout.pane', { n: i + 1 })}</button>)}
       </div>}
       <div className="flex flex-1 min-h-0 min-w-0">
         {notePanes.map((pane, index) => <div key={pane.id} className="contents">

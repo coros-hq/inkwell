@@ -49,7 +49,7 @@ export function confirmDeleteNotes(notes: { id: string; title: string }[]) {
     useAppStore.getState().openConfirm({
       title: t('deleteActions.deleteNote'),
       description: nested > 0
-        ? `Delete "${notes[0].title}" and the ${nested === 1 ? '1 note' : `${nested} notes`} nested under it? This cannot be undone.`
+        ? t('deleteActions.deleteWithNested', { title: notes[0].title, count: nested })
         : t('deleteActions.areYouSureYouWant', { title: notes[0].title }),
       confirmLabel: t('deleteActions.delete'),
       destructive: true,
@@ -61,7 +61,7 @@ export function confirmDeleteNotes(notes: { id: string; title: string }[]) {
   useAppStore.getState().openConfirm({
     title: t('deleteActions.deleteNotes', { count: notes.length }),
     description: nested > 0
-      ? `Delete ${notes.length} notes and the ${nested === 1 ? '1 note' : `${nested} notes`} nested under them? This cannot be undone.`
+      ? t('deleteActions.deleteManyWithNested', { count: notes.length, nested })
       : t('deleteActions.areYouSureYouWant2', { count: notes.length }),
     confirmLabel: t('deleteActions.delete'),
     destructive: true,
@@ -76,12 +76,11 @@ export function confirmDeleteSelectedNotes() {
 }
 
 export function confirmDeleteFolder(folderId: string, folderName: string, noteCount: number) {
-  const noteLabel = noteCount === 1 ? '1 note' : `${noteCount} notes`
   useAppStore.getState().openConfirm({
     title: t('deleteActions.deleteFolder'),
     description:
       noteCount > 0
-        ? t('deleteActions.deleteAndAllInsideIt', { folderName, noteLabel })
+        ? t('deleteActions.deleteAndAllInsideIt', { folderName, count: noteCount })
         : t('deleteActions.areYouSureYouWant3', { folderName }),
     confirmLabel: t('deleteActions.delete'),
     destructive: true,

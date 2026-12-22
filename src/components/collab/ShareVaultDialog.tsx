@@ -149,7 +149,7 @@ export function ShareVaultDialog({ open, onClose }: Props) {
           )}
         >
           <div className="flex items-center justify-between mb-1">
-            <Dialog.Title className="text-sm font-semibold text-foreground">Share “{vaultName}”</Dialog.Title>
+            <Dialog.Title className="text-sm font-semibold text-foreground">{tr('collab.shareNamed', { name: vaultName })}</Dialog.Title>
             <Dialog.Close asChild>
               <button className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface transition-colors">
                 <X className="w-3.5 h-3.5" />
@@ -168,7 +168,7 @@ export function ShareVaultDialog({ open, onClose }: Props) {
                   <select value={teamId} onChange={e => setTeamId(e.target.value)} className={cn(inputCls, 'w-full appearance-none pr-7 cursor-pointer')}>
                     <option value="">{tr('collab.onlyPeopleIInvite')}</option>
                     {teams.map(t => (
-                      <option key={t.id} value={t.id}>Everyone in {t.name} (can edit)</option>
+                      <option key={t.id} value={t.id}>{tr('collab.everyoneInTeam', { name: t.name })}</option>
                     ))}
                   </select>
                   <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
@@ -181,7 +181,7 @@ export function ShareVaultDialog({ open, onClose }: Props) {
           ) : (
             <>
               <Dialog.Description className="text-xs text-muted-foreground mb-4">
-                You {isOwner ? tr('collab.ownThisVault') : sharedVault.role === 'editor' ? tr('collab.canEditThisVault') : tr('collab.canViewThisVault')}
+                {isOwner ? tr('collab.ownThisVault') : sharedVault.role === 'editor' ? tr('collab.canEditThisVault') : tr('collab.canViewThisVault')}
                 {' · '}
                 {syncStatus === 'synced' ? tr('collab.upToDate') : syncStatus === 'syncing' ? tr('collab.syncing') : syncStatus === 'offline' ? tr('collab.offlineChangesWillSyncWhen') : syncStatus === 'error' ? tr('collab.syncErrorRetrying') : ''}
               </Dialog.Description>

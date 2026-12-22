@@ -73,3 +73,11 @@ export function watchLanguage() {
   window.addEventListener('storage', (e) => { if (e.key === LANGUAGE_KEY) void applyLanguage() })
   window.addEventListener('languagechange', () => void applyLanguage())
 }
+
+/** For a sentence with elements inside it: each `{name}` in the message is replaced by a node. */
+export function tParts<T>(key: MessageKey, nodes: Record<string, T>, values?: Values): (string | T)[] {
+  const marks = Object.fromEntries(Object.keys(nodes).map((name) => [name, `\u0000${name}\u0000`]))
+  return t(key, { ...values, ...marks })
+    .split('\u0000')
+    .map((part, i) => (i % 2 ? nodes[part] : part))
+}

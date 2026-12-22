@@ -598,44 +598,44 @@ const NOTES_MIN_W     = 280
 const SHORTCUT_GROUPS: { title: string; items: [string, string][] }[] = [
   {
     get title() { return tr('canvas.tools') },
-    items: [
-      ['V', 'Select'], ['P', 'Pen'], ['R', 'Rectangle'], ['E', 'Ellipse'],
-      ['L', 'Line'], ['A', 'Arrow'], ['T', 'Text'], ['F', 'Frame (moves its contents as one block)'], ['Esc', 'Back to select'],
-    ],
+    get items(): [string, string][] { return [
+      ['V', tr('canvas.keys.select')], ['P', tr('canvas.keys.pen')], ['R', tr('canvas.keys.rectangle')], ['E', tr('canvas.keys.ellipse')],
+      ['L', tr('canvas.keys.line')], ['A', tr('canvas.keys.arrow')], ['T', tr('canvas.keys.text')], ['F', tr('canvas.keys.frame_moves_its_contents_as_one_block')], ['Esc', tr('canvas.keys.back_to_select')],
+    ] },
   },
   {
     get title() { return tr('canvas.canvas') },
-    items: [
-      ['Space + drag', 'Pan'], ['⌘/Ctrl + scroll', 'Zoom'],
-      ['⇧1', 'Zoom to fit all'], ['⇧2', 'Zoom to fit selection'], ['⇧0', 'Reset zoom'],
-      ['⇧M', 'Toggle minimap'],
-    ],
+    get items(): [string, string][] { return [
+      [tr('canvas.gesture.spaceDrag'), tr('canvas.keys.pan')], [tr('canvas.gesture.modScroll', { key: '⌘/Ctrl' }), tr('canvas.keys.zoom')],
+      ['⇧1', tr('canvas.keys.zoom_to_fit_all')], ['⇧2', tr('canvas.keys.zoom_to_fit_selection')], ['⇧0', tr('canvas.keys.reset_zoom')],
+      ['⇧M', tr('canvas.keys.toggle_minimap')],
+    ] },
   },
   {
     get title() { return tr('canvas.text') },
-    items: [
-      ['Double-click', 'Edit text (standalone or inside a shape)'],
-      ['⇧ + Enter', 'New line in standalone text'],
-      ['Enter', 'Finish standalone text'],
-      ['⌘/Ctrl + Enter', 'Finish text inside a shape'],
-      ['Esc', 'Finish editing'],
-    ],
+    get items(): [string, string][] { return [
+      [tr('canvas.gesture.doubleClick'), tr('canvas.keys.edit_text_standalone_or_inside_a_shape')],
+      ['⇧ + Enter', tr('canvas.keys.new_line_in_standalone_text')],
+      ['Enter', tr('canvas.keys.finish_standalone_text')],
+      ['⌘/Ctrl + Enter', tr('canvas.keys.finish_text_inside_a_shape')],
+      ['Esc', tr('canvas.keys.finish_editing')],
+    ] },
   },
   {
     get title() { return tr('canvas.selection2') },
-    items: [
-      ['⌘/Ctrl + A', 'Select all'], ['⇧ + click', 'Add/remove from selection'],
-      ['Delete / Backspace', 'Delete selected'], ['Arrow keys', 'Nudge (⇧ for 10px)'],
-      ['⌘/Ctrl + D', 'Duplicate'], ['⌘/Ctrl + C / X / V', 'Copy / cut / paste (images, Excalidraw and Mermaid code too)'],
-      ['⌘/Ctrl + G', 'Group'], ['⌘/Ctrl + ⇧ + G', 'Ungroup'],
-      ['⌘/Ctrl + ⇧ + ]', 'Bring to front'], ['⌘/Ctrl + ⇧ + [', 'Send to back'],
-    ],
+    get items(): [string, string][] { return [
+      ['⌘/Ctrl + A', tr('canvas.keys.select_all')], [tr('canvas.gesture.shiftClick', { key: '⇧' }), tr('canvas.keys.add_remove_from_selection')],
+      ['Delete / Backspace', tr('canvas.keys.delete_selected')], [tr('canvas.gesture.arrowKeys'), tr('canvas.keys.nudge_for_px')],
+      ['⌘/Ctrl + D', tr('canvas.keys.duplicate')], ['⌘/Ctrl + C / X / V', tr('canvas.keys.copy_cut_paste_images_excalidraw_and_mermaid_code_too')],
+      ['⌘/Ctrl + G', tr('canvas.keys.group')], ['⌘/Ctrl + ⇧ + G', tr('canvas.keys.ungroup')],
+      ['⌘/Ctrl + ⇧ + ]', tr('canvas.keys.bring_to_front')], ['⌘/Ctrl + ⇧ + [', tr('canvas.keys.send_to_back')],
+    ] },
   },
   {
     get title() { return tr('canvas.historyPanels') },
-    items: [
-      ['⌘/Ctrl + Z', 'Undo'], ['⌘/Ctrl + ⇧ + Z', 'Redo'], ['⌘/Ctrl + /', 'Toggle notes'],
-    ],
+    get items(): [string, string][] { return [
+      ['⌘/Ctrl + Z', tr('canvas.keys.undo')], ['⌘/Ctrl + ⇧ + Z', tr('canvas.keys.redo')], ['⌘/Ctrl + /', tr('canvas.keys.toggle_notes')],
+    ] },
   },
 ]
 
@@ -720,7 +720,7 @@ function ShortcutsPanel({ onClose }: { onClose: () => void }) {
         {/* Groups — scrollable */}
         <div className="overflow-y-auto px-4 py-3">
           {groups.length === 0 && (
-            <p className="text-[12px] text-muted-foreground text-center py-6">No shortcuts match “{query.trim()}”</p>
+            <p className="text-[12px] text-muted-foreground text-center py-6">{tr('canvas.noShortcutsMatch', { query: query.trim() })}</p>
           )}
           {groups.map(group => (
             <div key={group.title} className="mb-4 last:mb-0">
@@ -2677,7 +2677,7 @@ export function CanvasView() {
   const notesPanelTitle = notesTarget === 'global'
     ? tr('canvas.diagramNotes')
     : notesTarget.kind === 'shape'
-      ? `Note — ${(() => { const s = shapesRef.current.find(sh => sh.id === notesTarget.id); return s ? shapeLabel(s) : 'Shape' })()}`
+      ? tr('canvas.noteFor', { label: (() => { const s = shapesRef.current.find(sh => sh.id === notesTarget.id); return s ? shapeLabel(s) : tr('canvas.shape') })() })
       : tr('canvas.noteGroupShapes', { count: shapesRef.current.filter(s => s.groupId === notesTarget.groupId).length })
 
   return (

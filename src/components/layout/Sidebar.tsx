@@ -90,6 +90,7 @@ import {
 } from "../../lib/deleteActions";
 import { handleNoteSelect } from "../../lib/noteSelection";
 import { t as tr } from '../../i18n'
+import { compareText } from '../../i18n/format'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -438,7 +439,7 @@ function FolderRow({
         };
         for (const c of folder.children) bucket(allFolderMeta[c.id]?.tags?.[0]).folders.push(c);
         for (const n of folder.notes) bucket(n.tags[0]).notes.push(n);
-        const list = [...byTag.values()].sort((a, b) => a.tag.localeCompare(b.tag)) as typeof untagged[];
+        const list = [...byTag.values()].sort((a, b) => compareText(a.tag, b.tag)) as typeof untagged[];
         if (untagged.folders.length || untagged.notes.length) list.push(untagged);
         return list;
       })()
@@ -1334,10 +1335,7 @@ export function Sidebar() {
         {selectedNoteIds.length > 1 && (
           <div className="mx-2 mb-1 flex items-center gap-1.5 rounded-md bg-accent/10 border border-accent/25 px-2 py-1.5">
             <span className="text-[11px] font-medium text-accent flex-1">
-              {selectedNoteIds.length === 1
-                ? tr('layout.1Note')
-                : tr('layout.notes2', { count: selectedNoteIds.length })}{" "}
-              selected
+              {tr('layout.notesSelected', { count: selectedNoteIds.length })}
             </span>
             <button
               className="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors shrink-0"

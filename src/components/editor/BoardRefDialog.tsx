@@ -95,7 +95,7 @@ export function BoardRefDialog() {
             </div>
             <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
               <input type="checkbox" checked={asLink} onChange={e => setAsLink(e.target.checked)} style={{ accentColor: 'hsl(var(--accent))' }} />
-              Insert as inline link instead of {kind === 'board' ? tr('editor.anEmbeddedBoard') : tr('editor.aTaskCard')}
+              {tr('editor.insertAsLink', { instead: kind === 'board' ? tr('editor.anEmbeddedBoard') : tr('editor.aTaskCard') })}
             </label>
           </div>
 
@@ -104,7 +104,7 @@ export function BoardRefDialog() {
               <button key={b.id} onClick={() => insert(b.id, b.name)} className="w-full text-left px-3 py-2 rounded-md hover:bg-surface flex items-center gap-2 text-sm text-foreground">
                 <KanbanSquare className="w-3.5 h-3.5 text-muted-foreground" />
                 <span className="flex-1 truncate">{b.name}</span>
-                <span className="text-[11px] text-tertiary">{tasks.filter(t => t.boardId === b.id).length} tasks</span>
+                <span className="text-[11px] text-tertiary">{tr('editor.taskCount', { count: tasks.filter(t => t.boardId === b.id).length })}</span>
               </button>
             ))}
             {kind === 'task' && taskItems.map(t => (

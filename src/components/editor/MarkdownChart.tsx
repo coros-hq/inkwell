@@ -3,6 +3,7 @@ import { Code2 } from 'lucide-react'
 import { ContextMenu } from '../shared/ContextMenu'
 import { cn } from '../../lib/utils'
 import { t as tr } from '../../i18n'
+import { formatNumber } from '../../i18n/format'
 
 // ─── Chart code-block support ────────────────────────────────────────────────
 // ```chart fenced blocks hold a small Chart.js-shaped JSON spec:
@@ -134,7 +135,7 @@ function niceMax(max: number): { max: number; step: number } {
 }
 
 function formatTick(n: number): string {
-  return Math.abs(n) >= 1000 ? n.toLocaleString() : String(Math.round(n * 100) / 100)
+  return Math.abs(n) >= 1000 ? formatNumber(n) : formatNumber(Math.round(n * 100) / 100)
 }
 
 /** Rounded-top, square-bottom bar path (6px radius, grows from the baseline). */
@@ -458,7 +459,7 @@ export function MarkdownChart({ spec: raw, onEditAsText, onEditWithDialog, bare 
   if (parsed.error || !parsed.spec) {
     return (
       <div className={cn('group relative not-prose text-[13px] text-destructive border border-destructive/30 bg-destructive/5 rounded-lg px-3 py-2', !bare && 'my-3')}>
-        Chart error: {parsed.error}
+        {tr('editor.chartError', { error: parsed.error ?? '' })}
         <EditSourceMenu
           onEditAsText={onEditAsText}
           onEditWithDialog={onEditWithDialog}

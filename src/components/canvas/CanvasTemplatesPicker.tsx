@@ -500,7 +500,7 @@ export function CanvasTemplatesPicker({ onSelect, onClose }: Props) {
             ))}
           </div>
           <span className="ml-auto text-[10px] text-tertiary self-center">
-            {filtered.length} template{filtered.length !== 1 ? 's' : ''}
+            {tr('canvas.templateCount', { count: filtered.length })}
           </span>
         </div>
 

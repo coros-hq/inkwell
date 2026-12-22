@@ -1278,7 +1278,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       const shown = unreadable.slice(0, 5).map((p) => p.replace(`${path}/`, "")).join("\n");
       const more = unreadable.length > 5 ? `\n…and ${unreadable.length - 5} more` : "";
       get().openConfirm({
-        title: `${unreadable.length} note${unreadable.length === 1 ? "" : "s"} couldn't be loaded`,
+        title: tr('store.notesCouldNotLoad', { count: unreadable.length }),
         description: tr('store.theseFilesExistOnDisk', { shown, more }),
         confirmLabel: tr('store.ok'),
         destructive: false,

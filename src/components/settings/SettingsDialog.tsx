@@ -33,7 +33,8 @@ import {
 import { SignInDialog } from '../shared/SignInDialog'
 import { macCalendarSupported } from '../../lib/macCalendar'
 import { isGitRepo, gitRemoteUrl as gitGetRemoteUrl } from '../../lib/gitSync'
-import { t as tr } from '../../i18n'
+import { t as tr, tParts } from '../../i18n'
+import { formatTime, formatDateTime, formatDate, formatRelative, sentenceCase } from '../../i18n/format'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -629,7 +630,7 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
               />
               <div>
                 <p className="text-sm font-semibold text-foreground">inkwell</p>
-                <p className="text-xs text-muted-foreground">Version {appVersion}</p>
+                <p className="text-xs text-muted-foreground">{tr('settings.version', { version: appVersion })}</p>
               </div>
             </div>
 
@@ -1079,9 +1080,9 @@ function formatVaultDate(iso: string | Date): string {
   const now = new Date()
   const diffDays = Math.floor((now.getTime() - d.getTime()) / 86_400_000)
   if (diffDays === 0) return 'Today'
-  if (diffDays === 1) return 'Yesterday'
-  if (diffDays < 7) return `${diffDays}d ago`
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+  if (diffDays === 1) return sentenceCase(formatRelative(-1, 'day'))
+  if (diffDays < 7) return formatRelative(-diffDays, 'day')
+  return formatDate(d, { month: 'short', day: 'numeric' })
 }
 
 function VaultSection() {
@@ -1444,9 +1445,10 @@ function GitBranchSection() {
           </button>
         </div>
         <p className="text-[10px] text-tertiary">
-          Classic PAT: enable <code className="bg-surface px-1 py-0.5 rounded">repo</code> scope.{' '}
-          Fine-grained PAT: set <code className="bg-surface px-1 py-0.5 rounded">{tr('settings.contentsReadAndWrite')}</code> under Repository permissions.
-          Stored locally, never synced.
+          {tParts('settings.patHelp', {
+            repo: <code key="repo" className="bg-surface px-1 py-0.5 rounded">repo</code>,
+            permission: <code key="perm" className="bg-surface px-1 py-0.5 rounded">{tr('settings.contentsReadAndWrite')}</code>,
+          })}
         </p>
       </div>
 
@@ -1609,7 +1611,7 @@ function SyncSection() {
 
       <div className="space-y-1.5">
         <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">
-          Remote URL {!gitSyncEnabled && tr('settings.optional')}
+          {tr('settings.remoteUrl')} {!gitSyncEnabled && tr('settings.optional')}
         </label>
         <div className="flex items-center gap-1.5">
           <input
@@ -1642,7 +1644,7 @@ function SyncSection() {
           {gitSyncEnabled
             ? tr('settings.addOrFixTheRemote')
             : tr('settings.leaveBlankToInitA')}
-          {' '}Auth uses your system git/SSH config — inkwell stores nothing here.
+          {' '}{tr('settings.gitAuthNote')}
         </p>
       </div>
 
@@ -1675,7 +1677,7 @@ function SyncSection() {
 
           <p className="text-[10px] text-tertiary">
             {lastSyncedAt
-              ? tr('settings.lastSynced', { toLocaleString0: lastSyncedAt.toLocaleString() })
+              ? tr('settings.lastSynced', { toLocaleString0: formatDateTime(lastSyncedAt) })
               : tr('settings.notSyncedYet')}
           </p>
 
@@ -1902,8 +1904,7 @@ function TeamSection() {
               <div className="flex items-start gap-2.5 mt-2 px-3 py-2.5 rounded-lg bg-accent/8 border border-accent/20">
                 <Info className="w-3.5 h-3.5 text-accent shrink-0 mt-px" />
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  You've reached the limit of {MAX_OWNED_TEAMS} teams per account, so you can't create
-                  another one. You can still invite members to your existing teams.
+                  {tr('settings.teamLimit', { count: MAX_OWNED_TEAMS })}
                 </p>
               </div>
             )}
@@ -2135,7 +2136,7 @@ function MacCalendarSync() {
             </button>
             {macCalendarLastSync && (
               <span className="text-[11px] text-tertiary">
-                Last synced {new Date(macCalendarLastSync).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
+                {tr('settings.lastSynced', { toLocaleString0: formatTime(macCalendarLastSync) })}
               </span>
             )}
           </div>

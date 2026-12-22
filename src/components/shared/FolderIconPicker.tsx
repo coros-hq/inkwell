@@ -63,7 +63,7 @@ export function FolderIconPicker({ current, onSelect, onClose }: Props) {
             </button>
           ))}
           {names.length === 0 && (
-            <p className="col-span-9 text-xs text-muted-foreground py-4 text-center">No icons match “{query}”</p>
+            <p className="col-span-9 text-xs text-muted-foreground py-4 text-center">{t('shared.noIconsMatch', { query })}</p>
           )}
         </div>
 

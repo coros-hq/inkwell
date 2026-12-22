@@ -100,7 +100,7 @@ export function KanbanColumn({
   const handleDeleteColumn = () => {
     openConfirm({
       title: t('board.delete', { name: column.name }),
-      description: `This will delete the column and all ${tasks.length} task${tasks.length !== 1 ? 's' : ''} in it.`,
+      description: t('board.deleteColumnBody', { count: tasks.length }),
       confirmLabel: t('board.deleteColumn'),
       destructive: true,
       onConfirm: () => deleteBoardColumn(column.id),

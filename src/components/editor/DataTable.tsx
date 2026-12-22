@@ -217,7 +217,7 @@ function SelectCell({ column, value, readOnly, onChange, onUpdateColumn }: {
               </div>
             ))}
             {q && !exact && (
-              <MenuItem icon={Plus} onClick={create}>Create “{q}”</MenuItem>
+              <MenuItem icon={Plus} onClick={create}>{tr('common.createNamed', { name: q })}</MenuItem>
             )}
             {!filtered.length && !q && (
               <div className="px-2 py-1.5 text-muted-foreground">{tr('editor.typeToCreateAnOption')}</div>

@@ -1,5 +1,6 @@
 import { nanoid } from 'nanoid'
 import { t as tr } from '../i18n'
+import { compareText } from '../i18n/format'
 
 // ```table fenced blocks hold a small JSON spec — user-defined columns (each
 // with a type) and rows of cell values, Notion-database style:
@@ -163,5 +164,5 @@ export function compareCells(col: TableColumn, a: CellValue | undefined, b: Cell
   if (ea || eb) return ea === eb ? 0 : ea ? 1 : -1
   if (col.type === 'number') return Number(a) - Number(b)
   if (col.type === 'checkbox') return Number(!!a) - Number(!!b)
-  return cellDisplay(col, a).localeCompare(cellDisplay(col, b), undefined, { numeric: true, sensitivity: 'base' })
+  return compareText(cellDisplay(col, a), cellDisplay(col, b), { numeric: true, sensitivity: 'base' })
 }

@@ -4,13 +4,14 @@ import { useAppStore } from '../../store/useAppStore'
 import { cn, glassBg } from '../../lib/utils'
 import { listTrash, restoreFromTrash, purgeTrash, type TrashEntry } from '../../lib/safeFs'
 import { t } from '../../i18n'
+import { formatDateTime } from '../../i18n/format'
 
 // Items deleted from the vault land in .inkwell/trash/ (see moveToTrash in
 // safeFs.ts). This page lists them and puts them back, or erases them for good.
 
 function formatDeleted(iso: string): string {
   const d = new Date(iso)
-  return isNaN(d.getTime()) ? '' : d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
+  return isNaN(d.getTime()) ? '' : formatDateTime(d)
 }
 
 export function TrashView() {

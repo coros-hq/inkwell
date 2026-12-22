@@ -4,6 +4,7 @@ import { openBoard, openTask } from '../../lib/boardRefs'
 import { cn } from '../../lib/utils'
 import type { BoardTask } from '../../types'
 import { t as tr } from '../../i18n'
+import { formatDate } from '../../i18n/format'
 
 // Live board / task embeds for ```board and ```task blocks. Both read straight
 // from the store, so they track the real board; clicking opens it in the Board view.
@@ -17,13 +18,13 @@ const COLUMN_DOT: Record<string, string> = {
 }
 
 function formatDue(iso: string) {
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return formatDate(iso, { month: 'short', day: 'numeric' })
 }
 
 function Missing({ what, onRemove }: { what: string; onRemove?: () => void }) {
   return (
     <div className="my-3 flex items-center gap-2 rounded-lg border border-dashed border-border px-3 py-2.5 text-[13px] text-muted-foreground font-sans">
-      <span className="flex-1">{what} no longer exists.</span>
+      <span className="flex-1">{tr('editor.noLongerExists', { what })}</span>
       {onRemove && (
         <button type="button" onClick={onRemove} className="hover:text-destructive" title={tr('editor.removeFromNote')}>
           <Trash2 className="w-3.5 h-3.5" />

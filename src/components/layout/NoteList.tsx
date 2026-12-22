@@ -16,6 +16,7 @@ import { DEFAULT_UI, RANGES } from '../../lib/uiSettings'
 import { startColumnResize } from '../../lib/columnResize'
 import { notePreview } from '../../lib/notePreview'
 import { t } from '../../i18n'
+import { compareText } from '../../i18n/format'
 
 const ROW_PADDING = { compact: 'py-1.5', default: 'py-2.5', comfortable: 'py-3.5' }
 const PREVIEW_CLAMP = ['hidden', 'line-clamp-1', 'line-clamp-2', 'line-clamp-3']
@@ -68,7 +69,7 @@ export function NoteList() {
   displayNotes = [...displayNotes].sort((a, b) =>
     sortBy === 'date'
       ? b.updatedAt.getTime() - a.updatedAt.getTime()
-      : a.title.localeCompare(b.title)
+      : compareText(a.title, b.title)
   )
 
   const rows = flattenNoteTree(displayNotes, collapsed)

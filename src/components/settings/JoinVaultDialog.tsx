@@ -177,7 +177,7 @@ export function JoinVaultDialog({ open, onClose, initialLink }: Props) {
           )}
 
           {syncProgress !== null && (
-            <p className="text-[11px] text-muted-foreground mt-3">Downloading… {syncProgress} changes applied</p>
+            <p className="text-[11px] text-muted-foreground mt-3">{t('settings.downloadingChangesApplied', { syncProgress })}</p>
           )}
           {error && <p className="text-xs text-red-400 mt-3">{error}</p>}
         </Dialog.Content>

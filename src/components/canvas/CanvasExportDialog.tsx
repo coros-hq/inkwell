@@ -120,7 +120,7 @@ export function CanvasExportDialog({ title, shapes, selected, appIsDark, initial
         >
           <Dialog.Title className="text-sm font-semibold text-foreground mb-1">{t('canvas.exportDrawing')}</Dialog.Title>
           <Dialog.Description className="text-xs text-muted-foreground mb-4">
-            Save “{title}” as a vector SVG or a PNG image.
+            {t('canvas.saveAsImage', { title })}
           </Dialog.Description>
 
           <div className="h-52 rounded-md border border-border overflow-hidden flex items-center justify-center mb-4" style={checker}>

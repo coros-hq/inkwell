@@ -289,7 +289,7 @@ export function Companion() {
           ref={btn}
           aria-label={tr('companion.askTheInkwellCompanion')}
           aria-expanded={open}
-          title={`Ask me where something is (${askShortcut ? askShortcut.replace('mod', '⌘') : ''})`}
+          title={tr('companion.askWhere', { key: askShortcut ? askShortcut.replace('mod', '⌘') : '' })}
           onPointerDown={onPointerDown}
           onContextMenu={(e) => { e.preventDefault(); setOpen(false); setMenu((m) => !m) }}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (pointing) dismiss(); else setOpen((o) => !o) } }}
@@ -344,7 +344,7 @@ export function Companion() {
                   ))
                 ) : (
                   <button onClick={searchNotes} className="w-full rounded-lg px-2.5 py-2 text-left text-xs text-muted-foreground hover:bg-surface hover:text-foreground">
-                    Nothing I know about. Search your notes for “{query.trim()}”?
+                    {tr('companion.searchNotesFor', { query: query.trim() })}
                   </button>
                 )}
               </div>

@@ -4,6 +4,7 @@ import { TagChip } from '../shared/TagChip'
 import { cn } from '../../lib/utils'
 import type { BoardTask } from '../../types'
 import { t } from '../../i18n'
+import { formatDate } from '../../i18n/format'
 
 // ─── Priority dot ─────────────────────────────────────────────────────────────
 
@@ -17,7 +18,7 @@ const PRIORITY_DOT: Record<BoardTask['priority'], string> = {
 
 function formatDue(iso: string): string {
   const d = new Date(iso)
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return formatDate(d, { month: 'short', day: 'numeric' })
 }
 
 // ─── Props ────────────────────────────────────────────────────────────────────

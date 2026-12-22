@@ -184,7 +184,7 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
     if (!target) return;
     if (
       !confirm(
-        `Replace "${target.title}" with the version from ${repoOwner}/${repoName}/${filePath}?`,
+        tr('shared.replaceWithRemote', { title: target.title, source: `${repoOwner}/${repoName}/${filePath}` }),
       )
     )
       return;
@@ -240,7 +240,7 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
                     {tr('shared.notesToPush')}
                   </label>
                   <span className="text-[10px] text-muted-foreground">
-                    {selectedIds.size} selected
+                    {tr('layout.selected', { count: selectedIds.size })}
                   </span>
                 </div>
 
@@ -463,13 +463,13 @@ export function GitHubSyncDialog({ open, onClose, noteId }: Props) {
                     <>
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                       {pushProgress
-                        ? `Pushing ${pushProgress.done}/${pushProgress.total}…`
+                        ? tr('shared.pushingProgress', { done: pushProgress.done, total: pushProgress.total })
                         : tr('shared.pushing')}
                     </>
                   ) : (
                     <>
                       <ArrowUp className="w-3.5 h-3.5" />
-                      Push {selectedIds.size > 1 ? tr('shared.notes', { count: selectedIds.size }) : "note"}
+                      {tr('shared.pushNotes', { count: selectedIds.size || 1 })}
                     </>
                   )}
                 </button>

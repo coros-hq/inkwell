@@ -3,8 +3,8 @@ import { motion, useReducedMotion } from 'motion/react'
 import { useAppStore } from '../../store/useAppStore'
 import { cn } from '../../lib/utils'
 import { t } from '../../i18n'
+import { formatBytes, formatNumber } from '../../i18n/format'
 
-const mb = (n: number) => (n / (1024 * 1024)).toFixed(n >= 100 * 1024 * 1024 ? 0 : 1)
 
 /** Progress track: a determinate fill, or a travelling highlight when the size is unknown. */
 function Bar({ value, label }: { value: number | null; label: string }) {
@@ -58,15 +58,15 @@ export function UpdateCard() {
   const Icon = error ? TriangleAlert : state === 'downloading' ? Download : state === 'installing' ? Loader2 : state === 'restarting' ? Check : ArrowUpCircle
   const title = error ? t('layout.updateFailed')
     : state === 'downloading' ? t('layout.downloadingUpdate')
-    : state === 'installing' ? 'Installing'
+    : state === 'installing' ? t('layout.installing')
     : state === 'restarting' ? t('layout.restartingInkwell')
     : t('layout.updateAvailable')
   const subtitle = error ? t('layout.checkYourConnectionAndRetry')
     : state === 'downloading'
-      ? (progress.total ? `${Math.round(pct ?? 0)}% · ${mb(progress.downloaded)} of ${mb(progress.total)} MB` : `${mb(progress.downloaded)} MB`)
+      ? (progress.total ? `${formatNumber(Math.round(pct ?? 0) / 100, { style: 'percent' })} · ${t('layout.downloadedOf', { done: formatBytes(progress.downloaded), total: formatBytes(progress.total) })}` : formatBytes(progress.downloaded))
     : state === 'installing' ? t('layout.almostThere')
     : state === 'restarting' ? t('layout.backInAMoment')
-    : portable ? `v${info.version} on the download page` : `v${info.version} · click to install`
+    : portable ? t('layout.onDownloadPage', { version: info.version }) : t('layout.clickToInstall', { version: info.version })
 
   const body = (
     <>

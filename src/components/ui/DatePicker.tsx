@@ -2,14 +2,12 @@ import { useState, useRef, useEffect } from 'react'
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { t } from '../../i18n'
+import { formatDate } from '../../i18n/format'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-]
+// Monday first. 2024-01-01 was a Monday.
+const weekdayNames = () => Array.from({ length: 7 }, (_, i) => formatDate(new Date(2024, 0, i + 1), { weekday: 'short' }))
 
 function getDaysInMonth(year: number, month: number) {
   return new Date(year, month + 1, 0).getDate()
@@ -71,7 +69,7 @@ function Calendar({ value, onChange }: CalendarProps) {
           <ChevronLeft className="w-4 h-4" />
         </button>
         <span className="text-sm font-semibold text-foreground">
-          {MONTHS[viewMonth]} {viewYear}
+          {formatDate(new Date(viewYear, viewMonth, 1), { month: 'long', year: 'numeric' })}
         </span>
         <button
           onClick={nextMonth}
@@ -83,7 +81,7 @@ function Calendar({ value, onChange }: CalendarProps) {
 
       {/* Day headers */}
       <div className="grid grid-cols-7 mb-1">
-        {DAYS.map(d => (
+        {weekdayNames().map(d => (
           <div key={d} className="text-center text-[11px] font-medium text-tertiary py-1">
             {d}
           </div>
@@ -159,7 +157,7 @@ export function DatePicker({ value, onChange, placeholder = t('common.pickADate'
   }
 
   const formatDisplay = (d: Date) =>
-    d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    formatDate(d)
 
   return (
     <div ref={ref} className={cn('relative', className)}>

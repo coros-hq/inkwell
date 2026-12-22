@@ -7,9 +7,8 @@ import {
   runBackup, setBackupAuto, setBackupDir, setBackupKeep, type BackupResult,
 } from '../../lib/backup'
 import { t } from '../../i18n'
+import { formatBytes, formatDateTime } from '../../i18n/format'
 
-const fmtBytes = (n: number) =>
-  n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`
 
 export function BackupSection() {
   const { vaultPath } = useAppStore()
@@ -73,7 +72,7 @@ export function BackupSection() {
 
       <Row
         label={t('settings.backUpNow')}
-        description={lastAt ? t('settings.lastBackup', { toLocaleString0: lastAt.toLocaleString() }) : t('settings.thisVaultHasNotBeen')}
+        description={lastAt ? t('settings.lastBackup', { toLocaleString0: formatDateTime(lastAt) }) : t('settings.thisVaultHasNotBeen')}
       >
         <button
           onClick={backUp}
@@ -91,9 +90,9 @@ export function BackupSection() {
 
       {result && (
         <p role="status" className="rounded-md border border-border bg-surface px-3 py-2 text-xs text-foreground">
-          Backed up {result.files} {result.files === 1 ? 'file' : 'files'} ({fmtBytes(result.bytes)}) to{' '}
+          {t('settings.backedUp', { count: result.files, size: formatBytes(result.bytes) })}{' '}
           <span className="break-all text-muted-foreground">{result.path}</span>
-          {result.pruned > 0 && ` · removed ${result.pruned} older ${result.pruned === 1 ? 'backup' : 'backups'}`}
+          {result.pruned > 0 && ` · ${t('settings.removedBackups', { count: result.pruned })}`}
         </p>
       )}
       {error && <p role="alert" className="text-xs text-red-500">{error}</p>}

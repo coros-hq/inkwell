@@ -295,7 +295,7 @@ export function EditorPane({ paneId }: { paneId: NotePaneId }) {
           )}
           {selectedNoteIds.length > 1 && (
             <span className="text-xs text-accent font-medium shrink-0">
-              {selectedNoteIds.length} notes selected
+              {t('layout.notesSelected', { count: selectedNoteIds.length })}
             </span>
           )}
           {/* Breadcrumb */}
@@ -483,8 +483,8 @@ export function EditorPane({ paneId }: { paneId: NotePaneId }) {
           <div className="px-10 pt-2 pb-0 shrink-0">
             <p className="text-xs text-muted-foreground">
               {parentFolder && `${parentFolder.name} / `}
-              {folder?.name} · Edited {formatDate(note.updatedAt)} ·{" "}
-              {note.wordCount.toLocaleString()} words
+              {folder?.name} · {t('layout.edited', { date: formatDate(note.updatedAt) })} ·{" "}
+              {t('common.wordCount', { count: note.wordCount })}
             </p>
           </div>
         )}

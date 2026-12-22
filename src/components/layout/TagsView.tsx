@@ -65,7 +65,7 @@ export function TagsSection({ active, onSelect }: SectionProps) {
       {picking && !collapsed && (
         <div className="mx-1 mb-1 flex items-center gap-1.5 rounded-md bg-accent/10 border border-accent/25 px-2 py-1">
           <span className="text-[11px] font-medium text-accent flex-1">
-            {selectedFolderIds.length} folder{selectedFolderIds.length > 1 ? 's' : ''} — pick a tag
+            {tr('layout.foldersPickTag', { count: selectedFolderIds.length })}
           </span>
           <button className="text-muted-foreground hover:text-foreground" onClick={clearSelectedFolders} title={tr('layout.clearSelection')}>
             <X className="w-3 h-3" />
@@ -217,7 +217,7 @@ export function TagFolderResults({ tag, onClear, onFolderContextMenu, onOpenFold
     <div className="rounded-lg border border-border bg-surface/40 p-1">
       <div className="flex items-center gap-1.5 px-1.5 pt-0.5 pb-1">
         <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: color }} />
-        <span className="text-[12px] font-semibold text-foreground truncate flex-1">Tagged “{tag}”</span>
+        <span className="text-[12px] font-semibold text-foreground truncate flex-1">{tr('layout.tagged', { tag })}</span>
         <button
           className="w-5 h-5 flex items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-surface"
           onClick={onClear}

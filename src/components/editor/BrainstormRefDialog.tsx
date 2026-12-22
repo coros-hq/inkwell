@@ -63,7 +63,7 @@ export function BrainstormRefDialog() {
               <button key={b.id} onClick={() => insert(b.id)} className="w-full text-left px-3 py-2 rounded-md hover:bg-surface flex items-center gap-2 text-sm text-foreground">
                 <Lightbulb className="w-3.5 h-3.5 text-muted-foreground" />
                 <span className="flex-1 truncate">{b.title || t('editor.untitledBrainstorm')}</span>
-                <span className="text-[11px] text-tertiary">{countNodes(b.root)} points</span>
+                <span className="text-[11px] text-tertiary">{t('editor.pointCount', { count: countNodes(b.root) })}</span>
               </button>
             ))}
             {items.length === 0 && (

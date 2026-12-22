@@ -15,6 +15,7 @@ import {
 import { useAppStore } from '../../store/useAppStore'
 import { cn } from '../../lib/utils'
 import { t } from '../../i18n'
+import { formatRelative, sentenceCase, formatDate as formatIntlDate } from '../../i18n/format'
 
 export function VaultPicker() {
   const { openVault } = useAppStore()
@@ -121,10 +122,10 @@ export function VaultPicker() {
     const d = new Date(iso)
     const now = new Date()
     const diffDays = Math.floor((now.getTime() - d.getTime()) / 86400000)
-    if (diffDays === 0) return 'Today'
-    if (diffDays === 1) return 'Yesterday'
-    if (diffDays < 7) return `${diffDays} days ago`
-    return d.toLocaleDateString()
+    if (diffDays === 0) return sentenceCase(formatRelative(0, 'day'))
+    if (diffDays === 1) return sentenceCase(formatRelative(-1, 'day'))
+    if (diffDays < 7) return formatRelative(-diffDays, 'day')
+    return formatIntlDate(d)
   }
 
   return (

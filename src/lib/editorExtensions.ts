@@ -28,6 +28,7 @@ import { defaultTableSpec, tableBlock } from './dataTable'
 import { WIKILINK_RE, NOTE_REF_RE } from './noteReferences'
 import { ALERT_META, ALERT_TYPES, parseAlertType, ensureAlertStyles, type AlertType } from './alerts'
 import { t as tr } from '../i18n'
+import { formatBytes } from '../i18n/format'
 
 // ─── Syntax Highlight Style ──────────────────────────────────────────────────
 
@@ -2053,12 +2054,6 @@ function embedFileType(ext: string): 'image' | 'pdf' | 'video' | 'other' {
   return 'other'
 }
 
-function embedFormatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / 1048576).toFixed(1)} MB`
-}
-
 // Convert Uint8Array → base64 string without blowing the call stack on large files
 function uint8ToBase64(bytes: Uint8Array): string {
   let str = ''
@@ -2288,7 +2283,7 @@ class FileEmbedWidget extends WidgetType {
 
     const sizeEl = document.createElement('span')
     sizeEl.style.cssText = 'font-size:11px;color:hsl(var(--muted-foreground));flex-shrink:0'
-    sizeEl.textContent = this.sizeBytes > 0 ? embedFormatSize(this.sizeBytes) : ''
+    sizeEl.textContent = this.sizeBytes > 0 ? formatBytes(this.sizeBytes) : ''
 
     const chevronEl = document.createElement('span')
     chevronEl.style.cssText = [

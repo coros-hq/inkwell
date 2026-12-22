@@ -7,6 +7,7 @@ import {
   clearActivity, describeActivity, groupActivity, readActivity, watchActivity, type Activity,
 } from '../../lib/claudeActivity'
 import { t as tr } from '../../i18n'
+import { formatRelative, formatShortDuration } from '../../i18n/format'
 
 const SHOWN_GROUPS = 5
 const SHOWN_ITEMS = 6
@@ -27,10 +28,10 @@ function ClaudeMark({ busy }: { busy: boolean }) {
 
 function ago(at: number, now: number): string {
   const min = Math.floor((now - at) / 60_000)
-  if (min < 1) return 'now'
-  if (min < 60) return `${min}m`
-  if (min < 24 * 60) return `${Math.floor(min / 60)}h`
-  return `${Math.floor(min / (24 * 60))}d`
+  if (min < 1) return formatRelative(0, 'second')
+  if (min < 60) return formatShortDuration(min, 'minute')
+  if (min < 24 * 60) return formatShortDuration(Math.floor(min / 60), 'hour')
+  return formatShortDuration(Math.floor(min / (24 * 60)), 'day')
 }
 
 const samePath = (a: string, b: string) => a.replace(/\\/g, '/') === b.replace(/\\/g, '/')
@@ -160,7 +161,7 @@ export function ClaudeActivity() {
                       )
                     })}
                     {group.items.length > SHOWN_ITEMS && (
-                      <li className="px-1 text-[11px] text-tertiary">{group.items.length - SHOWN_ITEMS} earlier</li>
+                      <li className="px-1 text-[11px] text-tertiary">{tr('layout.earlier', { count: group.items.length - SHOWN_ITEMS })}</li>
                     )}
                   </ul>
                 )}

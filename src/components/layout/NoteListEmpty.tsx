@@ -1,6 +1,6 @@
 import { PenLine } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
-import { t } from '../../i18n'
+import { t, tParts } from '../../i18n'
 
 /** Centered empty state for the note list: a static stack of pages with a pen. */
 export function NoteListEmpty({ folderName }: { folderName?: string }) {
@@ -38,7 +38,7 @@ export function NoteListEmpty({ folderName }: { folderName?: string }) {
       <div className="space-y-1">
         <p className="text-[15px] font-semibold text-foreground">{t('layout.aBlankPageAwaits')}</p>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          {folderName ? <>Nothing in <span className="text-foreground/80">{folderName}</span> yet.<br /></> : null}
+          {folderName ? <>{tParts('layout.nothingInFolder', { folder: <span key="f" className="text-foreground/80">{folderName}</span> })}<br /></> : null}
           {t('layout.startWritingAndYourNotes')}
         </p>
       </div>

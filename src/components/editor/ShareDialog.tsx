@@ -323,9 +323,9 @@ export function ShareDialog({ note, vaultPath }: ShareDialogProps) {
           {/* ── Footer ── */}
           <div className="h-13 shrink-0 border-t border-border flex items-center justify-between px-4 py-3">
             <span className="text-xs text-tertiary">
-              {note.wordCount.toLocaleString()} words
+              {t('common.wordCount', { count: note.wordCount })}
               <span className="mx-1.5 opacity-50">·</span>
-              {note.content.length.toLocaleString()} characters
+              {t('common.characterCount', { count: note.content.length })}
             </span>
 
             <div className="flex items-center gap-2">

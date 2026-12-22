@@ -17,3 +17,15 @@ export const formatRelative = (value: number, unit: Intl.RelativeTimeFormatUnit)
 
 export const compareText = (a: string, b: string, options?: Intl.CollatorOptions) =>
   new Intl.Collator(activeLocale(), options).compare(a, b)
+
+export function formatBytes(bytes: number): string {
+  const [value, unit] = bytes < 1024 ? [bytes, 'byte'] : bytes < 1024 ** 2 ? [bytes / 1024, 'kilobyte'] : [bytes / 1024 ** 2, 'megabyte']
+  return formatNumber(value, { style: 'unit', unit, unitDisplay: 'short', maximumFractionDigits: 1 })
+}
+
+/** A compact duration such as "5m" or "2h", for tight spaces. */
+export const formatShortDuration = (value: number, unit: 'minute' | 'hour' | 'day') =>
+  formatNumber(value, { style: 'unit', unit, unitDisplay: 'narrow' })
+
+/** Capitalises a relative time that stands on its own ("Yesterday"). */
+export const sentenceCase = (text: string) => text.charAt(0).toLocaleUpperCase(activeLocale()) + text.slice(1)

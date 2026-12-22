@@ -9,6 +9,7 @@ import { NoteRefAutocomplete, NoteRefDisplay } from '../../lib/noteReferences'
 import { MarkdownField } from '../shared/MarkdownField'
 import type { Task } from '../../types'
 import { t as tr } from '../../i18n'
+import { formatDate as formatIntlDate } from '../../i18n/format'
 
 // ─── Old task drawer constants ─────────────────────────────────────────────────
 
@@ -160,8 +161,7 @@ function BoardTaskDrawer() {
 
   const formatCommentTime = (iso: string) => {
     const d = new Date(iso)
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' at ' +
-      d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+    return formatIntlDate(d, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
   }
 
   return (
@@ -373,7 +373,7 @@ function BoardTaskDrawer() {
             <SectionHeader
               right={
                 <span className="text-[11px] text-muted-foreground font-medium">
-                  {completedCount} of {task.subtasks.length} done
+                  {tr('common.doneOfTotal', { done: completedCount, total: task.subtasks.length })}
                 </span>
               }
             >
