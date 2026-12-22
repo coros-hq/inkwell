@@ -353,8 +353,8 @@ export function SearchOverlay() {
         <div className="px-4 py-2 border-t border-border flex items-center gap-4 text-[10px] text-tertiary">
           <span><kbd className="font-mono">↵</kbd> {commandMode ? tr('shared.run') : tr('shared.openHint')}</span>
           <span><kbd className="font-mono">↑↓</kbd>{' '} {tr('shared.navigate')}</span>
-          <span><kbd className="font-mono">{tr('shared.tab')}</kbd>{' '} {tr('shared.switch')}</span>
-          <span><kbd className="font-mono">{tr('shared.esc')}</kbd>{' '} {tr('shared.close')}</span>
+          <span><kbd className="font-mono">tab</kbd>{' '} {tr('shared.switch')}</span>
+          <span><kbd className="font-mono">esc</kbd>{' '} {tr('shared.close')}</span>
         </div>
       </div>
     </div>

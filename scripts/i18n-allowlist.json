@@ -236,6 +236,10 @@
     "docs: sync \"…\" from inkwell",
     "docs: sync … notes from inkwell"
   ],
+  "src/components/shared/SearchOverlay.tsx": [
+    "esc",
+    "tab"
+  ],
   "src/components/shared/SignInDialog.tsx": [
     "you@example.com"
   ],
