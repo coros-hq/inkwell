@@ -15,6 +15,14 @@ import { LANGUAGES } from "./i18n/config";
 import { applyLanguage, useI18n, watchLanguage } from "./i18n";
 import { syncNativeLabels } from "./i18n/native";
 import "./styles/globals.css";
+import {
+  restoreWindowState,
+  saveLastWindowState,
+} from "./lib/restorePositionState";
+
+// save and restore last window state
+restoreWindowState();
+saveLastWindowState();
 
 installExternalLinkHandler();
 // Apply the saved font before first paint (also covers the quick-note window).
@@ -23,7 +31,9 @@ applyAppFont(savedAppFont());
 // The quick-note popup (opened via the global Cmd+N shortcut / tray menu)
 // loads this same SPA entry with a `quicknote` query param, so it renders a
 // lightweight capture UI instead of the full app shell.
-const isQuickNote = new URLSearchParams(window.location.search).has("quicknote");
+const isQuickNote = new URLSearchParams(window.location.search).has(
+  "quicknote",
+);
 
 // The widget window mounts no AppShell, so it paints the saved theme itself.
 if (isWidgetWindow) useAppStore.setState(restoreSavedTheme());
@@ -39,7 +49,13 @@ function Root() {
   const dir = LANGUAGES.find((l) => l.code === locale)?.dir ?? "ltr";
   return (
     <DirectionProvider key={locale} dir={dir}>
-      {isWidgetWindow ? <QuickWidget /> : isQuickNote ? <QuickNoteCapture /> : <App />}
+      {isWidgetWindow ? (
+        <QuickWidget />
+      ) : isQuickNote ? (
+        <QuickNoteCapture />
+      ) : (
+        <App />
+      )}
     </DirectionProvider>
   );
 }

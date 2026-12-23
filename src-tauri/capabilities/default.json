@@ -35,6 +35,7 @@
     "fs:allow-remove",
     "fs:allow-watch",
     "fs:allow-unwatch",
+    "window-state:default",
     {
       "identifier": "fs:scope",
       "allow": [
@@ -71,9 +72,7 @@
     },
     {
       "identifier": "shell:allow-execute",
-      "allow": [
-        { "name": "git", "cmd": "git", "args": true }
-      ]
+      "allow": [{ "name": "git", "cmd": "git", "args": true }]
     }
   ]
 }
