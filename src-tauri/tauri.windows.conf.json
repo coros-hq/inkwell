@@ -4,14 +4,15 @@
     "windows": [
       {
         "title": "inkwell",
-        "width": 1440,
-        "height": 900,
+        "width": 1000,
+        "height": 700,
         "minWidth": 900,
         "minHeight": 600,
         "create": false,
         "decorations": false,
         "transparent": false,
-        "acceptFirstMouse": true
+        "acceptFirstMouse": true,
+        "center":true
       }
     ]
   }
