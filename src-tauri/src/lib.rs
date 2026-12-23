@@ -474,7 +474,17 @@ pub fn run() {
         // inkwell://join/<token> vault invite links (see src/lib/team.ts).
         .plugin(tauri_plugin_deep_link::init())
         // Restores each window's size/position on launch and saves it on exit.
-        .plugin(tauri_plugin_window_state::Builder::default().build());
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                // Restore everything except visibility: the window stays hidden
+                // (tauri.conf.json) and the frontend shows it once loaded, so it
+                // never flashes at the default position before the saved one.
+                .with_state_flags(
+                    tauri_plugin_window_state::StateFlags::all()
+                        .difference(tauri_plugin_window_state::StateFlags::VISIBLE),
+                )
+                .build(),
+        );
 
     #[cfg(desktop)]
     {
@@ -526,15 +536,6 @@ pub fn run() {
                     }
                     Err(e) => eprintln!("[inkwell] bad window config '{}': {e}", cfg.label),
                 }
-            }
-
-            // The window starts hidden (tauri.conf.json) so it never paints at the
-            // default geometry first: restore the saved size/position while hidden,
-            // then show it in its final place — no jump on launch.
-            if let Some(main) = app.get_webview_window(MAIN_LABEL) {
-                use tauri_plugin_window_state::{StateFlags, WindowExt};
-                let _ = main.restore_state(StateFlags::all());
-                let _ = main.show();
             }
 
             #[cfg(desktop)]

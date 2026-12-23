@@ -63,4 +63,12 @@ Promise.allSettled([rebasePortablePaths(), applyLanguage()]).then(() => {
       <Root />
     </React.StrictMode>,
   );
+  // The main window starts hidden so the window-state plugin can restore its
+  // size/position before it's ever shown (no jump on launch). Reveal it now
+  // that content is ready. The quick-note and widget windows manage their own.
+  if (!isQuickNote && !isWidgetWindow) {
+    import("@tauri-apps/api/window").then(({ getCurrentWindow }) =>
+      getCurrentWindow().show(),
+    );
+  }
 });
