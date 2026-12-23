@@ -528,6 +528,15 @@ pub fn run() {
                 }
             }
 
+            // The window starts hidden (tauri.conf.json) so it never paints at the
+            // default geometry first: restore the saved size/position while hidden,
+            // then show it in its final place — no jump on launch.
+            if let Some(main) = app.get_webview_window(MAIN_LABEL) {
+                use tauri_plugin_window_state::{StateFlags, WindowExt};
+                let _ = main.restore_state(StateFlags::all());
+                let _ = main.show();
+            }
+
             #[cfg(desktop)]
             {
                 use tauri::tray::TrayIconBuilder;
