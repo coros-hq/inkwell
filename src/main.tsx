@@ -15,14 +15,6 @@ import { LANGUAGES } from "./i18n/config";
 import { applyLanguage, useI18n, watchLanguage } from "./i18n";
 import { syncNativeLabels } from "./i18n/native";
 import "./styles/globals.css";
-import {
-  restoreWindowState,
-  saveLastWindowState,
-} from "./lib/restorePositionState";
-
-// save and restore last window state
-restoreWindowState();
-saveLastWindowState();
 
 installExternalLinkHandler();
 // Apply the saved font before first paint (also covers the quick-note window).

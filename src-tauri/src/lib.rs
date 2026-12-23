@@ -472,7 +472,9 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_process::init())
         // inkwell://join/<token> vault invite links (see src/lib/team.ts).
-        .plugin(tauri_plugin_deep_link::init());
+        .plugin(tauri_plugin_deep_link::init())
+        // Restores each window's size/position on launch and saves it on exit.
+        .plugin(tauri_plugin_window_state::Builder::default().build());
 
     #[cfg(desktop)]
     {
