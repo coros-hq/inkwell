@@ -584,6 +584,10 @@ pub fn run() {
             if window.label() == MAIN_LABEL {
                 if let WindowEvent::CloseRequested { api, .. } = event {
                     api.prevent_close();
+                    // Closing hides to tray, so RunEvent::Exit may not fire (e.g. the
+                    // app is killed later). Persist position/size now so it survives.
+                    use tauri_plugin_window_state::{AppHandleExt, StateFlags};
+                    let _ = window.app_handle().save_window_state(StateFlags::all());
                     // Hiding a macOS fullscreen window leaves its empty
                     // fullscreen Space behind (black screen). Leave fullscreen
                     // first and hide once the exit animation has finished.
