@@ -472,9 +472,16 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_process::init())
         // inkwell://join/<token> vault invite links (see src/lib/team.ts).
-        .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_deep_link::init());
+
+    #[cfg(desktop)]
+    {
+        // Updater isn't available on mobile targets.
+        builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+
         // Restores each window's size/position on launch and saves it on exit.
-        .plugin(
+        // Desktop-only (the crate is gated the same way in Cargo.toml).
+        builder = builder.plugin(
             tauri_plugin_window_state::Builder::default()
                 // Restore everything except visibility: the window stays hidden
                 // (tauri.conf.json) and the frontend shows it once loaded, so it
@@ -485,11 +492,6 @@ pub fn run() {
                 )
                 .build(),
         );
-
-    #[cfg(desktop)]
-    {
-        // Updater isn't available on mobile targets.
-        builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
 
         builder = builder.plugin(
             tauri_plugin_global_shortcut::Builder::new()
@@ -596,8 +598,12 @@ pub fn run() {
                     api.prevent_close();
                     // Closing hides to tray, so RunEvent::Exit may not fire (e.g. the
                     // app is killed later). Persist position/size now so it survives.
-                    use tauri_plugin_window_state::{AppHandleExt, StateFlags};
-                    let _ = window.app_handle().save_window_state(StateFlags::all());
+                    // Desktop-only: the window-state crate isn't built for mobile.
+                    #[cfg(desktop)]
+                    {
+                        use tauri_plugin_window_state::{AppHandleExt, StateFlags};
+                        let _ = window.app_handle().save_window_state(StateFlags::all());
+                    }
                     // Hiding a macOS fullscreen window leaves its empty
                     // fullscreen Space behind (black screen). Leave fullscreen
                     // first and hide once the exit animation has finished.

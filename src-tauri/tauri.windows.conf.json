@@ -4,8 +4,8 @@
     "windows": [
       {
         "title": "inkwell",
-        "width": 1000,
-        "height": 700,
+        "width": 1440,
+        "height": 900,
         "minWidth": 900,
         "minHeight": 600,
         "visible": false,
