@@ -7,13 +7,14 @@ import { LanguageSetting } from './LanguageSetting'
 import { getVersion } from '@tauri-apps/api/app'
 import { consumePendingSettingsSection, SETTINGS_SECTION_EVENT } from '../../lib/guide/bus'
 import { invoke } from '@tauri-apps/api/core'
-import { ArrowLeft, RefreshCw, Settings, X, Palette, Sun, Moon, Type, Folder, FolderOpen, Info, ChevronRight, Check, Plus, Pencil, Trash2, GitBranch, Eye, EyeOff, ExternalLink, Sparkles, Keyboard, RotateCcw, AlertTriangle, List, PencilIcon, Users, LogOut, Mail, Bot, HardDriveDownload } from 'lucide-react'
+import { ArrowLeft, RefreshCw, Settings, X, Palette, Sun, Moon, Type, Folder, FolderOpen, Info, ChevronRight, Check, Plus, Pencil, Trash2, GitBranch, Eye, EyeOff, ExternalLink, Sparkles, Keyboard, RotateCcw, AlertTriangle, List, PencilIcon, Activity, Users, LogOut, Mail, Bot, HardDriveDownload } from 'lucide-react'
 import { useAppStore, TOOLBAR_POSITIONS, type Abbreviation } from '../../store/useAppStore'
 import { cn } from '../../lib/utils'
 import { THEMES, DARK_THEMES, LIGHT_THEMES, type CustomTheme } from '../../lib/themes'
 import { ThemeEditor } from './ThemeEditor'
 import { FontPicker } from './FontPicker'
 import { BackupSection } from './BackupSection'
+import { ActivitySection } from './ActivitySection'
 import { switchVault } from '../../lib/switchVault'
 import { appActions } from '../../lib/appActions'
 import { portableRoot } from '../../lib/dataRoot'
@@ -39,7 +40,7 @@ import { formatTime, formatDateTime, formatDate, formatRelative, sentenceCase } 
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type Section = 'themes' | 'appearance' | 'interface' | 'editor' | 'features' | 'shortcuts' | 'abbreviations' | 'vault' | 'backup' | 'github' | 'claude' | 'sync' | 'team' | 'about'
+type Section = 'themes' | 'appearance' | 'interface' | 'editor' | 'features' | 'shortcuts' | 'abbreviations' | 'activity' | 'vault' | 'backup' | 'github' | 'claude' | 'sync' | 'team' | 'about'
 
 // ─── Font options ─────────────────────────────────────────────────────────────
 
@@ -86,6 +87,7 @@ const ALL_NAV_ITEMS: Array<{ id: Section; label: string; icon: React.FC<{ classN
   { id: 'features', get label() { return tr('settings.features') }, icon: Sparkles },
   { id: 'shortcuts', get label() { return tr('settings.shortcuts') }, icon: Keyboard },
   { id: 'abbreviations', get label() { return tr('settings.abbreviations') }, icon: List },
+  { id: 'activity', get label() { return tr('settings.activity') }, icon: Activity },
   { id: 'vault', get label() { return tr('settings.vaults') }, icon: Folder },
   { id: 'backup', get label() { return tr('settings.backup') }, icon: HardDriveDownload },
   { id: 'github', label: 'GitHub', icon: GitBranch },
@@ -593,6 +595,9 @@ export function SettingsPanel({ onBack }: { onBack?: () => void } = {}) {
 
         {/* ── Abbreviations ── */}
         {section === 'abbreviations' && <AbbreviationsSection />}
+
+        {/* ── Activity ── */}
+        {section === 'activity' && <ActivitySection />}
 
         {/* ── Vaults ── */}
         {section === 'vault' && (

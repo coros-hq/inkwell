@@ -49,7 +49,7 @@ export async function calendarDir(): Promise<string> {
 const ROOT_KEY = 'inkwell-portable-root'
 const PATH_KEYS = ['inkwell-last-vault', 'inkwell-backup-dir', 'inkwell-canvas-linked-vault']
 const RECENT_KEY = 'inkwell-recent-vaults'
-const PATH_KEY_PREFIXES = ['inkwell-boards:', 'inkwell-backup-last:']
+const PATH_KEY_PREFIXES = ['inkwell-boards:', 'inkwell-backup-last:', 'inkwell-activity:']
 
 const parentOf = (p: string) => p.slice(0, Math.max(p.lastIndexOf('/'), 0))
 

@@ -17,7 +17,7 @@ export interface GuidePlan {
 
 const VIEW_IDS = ['notes', 'board', 'trash']
 const FEATURE_IDS = ['brainstorm', 'calendar', 'canvas'] as const
-const SETTINGS_IDS = ['themes', 'appearance', 'interface', 'editor', 'features', 'shortcuts', 'abbreviations', 'vault', 'backup', 'github', 'claude', 'about']
+const SETTINGS_IDS = ['themes', 'appearance', 'interface', 'editor', 'features', 'shortcuts', 'abbreviations', 'activity', 'vault', 'backup', 'github', 'claude', 'about']
 
 function showSidebar() {
   const s = useAppStore.getState()

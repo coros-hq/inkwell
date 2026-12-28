@@ -26,6 +26,7 @@ export const BASE_ENTRIES: GuideEntry[] = [
   { id: 'features', get title() { return t('catalog.features') }, keywords: ['enable', 'toggle', 'turn', 'on', 'off', 'modules', 'optional'] },
   { id: 'shortcuts', get title() { return t('catalog.shortcuts') }, keywords: ['keyboard', 'keys', 'hotkeys', 'bindings', 'remap', 'combo', 'rebind'] },
   { id: 'abbreviations', get title() { return t('catalog.abbreviations') }, keywords: ['snippets', 'expand', 'replacement', 'shortcodes', 'autocomplete'] },
+  { id: 'activity', get title() { return t('catalog.activity') }, keywords: ['dashboard', 'stats', 'statistics', 'history', 'tracking', 'usage', 'progress', 'productivity'] },
   { id: 'vault', get title() { return t('catalog.vaults') }, keywords: ['folder', 'switch', 'open', 'create', 'location', 'storage', 'library', 'workspace'] },
   { id: 'backup', get title() { return t('catalog.backup') }, keywords: ['export', 'zip', 'restore', 'save', 'copy', 'archive', 'safe'] },
   { id: 'github', get title() { return t('catalog.github') }, keywords: ['git', 'sync', 'commit', 'push', 'repository', 'version', 'history'] },

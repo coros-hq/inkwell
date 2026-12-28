@@ -15,6 +15,8 @@ export interface Note {
   parentId?: string | null
   createdAt: Date
   updatedAt: Date
+  /** The file has no `created:` date, so `createdAt` is only when it was loaded. */
+  undated?: boolean
   wordCount: number
   attachments: Attachment[]
   linkedItems: LinkedItem[]
