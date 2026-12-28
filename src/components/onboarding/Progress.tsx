@@ -1,15 +1,16 @@
 import { motion } from 'motion/react'
+import { t } from '../../i18n'
 
 /** Thin segmented progress line; completed segments fill, the active one fills with a sweep. */
 export function Progress({ count, index, onSelect }: { count: number; index: number; onSelect: (i: number) => void }) {
   return (
-    <div className="flex items-center gap-2" role="tablist" aria-label="Onboarding progress">
+    <div className="flex items-center gap-2" role="tablist" aria-label={t('onboarding.onboardingProgress')}>
       {Array.from({ length: count }, (_, i) => (
         <button
           key={i}
           role="tab"
           aria-selected={i === index}
-          aria-label={`Step ${i + 1}`}
+          aria-label={t('onboarding.step', { value: i + 1 })}
           onClick={() => onSelect(i)}
           className="group flex h-5 w-10 items-center"
         >

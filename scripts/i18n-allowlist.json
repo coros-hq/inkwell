@@ -1,0 +1,347 @@
+{
+  "src/components/canvas/CanvasExportDialog.tsx": [
+    "PNG",
+    "SVG"
+  ],
+  "src/components/canvas/CanvasTemplatesPicker.tsx": [
+    "&lt;App /&gt;",
+    "API",
+    "API Server 1",
+    "API Server 2",
+    "Actor A",
+    "Actor B",
+    "Auth Middleware",
+    "Balancer",
+    "Both",
+    "Browser",
+    "Button States",
+    "CEO",
+    "Callback",
+    "Card Title",
+    "Central Idea",
+    "Client",
+    "Concept A",
+    "Concept B",
+    "Concept C",
+    "Concept D",
+    "Concept E",
+    "Concept F",
+    "Continue with Google",
+    "Create Account",
+    "D1 · Database",
+    "D2 · Redis Cache",
+    "Description…",
+    "End",
+    "Featured",
+    "Full Name",
+    "Handler",
+    "Home",
+    "Image",
+    "Item",
+    "Load",
+    "Main Topic",
+    "Manager A",
+    "Manager B",
+    "Order",
+    "Phase 1",
+    "Phase 2",
+    "Phase 3",
+    "Phase 4",
+    "PostgreSQL",
+    "Profile",
+    "Rate Limiter",
+    "Read More →",
+    "Report 1",
+    "Report 2",
+    "Report 3",
+    "Request",
+    "Response",
+    "Route Handler",
+    "Save",
+    "Search",
+    "Set A",
+    "Set B",
+    "Short description of the",
+    "Start",
+    "Step 1",
+    "Step 2",
+    "Topic A",
+    "Topic B",
+    "Topic C",
+    "Topic D",
+    "Topic E",
+    "Topic F",
+    "User",
+    "card content goes here.",
+    "or",
+    "places",
+    "users"
+  ],
+  "src/components/canvas/CanvasToolbar.tsx": [
+    "Georgia, Times New Roman, serif",
+    "Inter, system-ui, sans-serif",
+    "Kalam, \"Comic Sans MS\", cursive",
+    "Stroke …px",
+    "…px"
+  ],
+  "src/components/canvas/CanvasView.tsx": [
+    "Delete / Backspace"
+  ],
+  "src/components/canvas/canvasCategoryElements.ts": [
+    "Body content goes here.",
+    "Card Title",
+    "Description text",
+    "Dialog Title",
+    "Kalam, \"Comic Sans MS\", cursive",
+    "Load Balancer",
+    "Note: indexed on email",
+    "Option label",
+    "Placeholder…",
+    "Service ×3",
+    "Sign in",
+    "Supporting detail text.",
+    "Web App",
+    "Yes / No?"
+  ],
+  "src/components/canvas/canvasTemplates.ts": [
+    "Actor A",
+    "Actor B",
+    "Already have an account? Sign in",
+    "Auth Middleware",
+    "Business logic",
+    "Button States",
+    "Card Component Title",
+    "Central Idea",
+    "Concept A",
+    "Concept B",
+    "Concept C",
+    "Concept D",
+    "Concept E",
+    "Concept F",
+    "Continue with Google",
+    "Create Account",
+    "DB Query",
+    "Default",
+    "Disabled",
+    "Email",
+    "Full Name",
+    "HTTP Request",
+    "HTTP Response",
+    "Item Title …",
+    "Jan 15, 2025",
+    "John Doe",
+    "Kalam, \"Comic Sans MS\", cursive",
+    "Large",
+    "Main Topic",
+    "Manager A",
+    "Manager B",
+    "Medium",
+    "Password",
+    "Phase 1",
+    "Phase 2",
+    "Phase 3",
+    "Phase 4",
+    "Primary",
+    "Rate Limiter",
+    "Read More →",
+    "Redis Cache",
+    "Report 1",
+    "Report 2",
+    "Report 3",
+    "Route Handler",
+    "Save to Bookmarks",
+    "Set A",
+    "Set B",
+    "Short description of the content",
+    "Sign up for a free account",
+    "Size variants",
+    "Small",
+    "Step 1",
+    "Step 2",
+    "Subtitle / description",
+    "Topic A",
+    "Topic B",
+    "Topic C",
+    "Topic D",
+    "Topic E",
+    "Topic F",
+    "Verify JWT token",
+    "john@example.com"
+  ],
+  "src/components/collab/ShareVaultDialog.tsx": [
+    "teammate@example.com"
+  ],
+  "src/components/editor/ChartInsertDialog.tsx": [
+    "Row 1",
+    "Row …",
+    "Series 1",
+    "Series …"
+  ],
+  "src/components/editor/DataTable.tsx": [
+    "Column …"
+  ],
+  "src/components/editor/ShareDialog.tsx": [
+    "HTML",
+    "Markdown",
+    "PDF"
+  ],
+  "src/components/editor/TabsBlock.tsx": [
+    "Tab …"
+  ],
+  "src/components/layout/ClaudeActivity.tsx": [
+    "Claude"
+  ],
+  "src/components/layout/Sidebar.tsx": [
+    "Inkwell"
+  ],
+  "src/components/onboarding/Intro.tsx": [
+    "Inkwell"
+  ],
+  "src/components/onboarding/steps/CanvasHero.tsx": [
+    "API"
+  ],
+  "src/components/onboarding/steps/NotesHero.tsx": [
+    "E = mc"
+  ],
+  "src/components/onboarding/steps/VaultHero.tsx": [
+    "Inkwell",
+    "Meeting notes.md"
+  ],
+  "src/components/settings/JoinVaultDialog.tsx": [
+    "inkwell://join/…"
+  ],
+  "src/components/settings/LanguageSetting.tsx": [
+    "Pseudo (en-XA)"
+  ],
+  "src/components/settings/SettingsDialog.tsx": [
+    "Claude",
+    "Georgia",
+    "Georgia, 'Times New Roman', serif",
+    "GitHub",
+    "HH:MM",
+    "Inter",
+    "JetBrains Mono",
+    "Merriweather",
+    "System UI",
+    "YYYY-MM-DD",
+    "get_vault_info, list_notes, read_note, create_note, update_note, move_note, search_notes, list_calendar_events, create_calendar_event, update_calendar_event, delete_calendar_event",
+    "git@github.com:you/your-vault.git",
+    "inkwell",
+    "macOS",
+    "repo",
+    "teammate@example.com"
+  ],
+  "src/components/shared/GitHubSyncDialog.tsx": [
+    "<slug>.md",
+    "docs: sync \"…\" from inkwell",
+    "docs: sync … notes from inkwell"
+  ],
+  "src/components/shared/SearchOverlay.tsx": [
+    "esc",
+    "tab"
+  ],
+  "src/components/shared/SignInDialog.tsx": [
+    "you@example.com"
+  ],
+  "src/components/shared/TemplatePicker.tsx": [
+    "{{title}} {{date}} {{time}} {{day}}",
+    "⌘/Ctrl ↵"
+  ],
+  "src/components/shared/VaultPicker.tsx": [
+    "inkwell"
+  ],
+  "src/components/widget/QuickWidget.tsx": [
+    "@keyframes widget-pop { from { opacity: 0; transform: scale(.92) translateY(6px) } to { opacity: 1; transform: none } } @keyframes widget-glow { 0%,100% { opacity: .55 } 50% { opacity: .9 } } @media (prefers-reduced-motion: reduce) { .widget-anim { animation: none !important; transition: none !important } }"
+  ],
+  "src/lib/dataTable.ts": [
+    "Column …",
+    "Done",
+    "In progress",
+    "To do",
+    "URL"
+  ],
+  "src/lib/drawings.ts": [
+    "My canvas",
+    "Untitled drawing"
+  ],
+  "src/lib/editorExtensions.ts": [
+    "/alert",
+    "/badge",
+    "/badge/…",
+    "/board",
+    "/bold",
+    "/brainstorm",
+    "/bullet",
+    "/chart",
+    "/code",
+    "/divider",
+    "/heading1",
+    "/heading2",
+    "/heading3",
+    "/highlight",
+    "/italic",
+    "/mdtable",
+    "/numbered",
+    "/quote",
+    "/table",
+    "/tabs",
+    "/task",
+    "/template",
+    "/todo",
+    "/video"
+  ],
+  "src/lib/github.ts": [
+    "Bearer …"
+  ],
+  "src/lib/shortcuts.ts": [
+    "Alt"
+  ],
+  "src/lib/tabsBlock.ts": [
+    "Tab 1",
+    "Tab 2",
+    "Tab …"
+  ],
+  "src/lib/templates.ts": [
+    "Meeting {{date}}",
+    "To-do {{date}}",
+    "{{date}}"
+  ],
+  "src/lib/themes.ts": [
+    "Catppuccin Latte",
+    "Catppuccin Mocha",
+    "Dusk",
+    "Finder Blue",
+    "Fog",
+    "Forest",
+    "Graphite",
+    "Gruvbox",
+    "Ink",
+    "Ivory Ember",
+    "Midnight",
+    "Noir Ember",
+    "Onyx",
+    "Parchment",
+    "Sepia",
+    "Solarized Osaka"
+  ],
+  "src/lib/vault.ts": [
+    "Quick Note",
+    "Quick Notes"
+  ],
+  "src/lib/xmind.ts": [
+    "Untitled"
+  ],
+  "src/store/useAppStore.ts": [
+    "Getting Started",
+    "In Progress",
+    "In Review",
+    "To Do",
+    "Untitled",
+    "Untitled brainstorm",
+    "Welcome to inkwell"
+  ],
+  "src/store/useDrawingsStore.ts": [
+    "My canvas",
+    "Untitled drawing"
+  ]
+}

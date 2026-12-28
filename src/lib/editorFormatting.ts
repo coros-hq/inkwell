@@ -1,5 +1,6 @@
 import type { EditorView } from '@codemirror/view'
 import { EditorSelection, type EditorState } from '@codemirror/state'
+import { t } from '../i18n'
 
 // Shared inline/block markdown-toggling logic, used by both the floating
 // toolbar (mouse) and the editor's own keymap (Cmd/Ctrl+B, +I, ...).
@@ -94,15 +95,15 @@ export const FORMAT_TOOLBAR_ITEMS: Array<{
   className: string
   action: FormatAction
 } | null> = [
-  { label: 'B', title: 'Bold', className: 'font-bold', action: { type: 'inline', prefix: '**', suffix: '**' } },
-  { label: 'I', title: 'Italic', className: 'italic', action: { type: 'inline', prefix: '_', suffix: '_' } },
-  { label: 'U', title: 'Underline', className: 'underline', action: { type: 'inline', prefix: '<u>', suffix: '</u>' } },
-  { label: 'S', title: 'Strikethrough', className: 'line-through', action: { type: 'inline', prefix: '~~', suffix: '~~' } },
-  { label: '</>', title: 'Inline Code', className: 'font-mono text-[11px]', action: { type: 'inline', prefix: '`', suffix: '`' } },
+  { label: 'B', get title() { return t('editorFormatting.bold') }, className: 'font-bold', action: { type: 'inline', prefix: '**', suffix: '**' } },
+  { label: 'I', get title() { return t('editorFormatting.italic') }, className: 'italic', action: { type: 'inline', prefix: '_', suffix: '_' } },
+  { label: 'U', get title() { return t('editorFormatting.underline') }, className: 'underline', action: { type: 'inline', prefix: '<u>', suffix: '</u>' } },
+  { label: 'S', get title() { return t('editorFormatting.strikethrough') }, className: 'line-through', action: { type: 'inline', prefix: '~~', suffix: '~~' } },
+  { label: '</>', get title() { return t('editorFormatting.inlineCode') }, className: 'font-mono text-[11px]', action: { type: 'inline', prefix: '`', suffix: '`' } },
   null,
-  { label: 'H1', title: 'Heading 1', className: '', action: { type: 'block', prefix: '# ' } },
-  { label: 'H2', title: 'Heading 2', className: '', action: { type: 'block', prefix: '## ' } },
-  { label: 'H3', title: 'Heading 3', className: '', action: { type: 'block', prefix: '### ' } },
+  { label: 'H1', get title() { return t('editorFormatting.heading1') }, className: '', action: { type: 'block', prefix: '# ' } },
+  { label: 'H2', get title() { return t('editorFormatting.heading2') }, className: '', action: { type: 'block', prefix: '## ' } },
+  { label: 'H3', get title() { return t('editorFormatting.heading3') }, className: '', action: { type: 'block', prefix: '### ' } },
 ]
 
 export function applyFormatAction(view: EditorView, action: FormatAction) {

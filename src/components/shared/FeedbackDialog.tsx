@@ -3,6 +3,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { cn } from '../../lib/utils'
 import { openExternalUrl } from '../../lib/openExternal'
 import { FEEDBACK_URL, markFeedbackAsked, markFeedbackGiven, shouldShowFeedbackPrompt } from '../../lib/feedbackPrompt'
+import { t } from '../../i18n'
 
 /**
  * Blocking feedback prompt, shown at most once every 24 hours until the user agrees to share feedback,
@@ -36,11 +37,10 @@ export function FeedbackDialog() {
           )}
         >
           <Dialog.Title className="text-sm font-semibold text-foreground mb-1">
-            How is Inkwell working for you?
+            {t('shared.howIsInkwellWorkingFor')}
           </Dialog.Title>
           <Dialog.Description className="text-xs text-muted-foreground mb-5 leading-relaxed">
-            Inkwell is built in the open, and your feedback shapes what comes next. Tell us what
-            you like, what's missing, or what got in your way. We'll check in again tomorrow.
+            {t('shared.inkwellIsBuiltInThe')}
           </Dialog.Description>
 
           <div className="flex justify-end gap-2">
@@ -49,7 +49,7 @@ export function FeedbackDialog() {
               onClick={() => answer(false)}
               className="px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
-              No thanks
+              {t('shared.noThanks')}
             </button>
             <button
               type="button"
@@ -57,7 +57,7 @@ export function FeedbackDialog() {
               onClick={() => answer(true)}
               className="px-3 py-1.5 text-xs font-medium rounded-md bg-accent text-accent-foreground transition-opacity hover:opacity-90"
             >
-              Share feedback
+              {t('shared.shareFeedback')}
             </button>
           </div>
         </Dialog.Content>

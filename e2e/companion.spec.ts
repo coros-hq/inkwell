@@ -3,12 +3,14 @@ import { test as pure, expect as pureExpect } from '@playwright/test'
 import { BASE_ENTRIES, TOUR_ENTRIES, shortcutEntries } from '../src/lib/guide/catalog'
 import { search } from '../src/lib/guide/match'
 import { SHORTCUT_DEFS } from '../src/lib/shortcuts'
+import { applyLanguage } from '../src/i18n'
 
 // ── matcher quality (pure, no browser) ──────────────────────────────────────
 const ENTRIES = [...TOUR_ENTRIES, ...BASE_ENTRIES, ...shortcutEntries(SHORTCUT_DEFS)]
 const top = (q: string) => search(q, ENTRIES, 3).map((e) => e.id)
 
 pure.describe('companion matcher', () => {
+  pure.beforeAll(() => applyLanguage('en'))
   const cases: Array<[string, string]> = [
     ['where is the whiteboard', 'canvas'],
     ['draw a diagram', 'canvas'],

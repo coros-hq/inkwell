@@ -1,3 +1,5 @@
+import { isRtl } from '../i18n'
+
 /** Drag handler for a column's edge. `direction` is -1 when dragging left should widen it. */
 export function startColumnResize(
   e: React.MouseEvent,
@@ -6,7 +8,7 @@ export function startColumnResize(
   e.preventDefault()
   const startX = e.clientX
   const onMove = (ev: MouseEvent) => {
-    onResize(Math.min(max, Math.max(min, width + (ev.clientX - startX) * direction)))
+    onResize(Math.min(max, Math.max(min, width + (ev.clientX - startX) * direction * (isRtl() ? -1 : 1))))
   }
   const onUp = () => {
     window.removeEventListener('mousemove', onMove)

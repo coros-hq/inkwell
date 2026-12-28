@@ -4,6 +4,7 @@ import { useAppStore } from '../../store/useAppStore'
 import { INVITE_LINK_PREFIX } from '../../lib/team'
 import { AUTH_CALLBACK_PREFIX, completeAuthCallback } from '../../lib/auth'
 import { JoinVaultDialog } from '../settings/JoinVaultDialog'
+import { t } from '../../i18n'
 
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
@@ -28,8 +29,8 @@ export function CollabGlobals() {
       const authLink = urls?.find(u => u.startsWith(AUTH_CALLBACK_PREFIX))
       if (authLink) {
         completeAuthCallback(authLink)
-          .then(() => setCollabNotice('Email confirmed — you’re signed in.'))
-          .catch(e => setCollabNotice(e instanceof Error ? e.message : 'Could not confirm your email.'))
+          .then(() => setCollabNotice(t('collab.emailConfirmedYoureSignedIn')))
+          .catch(e => setCollabNotice(e instanceof Error ? e.message : t('collab.couldNotConfirmYourEmail')))
       }
     }
     import('@tauri-apps/plugin-deep-link').then(async ({ getCurrent, onOpenUrl }) => {
@@ -53,7 +54,7 @@ export function CollabGlobals() {
           <button
             onClick={() => setCollabNotice(null)}
             className="shrink-0 text-muted-foreground hover:text-foreground"
-            title="Dismiss"
+            title={t('collab.dismiss')}
           >
             <X className="w-3.5 h-3.5" />
           </button>

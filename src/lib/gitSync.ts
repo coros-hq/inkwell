@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 /**
  * gitSync.ts — git CLI wrapper for whole-vault sync.
  *
@@ -38,8 +39,7 @@ export function describeError(e: unknown): string {
   if (e instanceof Error) return e.message
   if (typeof e === 'string' && e.trim()) return e
   if (e == null) {
-    return 'No response from the shell plugin. This usually means the app needs a full restart — ' +
-      'capability changes (like git execute permission) are only picked up when the Tauri process starts, not on a page reload.'
+    return t('gitSync.noShellResponse')
   }
   try { return JSON.stringify(e) } catch { return String(e) }
 }

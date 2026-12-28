@@ -5,13 +5,14 @@ import { cn } from '../../lib/utils'
 import { useAppStore } from '../../store/useAppStore'
 import { useEditorViewRef, useOwnEditorRequest } from './EditorViewContext'
 import { parseSpec, type ChartType } from './MarkdownChart'
+import { t } from '../../i18n'
 
 const TYPE_OPTIONS: { value: ChartType; label: string }[] = [
-  { value: 'bar', label: 'Bar' },
-  { value: 'line', label: 'Line' },
-  { value: 'area', label: 'Area' },
-  { value: 'pie', label: 'Pie' },
-  { value: 'donut', label: 'Donut' },
+  { value: 'bar', get label() { return t('editor.bar') } },
+  { value: 'line', get label() { return t('editor.line') } },
+  { value: 'area', get label() { return t('editor.area') } },
+  { value: 'pie', get label() { return t('editor.pie') } },
+  { value: 'donut', get label() { return t('editor.donut') } },
 ]
 
 const MAX_SERIES = 8
@@ -144,7 +145,7 @@ export function ChartInsertDialog() {
             <div className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4 text-foreground" />
               <Dialog.Title className="text-sm font-semibold text-foreground">
-                {chartInsertRequest?.mode === 'edit' ? 'Edit Chart' : 'Insert Chart'}
+                {chartInsertRequest?.mode === 'edit' ? t('editor.editChart') : t('editor.insertChart')}
               </Dialog.Title>
             </div>
             <Dialog.Close asChild>
@@ -159,7 +160,7 @@ export function ChartInsertDialog() {
 
               {/* Chart type */}
               <div className="space-y-1.5">
-                <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Chart type</label>
+                <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">{t('editor.chartType')}</label>
                 <div className="flex gap-1.5">
                   {TYPE_OPTIONS.map(opt => (
                     <button
@@ -180,11 +181,11 @@ export function ChartInsertDialog() {
 
               {/* Title */}
               <div className="space-y-1.5">
-                <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Title (optional)</label>
+                <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">{t('editor.titleOptional')}</label>
                 <input
                   value={title}
                   onChange={e => setTitle(e.target.value)}
-                  placeholder="e.g. Weekly Sales"
+                  placeholder={t('editor.eGWeeklySales')}
                   className="w-full px-3 py-1.5 rounded-lg text-xs bg-surface border border-border text-foreground placeholder:text-tertiary focus:outline-none focus:border-accent/50"
                 />
               </div>
@@ -192,14 +193,14 @@ export function ChartInsertDialog() {
               {/* Data grid */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Data</label>
+                  <label className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">{t('editor.data')}</label>
                   {!isPie && (
                     <button
                       onClick={addSeries}
                       disabled={seriesLabels.length >= MAX_SERIES}
                       className="flex items-center gap-1 text-[11px] text-accent hover:opacity-80 disabled:opacity-40 disabled:pointer-events-none"
                     >
-                      <Plus className="w-3 h-3" /> Series
+                      <Plus className="w-3 h-3" />{' '} {t('editor.series')}
                     </button>
                   )}
                 </div>
@@ -208,7 +209,7 @@ export function ChartInsertDialog() {
                   <table className="w-full text-xs border-collapse">
                     <thead>
                       <tr className="border-b border-border bg-surface/60">
-                        <th className="px-2 py-1.5 text-left font-medium text-muted-foreground w-[30%]">Label</th>
+                        <th className="px-2 py-1.5 text-start font-medium text-muted-foreground w-[30%]">{t('editor.label')}</th>
                         {(isPie ? [seriesLabels[0] ?? 'Value'] : seriesLabels).map((label, s) => (
                           <th key={s} className="px-2 py-1 font-medium">
                             <div className="flex items-center gap-1">
@@ -271,7 +272,7 @@ export function ChartInsertDialog() {
                   disabled={categories.length >= MAX_ROWS}
                   className="flex items-center gap-1 text-[11px] text-accent hover:opacity-80 disabled:opacity-40 disabled:pointer-events-none"
                 >
-                  <Plus className="w-3 h-3" /> Row
+                  <Plus className="w-3 h-3" />{' '} {t('editor.row')}
                 </button>
               </div>
 
@@ -279,14 +280,14 @@ export function ChartInsertDialog() {
               <div className="flex items-center gap-2 pt-1">
                 <Dialog.Close asChild>
                   <button className="flex-1 py-2 rounded-lg text-xs font-medium border border-border text-muted-foreground hover:text-foreground hover:border-accent/50 transition-colors">
-                    Cancel
+                    {t('editor.cancel')}
                   </button>
                 </Dialog.Close>
                 <button
                   onClick={handleInsert}
                   className="flex-1 py-2 rounded-lg text-xs font-medium bg-accent text-white hover:opacity-90 transition-colors"
                 >
-                  {chartInsertRequest?.mode === 'edit' ? 'Save Changes' : 'Insert Chart'}
+                  {chartInsertRequest?.mode === 'edit' ? t('editor.saveChanges') : t('editor.insertChart')}
                 </button>
               </div>
             </div>

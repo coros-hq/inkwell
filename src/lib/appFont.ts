@@ -13,6 +13,11 @@ export function savedAppFont(): string {
   try { return localStorage.getItem(APP_FONT_KEY) || DEFAULT_APP_FONT } catch { return DEFAULT_APP_FONT }
 }
 
+/** Puts the per-language system fonts (globals.css) ahead of the generic family. */
+function withScriptFonts(stack: string): string {
+  return stack.replace(/,\s*(sans-serif|serif|monospace)\s*$/, ', var(--font-script), $1')
+}
+
 export function applyAppFont(stack: string): void {
-  document.documentElement.style.setProperty('--font-app', stack || DEFAULT_APP_FONT)
+  document.documentElement.style.setProperty('--font-app', withScriptFonts(stack || DEFAULT_APP_FONT))
 }

@@ -6,8 +6,35 @@
 
 /* The user-chosen UI font (Settings → Appearance); see src/lib/appFont.ts */
 :root {
-  --font-app: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-app: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', var(--font-script), sans-serif;
+  --font-script: system-ui;
 }
+
+/* System fonts for scripts the interface font doesn't cover. Nothing is bundled. */
+:root:lang(ar) { --font-script: 'SF Arabic', 'Geeza Pro', 'Segoe UI', 'Noto Sans Arabic', 'Noto Naskh Arabic'; }
+:root:lang(zh-CN) { --font-script: 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC'; }
+:root:lang(ja) { --font-script: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', 'Noto Sans CJK JP', 'Noto Sans JP'; }
+
+/* ── Right-to-left ───────────────────────────────────────────────────────── */
+/* Icons that point along the reading direction. `scale` composes with Tailwind's rotate. */
+[dir='rtl'] :is(.lucide-chevron-left, .lucide-chevron-right, .lucide-chevrons-left, .lucide-chevrons-right,
+  .lucide-arrow-left, .lucide-arrow-right, .lucide-panel-left, .lucide-panel-right, .lucide-panel-left-open,
+  .lucide-panel-left-close, .lucide-corner-down-right, .lucide-log-out, .lucide-external-link) {
+  scale: -1 1;
+}
+/* Code, paths, URLs, shortcuts and maths read left to right inside RTL text. */
+[dir='rtl'] :is(pre, code, kbd, samp, .katex, input[type='url'], .cm-inline-code, .cm-code-block) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+/* The user's own words (titles, previews, paths) take their direction from what they say. */
+[dir='rtl'] :is(.truncate, [class*='line-clamp'], input, textarea, .canvas-notes-preview :is(p, li, h1, h2, h3)) {
+  unicode-bidi: plaintext;
+}
+/* ...while still lining up with the rest of the interface. */
+[dir='rtl'] :is(.truncate, [class*='line-clamp']):not(.text-center) { text-align: right; }
+/* Drawings and charts are laid out by coordinates, not by reading order. */
+[dir='rtl'] svg { direction: ltr; }
 
 /* Allow Tauri window transparency to reach the sidebar backdrop-filter */
 html, body, #root {
@@ -703,12 +730,12 @@ html[data-theme="finder_blue"] {
 .canvas-notes-preview h3   { font-size: 0.95em; }
 .canvas-notes-preview p    { margin: 0.5em 0; }
 .canvas-notes-preview ul,
-.canvas-notes-preview ol   { padding-left: 1.4em; margin: 0.5em 0; }
+.canvas-notes-preview ol   { padding-inline-start: 1.4em; margin: 0.5em 0; }
 .canvas-notes-preview li   { margin: 0.2em 0; }
 .canvas-notes-preview code { font-family: 'JetBrains Mono', 'Menlo', monospace; font-size: 0.85em; background: hsl(var(--muted)); padding: 0.1em 0.35em; border-radius: 4px; }
 .canvas-notes-preview pre  { background: hsl(var(--muted)); padding: 0.8em 1em; border-radius: 6px; overflow-x: auto; margin: 0.6em 0; }
 .canvas-notes-preview pre code { background: none; padding: 0; }
-.canvas-notes-preview blockquote { border-left: 3px solid hsl(var(--border)); padding-left: 0.8em; color: hsl(var(--muted-foreground)); margin: 0.5em 0; }
+.canvas-notes-preview blockquote { border-inline-start: 3px solid hsl(var(--border)); padding-inline-start: 0.8em; color: hsl(var(--muted-foreground)); margin: 0.5em 0; }
 .canvas-notes-preview a    { color: hsl(var(--accent)); text-decoration: underline; text-underline-offset: 2px; }
 .canvas-notes-preview hr   { border: none; border-top: 1px solid hsl(var(--border)); margin: 1em 0; }
 .canvas-notes-preview strong { font-weight: 600; }
@@ -734,8 +761,8 @@ html[data-theme="finder_blue"] {
      pre-wrap keeps leading indentation intact. */
   white-space: pre-wrap !important;
   overflow-wrap: anywhere;
-  padding-left: 14px !important;
-  padding-right: 14px !important;
+  padding-inline-start: 14px !important;
+  padding-inline-end: 14px !important;
 }
 
 .cm-line.cm-line-codeblock {
@@ -745,7 +772,7 @@ html[data-theme="finder_blue"] {
 .cm-code-copy {
   position: absolute;
   top: 6px;
-  right: 8px;
+  inset-inline-end: 8px;
   opacity: 0;
   transition: opacity 0.15s;
   font-family: inherit;
@@ -784,8 +811,8 @@ html[data-theme="finder_blue"] {
 }
 
 .cm-line.cm-line-blockquote {
-  border-left: 3px solid hsl(var(--border));
-  padding-left: 14px !important;
+  border-inline-start: 3px solid hsl(var(--border));
+  padding-inline-start: 14px !important;
   font-style: italic;
 }
 
@@ -839,7 +866,7 @@ html[data-theme="finder_blue"] {
 .structure-rail {
   position: absolute;
   top: 0;
-  right: 14px;
+  inset-inline-end: 14px;
   bottom: 0;
   width: 16px;
   display: flex;
@@ -901,7 +928,7 @@ html[data-theme="finder_blue"] {
 
 .structure-rail-label {
   position: absolute;
-  right: 20px;
+  inset-inline-end: 20px;
   top: 50%;
   transform: translateY(-50%);
   white-space: nowrap;
@@ -1025,8 +1052,8 @@ li:has(> i.bc-pink)::marker { color: #d6409f; }
 }
 /* The last buttons sit at the window edge, so their label opens leftwards. */
 [data-tip]:nth-last-child(-n + 2)::after {
-  left: auto;
-  right: 0;
+  inset-inline-start: auto;
+  inset-inline-end: 0;
   transform: none;
 }
 
@@ -1081,11 +1108,11 @@ li:has(> i.bc-pink)::marker { color: #d6409f; }
 /* ── Columns: hairline dividers and quiet selection ──────────────────────── */
 :not(.ui-floating) > .ui-sidebar-slot .ui-sidebar,
 :not(.ui-floating) > .ui-note-list {
-  border-right: 1px solid hsl(var(--border));
+  border-inline-end: 1px solid hsl(var(--border));
 }
 .ui-sidebar-right:not(.ui-floating) > .ui-sidebar-slot .ui-sidebar {
-  border-right: 0;
-  border-left: 1px solid hsl(var(--border));
+  border-inline-end: 0;
+  border-inline-start: 1px solid hsl(var(--border));
 }
 /* Selection is a neutral lift of the text colour, so it sits well in every theme
    and leaves the accent for things you can act on. */
@@ -1115,7 +1142,7 @@ li:has(> i.bc-pink)::marker { color: #d6409f; }
 .tree-branch::after {
   content: '';
   position: absolute;
-  left: var(--tree-x);
+  inset-inline-start: var(--tree-x);
   pointer-events: none;
   z-index: 1;
 }
@@ -1123,7 +1150,7 @@ li:has(> i.bc-pink)::marker { color: #d6409f; }
 .tree-branch::before {
   top: 0;
   bottom: 0;
-  border-left: var(--tree-line);
+  border-inline-start: var(--tree-line);
 }
 /* the tick across to this item */
 .tree-branch::after {

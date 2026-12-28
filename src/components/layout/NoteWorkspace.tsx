@@ -7,6 +7,7 @@ import { ContextMenu } from '../shared/ContextMenu'
 import { EditorPane } from './EditorPane'
 import { isWindowsApp } from '../../lib/platform'
 import { useUiStore } from '../../store/useUiStore'
+import { t, isRtl, logicalKey } from '../../i18n'
 
 /** True when nothing to the left of the workspace clears the macOS traffic lights. */
 function useNeedsTrafficSpacer() {
@@ -24,34 +25,34 @@ function PaneTabs({ pane, split, spacer }: { pane: NotePane; split: boolean; spa
   return (
     <div className="h-9 shrink-0 flex items-center border-b border-border gap-1 px-1" data-testid="pane-tabs">
       {spacer && pane.id === s.notePanes[0].id && <div className="w-20 shrink-0" data-tauri-drag-region />}
-      {s.noteSidebarMode === 'tabs' && <button className={buttonClass} title="Show note list" onClick={() => s.setNoteSidebarMode('list')}><List size={14} /></button>}
-      <div className="flex flex-1 min-w-0 items-stretch overflow-x-auto h-full" role="tablist" aria-label="Open notes">
+      {s.noteSidebarMode === 'tabs' && <button className={buttonClass} title={t('layout.showNoteList')} onClick={() => s.setNoteSidebarMode('list')}><List size={14} /></button>}
+      <div className="flex flex-1 min-w-0 items-stretch overflow-x-auto h-full" role="tablist" aria-label={t('layout.openNotes')}>
         {showTabs ? pane.tabs.map(id => {
           const note = s.notes.find(n => n.id === id)
           if (!note) return null
           return (
-            <div key={id} className={cn('group flex items-center shrink-0 max-w-[180px] border-r border-border', pane.activeNoteId === id && 'bg-active')}
+            <div key={id} className={cn('group flex items-center shrink-0 max-w-[180px] border-e border-border', pane.activeNoteId === id && 'bg-active')}
               onContextMenu={e => { e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY, noteId: id }) }}>
               <button role="tab" aria-selected={pane.activeNoteId === id} className="text-xs truncate px-3 py-2 min-w-0 text-foreground"
                 onClick={() => s.openNoteInPane(id, pane.id)}>{note.title}</button>
-              <button title="Close tab" aria-label={`Close ${note.title} tab`} className="p-1 mr-1 text-muted-foreground hover:text-foreground rounded hover:bg-surface"
+              <button title={t('layout.closeTab')} aria-label={t('layout.closeTab2', { title: note.title })} className="p-1 me-1 text-muted-foreground hover:text-foreground rounded hover:bg-surface"
                 onClick={() => s.closePaneTab(pane.id, id)}><X size={12} /></button>
             </div>
           )
-        }) : <span className="px-2 self-center text-xs text-muted-foreground">Notes</span>}
+        }) : <span className="px-2 self-center text-xs text-muted-foreground">{t('layout.notes')}</span>}
       </div>
-      <button className={buttonClass} title={split ? 'Open to the right' : 'Split view'} disabled={!pane.activeNoteId}
+      <button className={buttonClass} title={split ? t('layout.openToTheRight') : t('layout.splitView')} disabled={!pane.activeNoteId}
         onClick={() => s.openNoteToRight(pane.activeNoteId)}><Columns2 size={14} /></button>
       {split && <>
-        <button className={buttonClass} title={s.maximizedNotePaneId === pane.id ? 'Restore split' : 'Maximize pane'}
+        <button className={buttonClass} title={s.maximizedNotePaneId === pane.id ? t('layout.restoreSplit') : t('layout.maximizePane')}
           onClick={() => s.maximizeNotePane(s.maximizedNotePaneId === pane.id ? null : pane.id)}>
           {s.maximizedNotePaneId === pane.id ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
         </button>
-        <button className={buttonClass} title="Close pane" onClick={() => s.closeNotePane(pane.id)}><X size={14} /></button>
+        <button className={buttonClass} title={t('layout.closePane')} onClick={() => s.closeNotePane(pane.id)}><X size={14} /></button>
       </>}
       {menu && <ContextMenu x={menu.x} y={menu.y} onClose={() => setMenu(null)} items={[
-        { label: 'Open to the right', onClick: () => s.openNoteToRight(menu.noteId) },
-        { label: 'Close tab', onClick: () => s.closePaneTab(pane.id, menu.noteId) },
+        { label: t('layout.openToTheRight'), onClick: () => s.openNoteToRight(menu.noteId) },
+        { label: t('layout.closeTab'), onClick: () => s.closePaneTab(pane.id, menu.noteId) },
       ]} />}
     </div>
   )
@@ -83,7 +84,7 @@ export function NoteWorkspace() {
     setDragging(true)
     const move = (e: globalThis.PointerEvent) => {
       const rect = host.current?.getBoundingClientRect()
-      if (rect) resize((e.clientX - rect.left) / available)
+      if (rect) resize((isRtl() ? rect.right - e.clientX : e.clientX - rect.left) / available)
     }
     const stop = () => {
       setDragging(false)
@@ -101,22 +102,22 @@ export function NoteWorkspace() {
   const switcher = split && (narrow || !!maximizedNotePaneId)
   return (
     <div ref={host} className="flex-1 flex flex-col min-w-0 overflow-hidden" data-testid="note-workspace">
-      {switcher && <div className="h-9 shrink-0 flex items-stretch gap-1 px-1 border-b border-border" role="group" aria-label="Switch note pane">
+      {switcher && <div className="h-9 shrink-0 flex items-stretch gap-1 px-1 border-b border-border" role="group" aria-label={t('layout.switchNotePane')}>
         {needsSpacer && <div className="w-20 shrink-0" data-tauri-drag-region />}
-        {notePanes.map((p, i) => <button key={p.id} className={cn('px-3 text-xs border-r border-border text-foreground', activeNotePaneId === p.id ? 'bg-active' : 'text-muted-foreground hover:bg-surface')}
-          aria-pressed={activeNotePaneId === p.id} onClick={() => activate(p.id)}>Pane {i + 1}</button>)}
+        {notePanes.map((p, i) => <button key={p.id} className={cn('px-3 text-xs border-e border-border text-foreground', activeNotePaneId === p.id ? 'bg-active' : 'text-muted-foreground hover:bg-surface')}
+          aria-pressed={activeNotePaneId === p.id} onClick={() => activate(p.id)}>{t('layout.pane', { n: i + 1 })}</button>)}
       </div>}
       <div className="flex flex-1 min-h-0 min-w-0">
         {notePanes.map((pane, index) => <div key={pane.id} className="contents">
-          {index === 1 && !soloId && <div role="separator" aria-label="Resize note panes" aria-orientation="vertical" tabIndex={0}
+          {index === 1 && !soloId && <div role="separator" aria-label={t('layout.resizeNotePanes')} aria-orientation="vertical" tabIndex={0}
             aria-valuemin={Math.round(minimum * 100)} aria-valuemax={Math.round((1 - minimum) * 100)} aria-valuenow={Math.round(ratio * 100)}
             className={cn('w-1.5 shrink-0 cursor-col-resize touch-none hover:bg-accent/30 focus-visible:bg-accent/30 outline-none', dragging && 'bg-accent/30')}
             onPointerDown={startResize} onDoubleClick={() => setNotePaneRatio(0.5)}
             onKeyDown={e => {
-              if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); resize(ratio + (e.key === 'ArrowLeft' ? -0.05 : 0.05)) }
+              if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); resize(ratio + (logicalKey(e.key) === 'ArrowLeft' ? -0.05 : 0.05)) }
               if (e.key === 'Home') { e.preventDefault(); setNotePaneRatio(0.5) }
             }} />}
-          <section role="region" aria-label={`Note pane ${index + 1}`} data-note-pane={pane.id} data-pane-active={activeNotePaneId === pane.id}
+          <section role="region" aria-label={t('layout.notePane', { value: index + 1 })} data-note-pane={pane.id} data-pane-active={activeNotePaneId === pane.id}
             hidden={!!soloId && soloId !== pane.id}
             onPointerDownCapture={() => activate(pane.id)} onFocusCapture={() => activate(pane.id)}
             className={cn('ui-panel flex flex-col min-w-0 overflow-hidden', bodyGlass ? 'glass-card' : 'bg-background', split && activeNotePaneId === pane.id && 'ring-1 ring-inset ring-border-strong')}

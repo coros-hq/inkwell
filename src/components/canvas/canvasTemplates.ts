@@ -1,5 +1,6 @@
 import type { Shape } from './canvasTypes'
 import { uid, TEMPLATE_PLACEHOLDER_COLOR } from './canvasTypes'
+import { t } from '../../i18n'
 
 const C  = TEMPLATE_PLACEHOLDER_COLOR
 const FN = 'Kalam, "Comic Sans MS", cursive'
@@ -566,10 +567,10 @@ function makeCardComponent(): Shape[] {
 export type TemplateCategory = 'diagrams' | 'database' | 'architecture' | 'design'
 
 export const TEMPLATE_CATEGORIES: { id: TemplateCategory; label: string; emoji: string }[] = [
-  { id: 'diagrams',     label: 'Diagrams',     emoji: '◇' },
-  { id: 'database',     label: 'Database',     emoji: '⊡' },
-  { id: 'architecture', label: 'Architecture', emoji: '⊕' },
-  { id: 'design',       label: 'Design',       emoji: '▣' },
+  { id: 'diagrams',     get label() { return t('canvas.diagrams') },     emoji: '◇' },
+  { id: 'database',     get label() { return t('canvas.database') },     emoji: '⊡' },
+  { id: 'architecture', get label() { return t('canvas.architecture') }, emoji: '⊕' },
+  { id: 'design',       get label() { return t('canvas.design') },       emoji: '▣' },
 ]
 
 export interface DiagramTemplate {
@@ -582,24 +583,24 @@ export interface DiagramTemplate {
 
 export const TEMPLATES: DiagramTemplate[] = [
   // Diagrams
-  { id: 'flowchart', name: 'Flowchart',   description: 'Start · steps · end with arrows',   category: 'diagrams',     create: makeFlowchart  },
-  { id: 'mindmap',   name: 'Mind Map',    description: 'Central topic with 6 branches',      category: 'diagrams',     create: makeMindMap    },
-  { id: 'orgchart',  name: 'Org Chart',   description: '3-level hierarchy with reports',     category: 'diagrams',     create: makeOrgChart   },
-  { id: 'sequence',  name: 'Sequence',    description: '2 actors · request / response',      category: 'diagrams',     create: makeSequence   },
-  { id: 'timeline',  name: 'Timeline',    description: '4 milestones on a horizontal axis',  category: 'diagrams',     create: makeTimeline   },
-  { id: 'venn',      name: 'Venn Diagram',description: '2 overlapping sets with labels',     category: 'diagrams',     create: makeVenn       },
+  { id: 'flowchart', name: 'Flowchart',   get description() { return t('canvas.startStepsEndWithArrows') },   category: 'diagrams',     create: makeFlowchart  },
+  { id: 'mindmap',   get name() { return t('canvas.mindMap') },    get description() { return t('canvas.centralTopicWith6Branches') },      category: 'diagrams',     create: makeMindMap    },
+  { id: 'orgchart',  get name() { return t('canvas.orgChart') },   get description() { return t('canvas.3LevelHierarchyWithReports') },     category: 'diagrams',     create: makeOrgChart   },
+  { id: 'sequence',  name: 'Sequence',    get description() { return t('canvas.2ActorsRequestResponse') },      category: 'diagrams',     create: makeSequence   },
+  { id: 'timeline',  name: 'Timeline',    get description() { return t('canvas.4MilestonesOnAHorizontal') },  category: 'diagrams',     create: makeTimeline   },
+  { id: 'venn',      get name() { return t('canvas.vennDiagram') },get description() { return t('canvas.2OverlappingSetsWithLabels') },     category: 'diagrams',     create: makeVenn       },
   // Database
-  { id: 'er',        name: 'ER Diagram',  description: '2 entities · 1:N relationship',      category: 'database',     create: makeERDiagram  },
-  { id: 'schema',    name: 'Table Schema',description: 'SQL table with typed columns',       category: 'database',     create: makeSchemaTable},
-  { id: 'dataflow',  name: 'Data Flow',   description: 'Client → process → store (DFD)',     category: 'database',     create: makeDataFlow   },
+  { id: 'er',        get name() { return t('canvas.erDiagram') },  get description() { return t('canvas.2Entities1NRelationship') },      category: 'database',     create: makeERDiagram  },
+  { id: 'schema',    get name() { return t('canvas.tableSchema') },get description() { return t('canvas.sqlTableWithTypedColumns') },       category: 'database',     create: makeSchemaTable},
+  { id: 'dataflow',  get name() { return t('canvas.dataFlow') },   get description() { return t('canvas.clientProcessStoreDfd') },     category: 'database',     create: makeDataFlow   },
   // Architecture
-  { id: 'sysdesign', name: 'System Design',   description: 'Client · LB · servers · DB',   category: 'architecture', create: makeSystemDesign  },
-  { id: 'comptree',  name: 'Component Tree',  description: 'React-style component hierarchy',category: 'architecture', create: makeComponentTree },
-  { id: 'apiflow',   name: 'API Flow',         description: 'Request lifecycle, 6 steps',    category: 'architecture', create: makeAPIFlow       },
-  { id: 'brainstorm',name: 'Brainstorm',       description: 'Central idea with 6 concepts',  category: 'architecture', create: makeBrainstorm    },
+  { id: 'sysdesign', get name() { return t('canvas.systemDesign') },   get description() { return t('canvas.clientLbServersDb') },   category: 'architecture', create: makeSystemDesign  },
+  { id: 'comptree',  get name() { return t('canvas.componentTree') },  get description() { return t('canvas.reactStyleComponentHierarchy') },category: 'architecture', create: makeComponentTree },
+  { id: 'apiflow',   get name() { return t('canvas.apiFlow') },         get description() { return t('canvas.requestLifecycle6Steps') },    category: 'architecture', create: makeAPIFlow       },
+  { id: 'brainstorm',name: 'Brainstorm',       get description() { return t('canvas.centralIdeaWith6Concepts') },  category: 'architecture', create: makeBrainstorm    },
   // Design
-  { id: 'uiframe',   name: 'UI Frame',     description: 'Mobile wireframe with nav + cards', category: 'design',       create: makeUIFrame       },
-  { id: 'buttons',   name: 'Button States',description: 'Default · primary · disabled sizes',category: 'design',       create: makeButtonStates  },
-  { id: 'form',      name: 'Input Form',   description: 'Labels · fields · submit button',   category: 'design',       create: makeInputForm     },
-  { id: 'card',      name: 'Card Component',description: 'Image · badge · text · CTA',      category: 'design',       create: makeCardComponent },
+  { id: 'uiframe',   get name() { return t('canvas.uiFrame') },     get description() { return t('canvas.mobileWireframeWithNavCards') }, category: 'design',       create: makeUIFrame       },
+  { id: 'buttons',   get name() { return t('canvas.buttonStates') },get description() { return t('canvas.defaultPrimaryDisabledSizes') },category: 'design',       create: makeButtonStates  },
+  { id: 'form',      get name() { return t('canvas.inputForm') },   get description() { return t('canvas.labelsFieldsSubmitButton') },   category: 'design',       create: makeInputForm     },
+  { id: 'card',      get name() { return t('canvas.cardComponent') },get description() { return t('canvas.imageBadgeTextCta') },      category: 'design',       create: makeCardComponent },
 ]

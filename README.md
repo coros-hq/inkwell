@@ -135,6 +135,12 @@ Try asking:
 - Share a vault by email or invite link as editor or viewer, with live presence
 - Vaults you do not share are not uploaded to inkwell's sharing service
 
+## Languages
+
+The interface is available in English, French, Arabic (right-to-left), Simplified Chinese and Japanese. The translations other than English are drafts that no native speaker has reviewed yet. Pick one in Settings → Appearance → Language.
+
+If you read one of these languages, corrections are very welcome: see [docs/i18n.md](docs/i18n.md).
+
 ## Build from source
 
 See [docs/development.md](docs/development.md) for prerequisites, commands and internals, and [docs/releasing.md](docs/releasing.md) for the release process.

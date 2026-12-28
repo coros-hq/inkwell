@@ -85,9 +85,13 @@ test('note and tab menus open to the right without a third pane', async ({ app }
 })
 
 test('multi-selected notes open together as tabs', async ({ app }) => {
+  // The note list only appears once a note is opened from the sidebar tree.
   await app.getByText('Welcome', { exact: true }).first().click()
-  await app.getByText('Groceries', { exact: true }).first().click({ modifiers: ['Meta'] })
-  await app.getByText('Groceries', { exact: true }).first().click({ button: 'right' })
+  // Then scope to the list: the sidebar tree lists these notes too, with a different menu.
+  const list = app.getByTestId('note-list')
+  await list.getByText('Welcome', { exact: true }).click()
+  await list.getByText('Groceries', { exact: true }).click({ modifiers: ['Meta'] })
+  await list.getByText('Groceries', { exact: true }).click({ button: 'right' })
   await app.getByText('Open 2 notes as tabs', { exact: true }).click()
   await expect(left(app).getByRole('tab', { name: 'Welcome', exact: true })).toBeVisible()
   await expect(left(app).getByRole('tab', { name: 'Groceries', exact: true })).toBeVisible()

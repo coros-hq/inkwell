@@ -1,6 +1,7 @@
 import { Folder, FileText, Lock } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { SPRING } from '../presets'
+import { t } from '../../../i18n'
 
 const FILES = ['Welcome.md', 'Ideas.md', 'Roadmap.md', 'Meeting notes.md']
 
@@ -23,7 +24,7 @@ export function VaultHero() {
             className="flex items-center gap-1 rounded-full bg-accent/15 px-2.5 py-1 text-[10px] font-medium text-accent"
             initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ ...SPRING, delay: 1.2 }}
           >
-            <Lock className="h-3 w-3" /> on your disk
+            <Lock className="h-3 w-3" />{' '} {t('onboarding.onYourDisk')}
           </motion.span>
         </div>
         <div className="space-y-2">

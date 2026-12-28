@@ -115,13 +115,13 @@ export function markdownEditorTheme(o: MarkdownThemeOptions) {
     },
     '.cm-md-table th, .cm-md-table td': {
       padding: '7px 12px',
-      textAlign: 'left',
+      textAlign: 'start',
       verticalAlign: 'top',
       borderBottom: '1px solid hsl(var(--border))',
       cursor: 'text',
     },
     '.cm-md-table th + th, .cm-md-table td + td': {
-      borderLeft: '1px solid hsl(var(--border))',
+      borderInlineStart: '1px solid hsl(var(--border))',
     },
     '.cm-md-table tbody tr:last-child td': {
       borderBottom: 'none',

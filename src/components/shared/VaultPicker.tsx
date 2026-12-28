@@ -14,6 +14,8 @@ import {
 } from '../../lib/vault'
 import { useAppStore } from '../../store/useAppStore'
 import { cn } from '../../lib/utils'
+import { t } from '../../i18n'
+import { formatRelative, sentenceCase, formatDate as formatIntlDate } from '../../i18n/format'
 
 export function VaultPicker() {
   const { openVault } = useAppStore()
@@ -40,7 +42,7 @@ export function VaultPicker() {
       // null seeds the welcome note, so a brand-new or empty folder starts with it
       openVault(path, isEmptyVault(data) ? null : data)
     } catch (e) {
-      setError('Could not create the vault there. Please choose another location.')
+      setError(t('shared.couldNotCreateThere'))
       console.error(e)
     } finally {
       setLoading(false)
@@ -66,7 +68,7 @@ export function VaultPicker() {
       addRecentVault(path)
       openVault(path, data)
     } catch (e) {
-      setError('Could not open vault. Please try again.')
+      setError(t('shared.couldNotOpenVault'))
       console.error(e)
     } finally {
       setLoading(false)
@@ -82,7 +84,7 @@ export function VaultPicker() {
       addRecentVault(path)
       openVault(path, null)
     } catch (e) {
-      setError('Could not create vault. Please try again.')
+      setError(t('shared.couldNotCreateVault'))
       console.error(e)
     } finally {
       setLoading(false)
@@ -103,7 +105,7 @@ export function VaultPicker() {
       setRecentVaults(getRecentVaults())
       openVault(vault.path, data)
     } catch (e) {
-      setError(`Could not open "${vault.name}". The folder may have moved or been deleted.`)
+      setError(t('shared.couldNotOpenNamed', { name: vault.name }))
       console.error(e)
     } finally {
       setLoading(false)
@@ -120,10 +122,10 @@ export function VaultPicker() {
     const d = new Date(iso)
     const now = new Date()
     const diffDays = Math.floor((now.getTime() - d.getTime()) / 86400000)
-    if (diffDays === 0) return 'Today'
-    if (diffDays === 1) return 'Yesterday'
-    if (diffDays < 7) return `${diffDays} days ago`
-    return d.toLocaleDateString()
+    if (diffDays === 0) return sentenceCase(formatRelative(0, 'day'))
+    if (diffDays === 1) return sentenceCase(formatRelative(-1, 'day'))
+    if (diffDays < 7) return formatRelative(-diffDays, 'day')
+    return formatIntlDate(d)
   }
 
   return (
@@ -135,16 +137,16 @@ export function VaultPicker() {
             inkwell
           </span>
           <p className="mt-2 text-sm text-muted-foreground">
-            Choose a folder to store your notes
+            {t('shared.chooseAFolderToStore')}
           </p>
         </div>
 
         {/* First-launch suggestion */}
         {suggestedPath && (
           <div className="w-full mb-6 rounded-xl border border-accent/40 bg-surface p-4">
-            <p className="text-sm font-medium text-foreground">Create your vault</p>
+            <p className="text-sm font-medium text-foreground">{t('shared.createYourVault')}</p>
             <p className="mt-1 text-[11px] text-muted-foreground leading-tight">
-              Your notes will be stored in this folder. You can change it now or move it later.
+              {t('shared.yourNotesWillBeStored')}
             </p>
             <p className="mt-3 px-2.5 py-2 rounded-md bg-background border border-border text-xs text-foreground break-all select-text">
               {suggestedPath}
@@ -157,7 +159,7 @@ export function VaultPicker() {
                 )}
                 onClick={() => createAt(suggestedPath)}
               >
-                Create vault
+                {t('shared.createVault')}
               </button>
               <button
                 className={cn(
@@ -166,7 +168,7 @@ export function VaultPicker() {
                 )}
                 onClick={handleChangeSuggested}
               >
-                Change location…
+                {t('shared.changeLocation')}
               </button>
             </div>
           </div>
@@ -183,9 +185,9 @@ export function VaultPicker() {
             onClick={handleOpen}
           >
             <FolderOpen className="w-5 h-5 text-accent" />
-            <span className="text-sm font-medium">Open Vault</span>
+            <span className="text-sm font-medium">{t('shared.openVault')}</span>
             <span className="text-[11px] text-muted-foreground text-center leading-tight">
-              Open an existing vault folder
+              {t('shared.openAnExistingVaultFolder')}
             </span>
           </button>
 
@@ -198,9 +200,9 @@ export function VaultPicker() {
             onClick={handleCreate}
           >
             <Plus className="w-5 h-5 text-accent" />
-            <span className="text-sm font-medium">New Vault</span>
+            <span className="text-sm font-medium">{t('shared.newVault')}</span>
             <span className="text-[11px] text-muted-foreground text-center leading-tight">
-              Start fresh in a new folder
+              {t('shared.startFreshInANew')}
             </span>
           </button>
         </div>
@@ -216,7 +218,7 @@ export function VaultPicker() {
             <div className="flex items-center gap-1.5 mb-2 px-1">
               <Clock className="w-3 h-3 text-tertiary" />
               <span className="text-[10px] uppercase tracking-widest text-tertiary">
-                Recent
+                {t('shared.recent')}
               </span>
             </div>
             <div className="rounded-xl border border-border overflow-hidden">
@@ -224,7 +226,7 @@ export function VaultPicker() {
                 <button
                   key={vault.path}
                   className={cn(
-                    'w-full flex items-center gap-3 px-4 py-3 text-left transition-colors',
+                    'w-full flex items-center gap-3 px-4 py-3 text-start transition-colors',
                     'hover:bg-surface group',
                     i > 0 && 'border-t border-border',
                     loading && 'pointer-events-none opacity-50',
@@ -238,7 +240,7 @@ export function VaultPicker() {
                     </p>
                     <p className="text-[11px] text-tertiary truncate">{vault.path}</p>
                   </div>
-                  <span className="text-[11px] text-tertiary shrink-0 mr-1">
+                  <span className="text-[11px] text-tertiary shrink-0 me-1">
                     {formatDate(vault.lastOpenedAt)}
                   </span>
                   <span

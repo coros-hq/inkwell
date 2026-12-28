@@ -6,6 +6,7 @@ import { TaskCard } from './TaskCard'
 import { ContextMenu } from '../shared/ContextMenu'
 import { cn } from '../../lib/utils'
 import type { BoardColumn, BoardTask } from '../../types'
+import { t } from '../../i18n'
 
 // ─── Color dot ────────────────────────────────────────────────────────────────
 
@@ -98,9 +99,9 @@ export function KanbanColumn({
 
   const handleDeleteColumn = () => {
     openConfirm({
-      title: `Delete "${column.name}"?`,
-      description: `This will delete the column and all ${tasks.length} task${tasks.length !== 1 ? 's' : ''} in it.`,
-      confirmLabel: 'Delete column',
+      title: t('board.delete', { name: column.name }),
+      description: t('board.deleteColumnBody', { count: tasks.length }),
+      confirmLabel: t('board.deleteColumn'),
       destructive: true,
       onConfirm: () => deleteBoardColumn(column.id),
     })
@@ -207,7 +208,7 @@ export function KanbanColumn({
             'flex-1 rounded-lg border border-dashed border-border min-h-[80px] flex items-center justify-center',
             isColDragOver && 'border-accent/50 bg-accent/5',
           )}>
-            <span className="text-xs text-muted-foreground">Drop here</span>
+            <span className="text-xs text-muted-foreground">{t('board.dropHere')}</span>
           </div>
         )}
       </div>
@@ -225,7 +226,7 @@ export function KanbanColumn({
                 if (e.key === 'Enter') { handleAddTask(); setNewTaskTitle('') }
                 if (e.key === 'Escape') { setAddingTask(false); setNewTaskTitle('') }
               }}
-              placeholder="Task title…"
+              placeholder={t('board.taskTitle')}
               className="w-full text-sm bg-card border border-border rounded-md px-3 py-2 text-foreground placeholder:text-muted-foreground outline-none focus:border-accent/60 transition-colors"
             />
             <div className="flex items-center gap-1.5">
@@ -233,13 +234,13 @@ export function KanbanColumn({
                 onClick={() => { if (newTaskTitle.trim()) { handleAddTask(); setAddingTask(false) } }}
                 className="px-3 py-1 bg-accent text-accent-foreground text-xs font-medium rounded-md hover:opacity-90 transition-opacity"
               >
-                Add
+                {t('board.add')}
               </button>
               <button
                 onClick={() => { setAddingTask(false); setNewTaskTitle('') }}
                 className="px-3 py-1 text-muted-foreground text-xs hover:text-foreground transition-colors"
               >
-                Cancel
+                {t('board.cancel')}
               </button>
             </div>
           </div>
@@ -253,7 +254,7 @@ export function KanbanColumn({
             )}
           >
             <Plus className="w-3 h-3" />
-            Add task
+            {t('board.addTask')}
           </button>
         )}
       </div>
@@ -265,11 +266,11 @@ export function KanbanColumn({
           y={contextMenu.y}
           items={[
             {
-              label: 'Rename column',
+              label: t('board.renameColumn'),
               onClick: () => { setContextMenu(null); setEditing(true) },
             },
             {
-              label: 'Delete column',
+              label: t('board.deleteColumn'),
               destructive: true,
               onClick: () => { setContextMenu(null); handleDeleteColumn() },
             },

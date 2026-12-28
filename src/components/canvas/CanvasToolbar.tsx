@@ -3,6 +3,7 @@ import { MousePointer2, Pencil, Square, Circle, Minus, MoveRight, Type, StickyNo
 import { cn } from '../../lib/utils'
 import { Shapes } from 'lucide-react'
 import type { Tool, TextAlign } from './canvasTypes'
+import { t as tr } from '../../i18n'
 
 // ── Config ─────────────────────────────────────────────────────────────────────
 
@@ -12,15 +13,15 @@ export const FONT_SERIF = 'Georgia, Times New Roman, serif'
 export const FONT_MONO  = 'JetBrains Mono, Menlo, monospace'
 
 const TOOLS: { id: Tool; Icon: React.FC<{ size?: number }>; label: string; key: string }[] = [
-  { id: 'select',  Icon: MousePointer2, label: 'Select',    key: 'V' },
-  { id: 'pen',     Icon: Pencil,        label: 'Pen',       key: 'P' },
-  { id: 'rect',    Icon: Square,        label: 'Rectangle', key: 'R' },
-  { id: 'ellipse', Icon: Circle,        label: 'Ellipse',   key: 'E' },
-  { id: 'line',    Icon: Minus,         label: 'Line',      key: 'L' },
-  { id: 'arrow',   Icon: MoveRight,     label: 'Arrow',     key: 'A' },
-  { id: 'text',    Icon: Type,          label: 'Text',      key: 'T' },
-  { id: 'sticky',  Icon: StickyNote,    label: 'Sticky note', key: 'S' },
-  { id: 'frame',   Icon: Frame,         label: 'Frame',     key: 'F' },
+  { id: 'select',  Icon: MousePointer2, get label() { return tr('canvas.select') },    key: 'V' },
+  { id: 'pen',     Icon: Pencil,        get label() { return tr('canvas.pen') },       key: 'P' },
+  { id: 'rect',    Icon: Square,        get label() { return tr('canvas.rectangle') }, key: 'R' },
+  { id: 'ellipse', Icon: Circle,        get label() { return tr('canvas.ellipse') },   key: 'E' },
+  { id: 'line',    Icon: Minus,         get label() { return tr('canvas.line') },      key: 'L' },
+  { id: 'arrow',   Icon: MoveRight,     get label() { return tr('canvas.arrow') },     key: 'A' },
+  { id: 'text',    Icon: Type,          get label() { return tr('canvas.text') },      key: 'T' },
+  { id: 'sticky',  Icon: StickyNote,    get label() { return tr('canvas.stickyNote') }, key: 'S' },
+  { id: 'frame',   Icon: Frame,         get label() { return tr('canvas.frame') },     key: 'F' },
 ]
 
 const PALETTE = [
@@ -38,10 +39,10 @@ const WIDTHS: { v: number; thick: number }[] = [
 const FONT_SIZES = [12, 16, 24, 36] as const
 
 const FONT_FAMILIES = [
-  { value: FONT_HAND,  label: 'Hand'  },
-  { value: FONT_SANS,  label: 'Sans'  },
-  { value: FONT_SERIF, label: 'Serif' },
-  { value: FONT_MONO,  label: 'Mono'  },
+  { value: FONT_HAND,  get label() { return tr('canvas.hand') }  },
+  { value: FONT_SANS,  get label() { return tr('canvas.sans') }  },
+  { value: FONT_SERIF, get label() { return tr('canvas.serif') } },
+  { value: FONT_MONO,  get label() { return tr('canvas.mono') }  },
 ]
 
 // ── Sub-components ─────────────────────────────────────────────────────────────
@@ -168,7 +169,7 @@ function MenuItem({ icon, label, hint, active, onClick }: { icon: React.ReactNod
       className="w-full flex items-center gap-2.5 px-2 h-8 rounded-lg text-[12px] text-foreground/90 hover:bg-muted transition-colors"
     >
       <span className="w-4 flex justify-center text-muted-foreground">{icon}</span>
-      <span className="flex-1 text-left">{label}</span>
+      <span className="flex-1 text-start">{label}</span>
       {hint && <kbd className="text-[10px] text-muted-foreground font-mono">{hint}</kbd>}
       <span className="w-3.5 flex justify-center text-accent">{active && <Check size={13} />}</span>
     </button>
@@ -176,9 +177,9 @@ function MenuItem({ icon, label, hint, active, onClick }: { icon: React.ReactNod
 }
 
 const ALIGNS: { id: TextAlign; Icon: React.FC<{ size?: number }>; label: string }[] = [
-  { id: 'left',   Icon: AlignLeft,   label: 'Align left' },
-  { id: 'center', Icon: AlignCenter, label: 'Align center' },
-  { id: 'right',  Icon: AlignRight,  label: 'Align right' },
+  { id: 'left',   Icon: AlignLeft,   get label() { return tr('canvas.alignLeft') } },
+  { id: 'center', Icon: AlignCenter, get label() { return tr('canvas.alignCenter') } },
+  { id: 'right',  Icon: AlignRight,  get label() { return tr('canvas.alignRight') } },
 ]
 
 export function CanvasToolbar(p: Props) {
@@ -208,12 +209,12 @@ export function CanvasToolbar(p: Props) {
           {showNoteActions && (
             <>
               {p.canAddNote && (
-                <Btn onClick={p.onAddNote} title={p.hasNote ? 'Edit note' : 'Add note'} className={iconBtn}>
+                <Btn onClick={p.onAddNote} title={p.hasNote ? tr('canvas.editNote') : tr('canvas.addNote')} className={iconBtn}>
                   <FileText size={14} />
                 </Btn>
               )}
               {p.canPromoteSticky && (
-                <Btn onClick={p.onPromoteSticky} title="Expand to full note" className={iconBtn}>
+                <Btn onClick={p.onPromoteSticky} title={tr('canvas.expandToFullNote')} className={iconBtn}>
                   <Maximize2 size={14} />
                 </Btn>
               )}
@@ -223,7 +224,7 @@ export function CanvasToolbar(p: Props) {
 
           {showRect && (
             <>
-              <span className="text-[10px] text-muted-foreground px-1">corner</span>
+              <span className="text-[10px] text-muted-foreground px-1">{tr('canvas.corner')}</span>
               <button
                 onClick={() => p.onRadius(Math.max(0, p.radius - 4))}
                 className="w-6 h-6 text-base leading-none text-muted-foreground hover:bg-muted rounded transition-colors flex items-center justify-center"
@@ -241,7 +242,7 @@ export function CanvasToolbar(p: Props) {
             <>
               {/* Font family */}
               <Popover open={menu === 'font'} onClose={close} className="w-36" trigger={
-                <Btn active={menu === 'font'} onClick={() => toggle('font')} title="Font" className="h-8 px-2 gap-1 text-[11px]">
+                <Btn active={menu === 'font'} onClick={() => toggle('font')} title={tr('canvas.font')} className="h-8 px-2 gap-1 text-[11px]">
                   <span style={{ fontFamily: p.fontFamily }}>{fontLabel}</span>
                   <ChevronDown size={11} />
                 </Btn>
@@ -260,8 +261,8 @@ export function CanvasToolbar(p: Props) {
                 </Btn>
               ))}
               <VDivider />
-              <Btn active={p.bold} onClick={() => p.onBold(!p.bold)} title="Bold" className="w-8 h-8 text-sm font-bold">B</Btn>
-              <Btn active={p.italic} onClick={() => p.onItalic(!p.italic)} title="Italic" className="w-8 h-8 text-sm italic"><em>I</em></Btn>
+              <Btn active={p.bold} onClick={() => p.onBold(!p.bold)} title={tr('canvas.bold')} className="w-8 h-8 text-sm font-bold">B</Btn>
+              <Btn active={p.italic} onClick={() => p.onItalic(!p.italic)} title={tr('canvas.italic')} className="w-8 h-8 text-sm italic"><em>I</em></Btn>
               <VDivider />
               {ALIGNS.map(({ id, Icon, label }) => (
                 <Btn key={id} active={p.textAlign === id} onClick={() => p.onTextAlign(id)} title={label} className={iconBtn}>
@@ -288,7 +289,7 @@ export function CanvasToolbar(p: Props) {
 
         {/* Style: color, fill, stroke width */}
         <Popover open={menu === 'style'} onClose={close} className="w-[188px]" trigger={
-          <Btn active={menu === 'style'} onClick={() => toggle('style')} title="Color & stroke" className={iconBtn}>
+          <Btn active={menu === 'style'} onClick={() => toggle('style')} title={tr('canvas.colorStroke')} className={iconBtn}>
             <span
               className="w-4 h-4 rounded-full border-2 border-white/20"
               style={{ background: fillOn ? p.color : 'transparent', boxShadow: `inset 0 0 0 2.5px ${p.color}` }}
@@ -332,14 +333,14 @@ export function CanvasToolbar(p: Props) {
                   <button
                     onClick={() => p.onFill(fillOn ? 'none' : p.color + '28')}
                     disabled={!fillable}
-                    title={fillable ? (fillOn ? 'Remove fill' : 'Add fill') : 'Fill works on rectangles and ellipses'}
+                    title={fillable ? (fillOn ? tr('canvas.removeFill') : tr('canvas.addFill')) : tr('canvas.fillWorksOnRectanglesAnd')}
                     className={cn(
-                      'ml-auto h-7 px-2.5 text-[11px] font-medium rounded-lg transition-colors',
+                      'ms-auto h-7 px-2.5 text-[11px] font-medium rounded-lg transition-colors',
                       fillOn ? 'bg-accent text-white' : 'text-muted-foreground hover:bg-muted',
                       !fillable && 'opacity-30 cursor-not-allowed',
                     )}
                   >
-                    Fill
+                    {tr('canvas.fill')}
                   </button>
                 </div>
               </>
@@ -350,53 +351,53 @@ export function CanvasToolbar(p: Props) {
 
         {/* Undo / Redo */}
         <button
-          onClick={p.onUndo} disabled={!p.canUndo} title="Undo ⌘Z"
+          onClick={p.onUndo} disabled={!p.canUndo} title={tr('canvas.undo', { key: '⌘Z' })}
           className={cn('w-8 h-8 flex items-center justify-center rounded-lg transition-colors shrink-0',
             p.canUndo ? 'text-muted-foreground hover:bg-muted hover:text-foreground' : 'text-muted-foreground opacity-25 cursor-not-allowed')}
         ><Undo2 size={14} /></button>
         <button
-          onClick={p.onRedo} disabled={!p.canRedo} title="Redo ⌘⇧Z"
+          onClick={p.onRedo} disabled={!p.canRedo} title={tr('canvas.redo', { key: '⌘⇧Z' })}
           className={cn('w-8 h-8 flex items-center justify-center rounded-lg transition-colors shrink-0',
             p.canRedo ? 'text-muted-foreground hover:bg-muted hover:text-foreground' : 'text-muted-foreground opacity-25 cursor-not-allowed')}
         ><Redo2 size={14} /></button>
 
         {/* Zoom */}
         <Popover open={menu === 'zoom'} onClose={close} className="w-48" trigger={
-          <Btn active={menu === 'zoom'} onClick={() => toggle('zoom')} title="Zoom" className="h-8 px-1.5 min-w-[44px] text-[11px] tabular-nums">
+          <Btn active={menu === 'zoom'} onClick={() => toggle('zoom')} title={tr('canvas.zoom')} className="h-8 px-1.5 min-w-[44px] text-[11px] tabular-nums">
             {Math.round(p.zoom * 100)}%
           </Btn>
         }>
-            <MenuItem icon={<ZoomIn size={13} />}    label="Zoom in"     hint="⌘+" onClick={() => p.onZoom(0.15)} />
-            <MenuItem icon={<ZoomOut size={13} />}   label="Zoom out"    hint="⌘-" onClick={() => p.onZoom(-0.15)} />
-            <MenuItem icon={<Scan size={13} />}      label="Fit all"     hint="⇧1" onClick={() => { p.onZoomFit(); close() }} />
-            <MenuItem icon={<Maximize2 size={13} />} label="Reset 100%"  hint="⇧0" onClick={() => { p.onZoomReset(); close() }} />
+            <MenuItem icon={<ZoomIn size={13} />}    label={tr('canvas.zoomIn')}     hint="⌘+" onClick={() => p.onZoom(0.15)} />
+            <MenuItem icon={<ZoomOut size={13} />}   label={tr('canvas.zoomOut')}    hint="⌘-" onClick={() => p.onZoom(-0.15)} />
+            <MenuItem icon={<Scan size={13} />}      label={tr('canvas.fitAll')}     hint="⇧1" onClick={() => { p.onZoomFit(); close() }} />
+            <MenuItem icon={<Maximize2 size={13} />} label={tr('canvas.reset100')}  hint="⇧0" onClick={() => { p.onZoomReset(); close() }} />
         </Popover>
 
         <VDivider />
 
         {/* Insert */}
-        <Btn onClick={p.onImage} title="Add image or Excalidraw file · or paste" className={iconBtn}>
+        <Btn onClick={p.onImage} title={tr('canvas.addImageOrExcalidrawFile')} className={iconBtn}>
           <ImagePlus size={14} />
         </Btn>
-        <Btn active={p.showTemplates} onClick={p.onTemplates} title="Templates" className={iconBtn}>
+        <Btn active={p.showTemplates} onClick={p.onTemplates} title={tr('canvas.templates')} className={iconBtn}>
           <LayoutTemplate size={14} />
         </Btn>
-        <Btn active={p.showElements} onClick={p.onElements} title="Elements" className={iconBtn}>
+        <Btn active={p.showElements} onClick={p.onElements} title={tr('canvas.elements')} className={iconBtn}>
           <Shapes size={14} />
         </Btn>
 
         {/* View & file options */}
         <Popover open={menu === 'more'} onClose={close} className="w-56" alignEnd trigger={
-          <Btn active={menu === 'more'} onClick={() => toggle('more')} title="More" className={iconBtn}>
+          <Btn active={menu === 'more'} onClick={() => toggle('more')} title={tr('canvas.more')} className={iconBtn}>
             <Ellipsis size={14} />
           </Btn>
         }>
-            <MenuItem icon={<Waves size={13} />}     label="Sketchy style"  active={p.sketchy}      onClick={p.onSketchy} />
-            <MenuItem icon={<Grid3x3 size={13} />}   label="Grid"           active={p.showGrid}     onClick={p.onToggleGrid} />
-            <MenuItem icon={<MapIcon size={13} />}   label="Minimap"        hint="⇧M" active={p.showMinimap} onClick={p.onToggleMinimap} />
-            <MenuItem icon={<PanelLeft size={13} />} label="Drawings list"  active={p.showDrawings} onClick={p.onToggleDrawings} />
+            <MenuItem icon={<Waves size={13} />}     label={tr('canvas.sketchyStyle')}  active={p.sketchy}      onClick={p.onSketchy} />
+            <MenuItem icon={<Grid3x3 size={13} />}   label={tr('canvas.grid')}           active={p.showGrid}     onClick={p.onToggleGrid} />
+            <MenuItem icon={<MapIcon size={13} />}   label={tr('canvas.minimap')}        hint="⇧M" active={p.showMinimap} onClick={p.onToggleMinimap} />
+            <MenuItem icon={<PanelLeft size={13} />} label={tr('canvas.drawingsList')}  active={p.showDrawings} onClick={p.onToggleDrawings} />
             <div className="h-px bg-border my-1" />
-            <MenuItem icon={<Download size={13} />}  label="Export SVG / PNG…" onClick={() => { p.onExport(); close() }} />
+            <MenuItem icon={<Download size={13} />}  label={tr('canvas.exportSvgPng')} onClick={() => { p.onExport(); close() }} />
         </Popover>
       </div>
     </div>

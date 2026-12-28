@@ -8,16 +8,17 @@
 // types, labels and icons. Styling lives in globals.css (.md-alert / .cm-line-alert)
 // and is mirrored in export.ts so exported HTML keeps it.
 import { Info, Lightbulb, MessageSquareWarning, TriangleAlert, OctagonAlert, type LucideIcon } from 'lucide-react'
+import { t } from '../i18n'
 
 export const ALERT_TYPES = ['note', 'tip', 'important', 'warning', 'caution'] as const
 export type AlertType = (typeof ALERT_TYPES)[number]
 
 export const ALERT_META: Record<AlertType, { label: string; icon: LucideIcon; hint: string }> = {
-  note: { label: 'Note', icon: Info, hint: 'Useful information worth noticing' },
-  tip: { label: 'Tip', icon: Lightbulb, hint: 'Advice for doing things better' },
-  important: { label: 'Important', icon: MessageSquareWarning, hint: 'Key information not to miss' },
-  warning: { label: 'Warning', icon: TriangleAlert, hint: 'Needs attention to avoid problems' },
-  caution: { label: 'Caution', icon: OctagonAlert, hint: 'Risks or negative outcomes' },
+  note: { get label() { return t('alerts.note') }, icon: Info, get hint() { return t('alerts.usefulInformationWorthNoticing') } },
+  tip: { get label() { return t('alerts.tip') }, icon: Lightbulb, get hint() { return t('alerts.adviceForDoingThingsBetter') } },
+  important: { get label() { return t('alerts.important') }, icon: MessageSquareWarning, get hint() { return t('alerts.keyInformationNotToMiss') } },
+  warning: { get label() { return t('alerts.warning') }, icon: TriangleAlert, get hint() { return t('alerts.needsAttentionToAvoidProblems') } },
+  caution: { get label() { return t('alerts.caution') }, icon: OctagonAlert, get hint() { return t('alerts.risksOrNegativeOutcomes') } },
 }
 
 /** The `[!TYPE] optional title` marker at the start of an alert's first line (after `> `). */
@@ -40,7 +41,7 @@ export const ALERT_CSS = `
 .md-alert {
   margin: 1rem 0;
   padding: 0.6rem 1rem;
-  border-left: 3px solid var(--alert-c);
+  border-inline-start: 3px solid var(--alert-c);
   border-radius: 6px;
   background: color-mix(in srgb, var(--alert-c) 9%, transparent);
 }
@@ -58,10 +59,10 @@ export const ALERT_CSS = `
 
 /* Normal-mode live preview: the same box, drawn line by line. */
 .cm-line.cm-line-alert {
-  border-left: 3px solid var(--alert-c);
+  border-inline-start: 3px solid var(--alert-c);
   background: color-mix(in srgb, var(--alert-c) 9%, transparent);
-  padding-left: 14px !important;
-  padding-right: 14px !important;
+  padding-inline-start: 14px !important;
+  padding-inline-end: 14px !important;
 }
 .cm-line.cm-line-alert-first { border-top-right-radius: 6px; padding-top: 6px !important; }
 .cm-line.cm-line-alert-last { border-bottom-right-radius: 6px; padding-bottom: 6px !important; }

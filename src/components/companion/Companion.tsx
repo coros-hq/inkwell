@@ -9,6 +9,7 @@ import { search } from '../../lib/guide/match'
 import { planFor, waitForTarget, type GuidePlan } from '../../lib/guide/plans'
 import { CompanionSprite, type SpriteState } from './CompanionSprite'
 import { cn } from '../../lib/utils'
+import { t as tr, isRtl } from '../../i18n'
 
 type Corner = 'br' | 'bl' | 'tr' | 'tl'
 const CORNER_KEY = 'inkwell-companion-corner'
@@ -20,7 +21,7 @@ const SPRING = { type: 'spring', stiffness: 70, damping: 14 } as const
 const loadCorner = (): Corner => {
   try {
     const c = localStorage.getItem(CORNER_KEY)
-    return c === 'bl' || c === 'tr' || c === 'tl' ? c : 'br'
+    return c === 'br' || c === 'bl' || c === 'tr' || c === 'tl' ? c : isRtl() ? 'bl' : 'br' // away from the sidebar
   } catch { return 'br' }
 }
 const home = (c: Corner) => {
@@ -102,7 +103,7 @@ export function Companion() {
   const finishTour = (tour: Tour) => {
     markTourDone(tour.id); setDone(doneTours())
     const entry = { id: tour.id, title: tour.title, keywords: [] } as GuideEntry
-    setPointing({ entry, rect: null, plan: { where: [], tip: 'That is the whole tour. Ask me again any time.' }, step: { i: tour.steps.length - 1, n: tour.steps.length, tourTitle: tour.title, title: 'All done', mode: 'next', last: true, done: true } })
+    setPointing({ entry, rect: null, plan: { where: [], tip: tr('companion.thatIsTheWholeTour') }, step: { i: tour.steps.length - 1, n: tour.steps.length, tourTitle: tour.title, title: tr('companion.allDone'), mode: 'next', last: true, done: true } })
     setPlacement(placeFor()); setSprite('talking')
     dismissTimer.current = setTimeout(() => { setPointing(null); void goHome() }, 5000)
   }
@@ -133,7 +134,7 @@ export function Companion() {
       el = await waitForTarget(step.target, step.patience ?? 30000)
       if (id !== runId.current) return
     }
-    if (!el) { talk('I cannot see that on screen right now.', { missing: true }); return }
+    if (!el) { talk(tr('companion.iCannotSeeThatOn'), { missing: true }); return }
 
     setPointing({ entry, rect: el.getBoundingClientRect(), plan: { target: step.target, where: [], tip: step.say }, step: info() })
     if (step.mode === 'click') {
@@ -286,9 +287,9 @@ export function Companion() {
       <motion.div data-testid="companion" className="fixed left-0 top-0 z-[40]" style={{ x, y, width: SZ_W, height: SZ_H }}>
         <button
           ref={btn}
-          aria-label="Ask the Inkwell companion"
+          aria-label={tr('companion.askTheInkwellCompanion')}
           aria-expanded={open}
-          title={`Ask me where something is (${askShortcut ? askShortcut.replace('mod', '⌘') : ''})`}
+          title={tr('companion.askWhere', { key: askShortcut ? askShortcut.replace('mod', '⌘') : '' })}
           onPointerDown={onPointerDown}
           onContextMenu={(e) => { e.preventDefault(); setOpen(false); setMenu((m) => !m) }}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (pointing) dismiss(); else setOpen((o) => !o) } }}
@@ -300,7 +301,7 @@ export function Companion() {
         <AnimatePresence>
           {open && (
             <motion.div
-              role="dialog" aria-label="Ask the companion"
+              role="dialog" aria-label={tr('companion.askTheCompanion')}
               className={cn('absolute z-10 w-[300px] rounded-2xl border border-border bg-background p-3 shadow-2xl', bubblePos)}
               initial={{ opacity: 0, y: placement.above ? 8 : -8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.18 }}
             >
@@ -308,16 +309,16 @@ export function Companion() {
                 <SearchIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                 <input
                   ref={input} value={query} onChange={(e) => { setQuery(e.target.value); setCursor(0) }} onKeyDown={onInputKey}
-                  placeholder="Where is…? How do I…?"
+                  placeholder={tr('companion.whereIsHowDoI')}
                   className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-tertiary"
                 />
               </div>
               <div className="mt-2 space-y-0.5">
                 {query.trim() === '' ? (
                   <div className="pt-1">
-                    <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-tertiary">Guided tours</p>
+                    <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-tertiary">{tr('companion.guidedTours')}</p>
                     {TOURS.map((t) => (
-                      <button key={t.id} data-testid={`tour-${t.id.slice(5)}`} onClick={() => void stepper.current(t, 0).then(() => undefined)} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left hover:bg-surface">
+                      <button key={t.id} data-testid={`tour-${t.id.slice(5)}`} onClick={() => void stepper.current(t, 0).then(() => undefined)} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-start hover:bg-surface">
                         <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-full border', done.includes(t.id) ? 'border-accent bg-accent/15 text-accent' : 'border-border text-tertiary')}>
                           {done.includes(t.id) ? <Check className="h-3 w-3" /> : <Route className="h-3 w-3" />}
                         </span>
@@ -332,18 +333,18 @@ export function Companion() {
                   results.map((r, i) => (
                     <button
                       key={r.id} onClick={() => void ask(r)} onMouseEnter={() => setCursor(i)}
-                      className={cn('flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm', i === cursor ? 'bg-active text-foreground' : 'text-muted-foreground')}
+                      className={cn('flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-start text-sm', i === cursor ? 'bg-active text-foreground' : 'text-muted-foreground')}
                     >
                       <span className="flex min-w-0 items-center gap-2">
                         <span className="truncate">{r.title}</span>
-                        {r.tour && <span className="shrink-0 rounded-full bg-accent/15 px-1.5 py-0.5 text-[10px] font-medium text-accent">Tour</span>}
+                        {r.tour && <span className="shrink-0 rounded-full bg-accent/15 px-1.5 py-0.5 text-[10px] font-medium text-accent">{tr('companion.tour')}</span>}
                       </span>
                       <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-60" />
                     </button>
                   ))
                 ) : (
-                  <button onClick={searchNotes} className="w-full rounded-lg px-2.5 py-2 text-left text-xs text-muted-foreground hover:bg-surface hover:text-foreground">
-                    Nothing I know about. Search your notes for “{query.trim()}”?
+                  <button onClick={searchNotes} className="w-full rounded-lg px-2.5 py-2 text-start text-xs text-muted-foreground hover:bg-surface hover:text-foreground">
+                    {tr('companion.searchNotesFor', { query: query.trim() })}
                   </button>
                 )}
               </div>
@@ -355,8 +356,8 @@ export function Companion() {
               className={cn('absolute z-10 w-44 rounded-xl border border-border bg-background p-1 text-xs shadow-2xl', bubblePos)}
               initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
             >
-              <button onClick={nextCorner} className="w-full rounded-lg px-2.5 py-1.5 text-left text-foreground hover:bg-surface">Move to another corner</button>
-              <button onClick={() => useAppStore.getState().setCompanionEnabled(false)} className="w-full rounded-lg px-2.5 py-1.5 text-left text-foreground hover:bg-surface">Turn off companion</button>
+              <button onClick={nextCorner} className="w-full rounded-lg px-2.5 py-1.5 text-start text-foreground hover:bg-surface">{tr('companion.moveToAnotherCorner')}</button>
+              <button onClick={() => useAppStore.getState().setCompanionEnabled(false)} className="w-full rounded-lg px-2.5 py-1.5 text-start text-foreground hover:bg-surface">{tr('companion.turnOffCompanion')}</button>
             </motion.div>
           )}
 
@@ -366,11 +367,11 @@ export function Companion() {
               className={cn('absolute z-10 w-[280px] rounded-2xl border border-border bg-background p-3.5 shadow-2xl', bubblePos)}
               initial={{ opacity: 0, y: placement.above ? 8 : -8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
             >
-              <button onClick={dismiss} aria-label="End guide" className="absolute right-2 top-2 rounded-md p-1 text-tertiary hover:text-foreground"><X className="h-3 w-3" /></button>
+              <button onClick={dismiss} aria-label={tr('companion.endGuide')} className="absolute end-2 top-2 rounded-md p-1 text-tertiary hover:text-foreground"><X className="h-3 w-3" /></button>
               {pointing.step ? (
                 <>
                   {!pointing.step.done && (
-                    <div className="flex items-center gap-2 pr-5">
+                    <div className="flex items-center gap-2 pe-5">
                       <div className="flex gap-1">
                         {Array.from({ length: pointing.step.n }, (_, k) => (
                           <span key={k} className={cn('h-1 w-5 rounded-full', k <= pointing.step!.i ? 'bg-accent' : 'bg-border-strong/60')} />
@@ -379,31 +380,31 @@ export function Companion() {
                       <span className="text-[10px] font-medium text-tertiary">{pointing.step.i + 1}/{pointing.step.n}</span>
                     </div>
                   )}
-                  <p className="mt-2 pr-5 text-sm font-medium text-foreground">{pointing.step.title}</p>
+                  <p className="mt-2 pe-5 text-sm font-medium text-foreground">{pointing.step.title}</p>
                   {pointing.plan.tip && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{pointing.plan.tip}</p>}
                   {pointing.step.mode === 'click' && !pointing.step.waiting && !pointing.step.missing && (
-                    <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-accent"><MousePointerClick className="h-3.5 w-3.5" /> Click it to continue</p>
+                    <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-accent"><MousePointerClick className="h-3.5 w-3.5" />{' '} {tr('companion.clickItToContinue')}</p>
                   )}
                   <div className="mt-3 flex items-center justify-between">
                     {!pointing.step.done && pointing.step.i > 0 ? (
-                      <button onClick={() => void stepper.current(TOURS.find((t) => t.id === pointing.entry.id)!, pointing.step!.i - 1, -1)} className="text-xs text-muted-foreground hover:text-foreground">Back</button>
+                      <button onClick={() => void stepper.current(TOURS.find((t) => t.id === pointing.entry.id)!, pointing.step!.i - 1, -1)} className="text-xs text-muted-foreground hover:text-foreground">{tr('companion.back')}</button>
                     ) : <span />}
                     <div className="flex items-center gap-2">
                       {pointing.step.missing && (
-                        <button onClick={() => void stepper.current(TOURS.find((t) => t.id === pointing.entry.id)!, pointing.step!.i)} className="text-xs text-muted-foreground hover:text-foreground">Try again</button>
+                        <button onClick={() => void stepper.current(TOURS.find((t) => t.id === pointing.entry.id)!, pointing.step!.i)} className="text-xs text-muted-foreground hover:text-foreground">{tr('companion.tryAgain')}</button>
                       )}
                       {!pointing.step.done && pointing.step.mode === 'click' && (
-                        <button onClick={() => void stepper.current(TOURS.find((t) => t.id === pointing.entry.id)!, pointing.step!.i + 1)} className="text-xs text-muted-foreground hover:text-foreground">Skip</button>
+                        <button onClick={() => void stepper.current(TOURS.find((t) => t.id === pointing.entry.id)!, pointing.step!.i + 1)} className="text-xs text-muted-foreground hover:text-foreground">{tr('companion.skip')}</button>
                       )}
                       {pointing.step.done ? (
-                        <button onClick={dismiss} className="rounded-lg bg-foreground px-3 py-1 text-xs font-medium text-background">Close</button>
+                        <button onClick={dismiss} className="rounded-lg bg-foreground px-3 py-1 text-xs font-medium text-background">{tr('companion.close')}</button>
                       ) : pointing.step.mode === 'next' && !pointing.step.waiting && !pointing.step.missing ? (
                         <button
                           data-testid="tour-next"
                           onClick={() => void stepper.current(TOURS.find((t) => t.id === pointing.entry.id)!, pointing.step!.i + 1)}
                           className="rounded-lg bg-foreground px-3 py-1 text-xs font-medium text-background"
                         >
-                          {pointing.step.last ? 'Done' : 'Next'}
+                          {pointing.step.last ? tr('companion.done') : tr('companion.next')}
                         </button>
                       ) : null}
                     </div>
@@ -411,7 +412,7 @@ export function Companion() {
                 </>
               ) : (
                 <>
-                  <p className="pr-5 text-sm font-medium text-foreground">{pointing.entry.title}</p>
+                  <p className="pe-5 text-sm font-medium text-foreground">{pointing.entry.title}</p>
                   <p className="mt-1.5 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
                     {pointing.plan.where.map((w, i) => (
                       <span key={i} className="flex items-center gap-1">{i > 0 && <span className="text-tertiary">›</span>}<span className={i === pointing.plan.where.length - 1 ? 'font-medium text-accent' : ''}>{w}</span></span>
@@ -419,7 +420,7 @@ export function Companion() {
                   </p>
                   {pointing.plan.combo && <kbd className="mt-2 inline-block rounded-md border border-border bg-surface px-2 py-0.5 font-mono text-xs text-foreground">{pointing.plan.combo}</kbd>}
                   {pointing.plan.tip && <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{pointing.plan.tip}</p>}
-                  {!rect && pointing.plan.target && <p className="mt-2 text-xs text-muted-foreground">I could not see it on screen right now, but that is where to look.</p>}
+                  {!rect && pointing.plan.target && <p className="mt-2 text-xs text-muted-foreground">{tr('companion.iCouldNotSeeIt')}</p>}
                 </>
               )}
             </motion.div>

@@ -17,6 +17,7 @@ import { saveClipboardImages } from '../../lib/images'
 import { pickAndCopyAttachments, makeAttachmentMarkdown, deleteAttachmentFile } from '../../lib/attachments'
 import { cn } from '../../lib/utils'
 import type { Attachment } from '../../types'
+import { t } from '../../i18n'
 
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
@@ -224,7 +225,7 @@ export function MarkdownField({ value, onChange, placeholder, minHeight = '100px
             <div className="w-px h-4 bg-border mx-0.5" />
             <button
               type="button"
-              title="Upload image from computer"
+              title={t('shared.uploadImageFromComputer')}
               onMouseDown={e => { e.preventDefault(); void handleUploadImage() }}
               className="text-muted-foreground hover:text-accent w-6 h-6 rounded hover:bg-active transition-colors flex items-center justify-center"
             >
@@ -232,7 +233,7 @@ export function MarkdownField({ value, onChange, placeholder, minHeight = '100px
             </button>
             <button
               type="button"
-              title="Attach file or document"
+              title={t('shared.attachFileOrDocument')}
               onMouseDown={e => { e.preventDefault(); void handleAttachFile() }}
               className="text-muted-foreground hover:text-accent w-6 h-6 rounded hover:bg-active transition-colors flex items-center justify-center"
             >

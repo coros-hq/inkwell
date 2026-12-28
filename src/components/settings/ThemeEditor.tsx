@@ -3,6 +3,7 @@ import { ArrowLeft, Moon, Sun, Check } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { type CustomTheme } from '../../lib/themes'
 import { deriveThemeVars, applyCustomThemeVars, hslStringToHex } from '../../lib/themeUtils'
+import { t } from '../../i18n'
 
 // ─── Defaults ─────────────────────────────────────────────────────────────────
 
@@ -75,7 +76,7 @@ function ColorRow({
         onClick={() => inputRef.current?.click()}
         className="w-8 h-8 rounded-md border-2 border-border hover:border-accent transition-colors shrink-0 cursor-pointer"
         style={{ backgroundColor: value }}
-        title="Pick color"
+        title={t('settings.pickColor')}
       />
       <input
         ref={inputRef}
@@ -241,13 +242,13 @@ export function ThemeEditor({ initial, onSave, onCancel }: ThemeEditorProps) {
   }
 
   const colorRows: Array<{ key: keyof CustomTheme['colors']; label: string; value: string }> = [
-    { key: 'background', label: 'Background', value: colors.background },
-    { key: 'foreground', label: 'Text', value: colors.foreground },
-    { key: 'sidebar', label: 'Sidebar', value: colors.sidebar },
-    { key: 'accent', label: 'Accent', value: colors.accent },
-    { key: 'border', label: 'Border', value: colors.border },
-    { key: 'mutedForeground', label: 'Icons & links', value: effectiveMutedForeground },
-    { key: 'borderStrong', label: 'Separators', value: effectiveBorderStrong },
+    { key: 'background', label: t('settings.background'), value: colors.background },
+    { key: 'foreground', label: t('settings.text'), value: colors.foreground },
+    { key: 'sidebar', label: t('settings.sidebar'), value: colors.sidebar },
+    { key: 'accent', label: t('settings.accent'), value: colors.accent },
+    { key: 'border', label: t('settings.border'), value: colors.border },
+    { key: 'mutedForeground', label: t('settings.iconsLinks'), value: effectiveMutedForeground },
+    { key: 'borderStrong', label: t('settings.separators'), value: effectiveBorderStrong },
   ]
 
   return (
@@ -259,11 +260,11 @@ export function ThemeEditor({ initial, onSave, onCancel }: ThemeEditorProps) {
           className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          Back
+          {t('settings.back')}
         </button>
         <span className="text-xs text-border">·</span>
         <span className="text-xs text-muted-foreground">
-          {isNew ? 'New theme' : `Editing "${initial.label}"`}
+          {isNew ? t('settings.newTheme') : t('settings.editing', { label: initial.label })}
         </span>
       </div>
 
@@ -274,7 +275,7 @@ export function ThemeEditor({ initial, onSave, onCancel }: ThemeEditorProps) {
       <div className="flex items-center gap-3">
         <input
           type="text"
-          placeholder="Theme name…"
+          placeholder={t('settings.themeName')}
           value={label}
           onChange={e => setLabel(e.target.value)}
           className={cn(
@@ -293,7 +294,7 @@ export function ThemeEditor({ initial, onSave, onCancel }: ThemeEditorProps) {
             )}
           >
             <Moon className="w-3 h-3" />
-            Dark
+            {t('settings.dark')}
           </button>
           <button
             onClick={() => handleModeChange(false)}
@@ -303,7 +304,7 @@ export function ThemeEditor({ initial, onSave, onCancel }: ThemeEditorProps) {
             )}
           >
             <Sun className="w-3 h-3" />
-            Light
+            {t('settings.light')}
           </button>
         </div>
       </div>
@@ -326,7 +327,7 @@ export function ThemeEditor({ initial, onSave, onCancel }: ThemeEditorProps) {
           onClick={onCancel}
           className="px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
-          Cancel
+          {t('settings.cancel')}
         </button>
         <button
           onClick={handleSave}
@@ -338,7 +339,7 @@ export function ThemeEditor({ initial, onSave, onCancel }: ThemeEditorProps) {
           )}
         >
           <Check className="w-3.5 h-3.5" />
-          Save theme
+          {t('settings.saveTheme')}
         </button>
       </div>
     </div>

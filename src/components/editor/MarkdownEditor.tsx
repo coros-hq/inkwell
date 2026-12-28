@@ -13,6 +13,7 @@ import { yCollab, yUndoManagerKeymap } from 'y-codemirror.next'
 import { getVaultSession, type NoteBinding } from '../../lib/sync/vaultSession'
 import { cn } from '../../lib/utils'
 import { markdownEditorTheme } from './markdownEditorTheme'
+import { editorDirection } from '../../lib/editorDirection'
 
 import { markdownHighlighting, codeHighlighting, shellHighlightPlugin, slashCommandCompletion, tryAbbreviationReplace, highlightMarkPlugin, tablePlugin, createFileEmbedPlugin, autocompleteTheme, liveMarkdownPlugin, wikiLinkPlugin, mathPreviewField, chartPreviewField, mermaidPreviewField, dataTablePreviewField, refEmbedPreviewField, tablePreviewField, tabsPreviewField, createMarkdownImagePlugin } from '../../lib/editorExtensions'
 import { searchHighlightExtension } from '../../lib/searchHighlightExtension'
@@ -283,6 +284,7 @@ export function MarkdownEditor({ noteId, content, onScrollerReady, liveConceal =
         slashCommandCompletion,
         autocompleteTheme,
         EditorView.lineWrapping,
+        editorDirection,
         ...searchHighlightExtension,
         customTheme,
         EditorView.updateListener.of(update => {

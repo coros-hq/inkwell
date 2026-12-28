@@ -3,6 +3,7 @@ import { Users } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { useAppStore } from '../../store/useAppStore'
 import { ShareVaultDialog } from './ShareVaultDialog'
+import { t } from '../../i18n'
 
 const STATUS_DOT: Record<string, string> = {
   synced: 'bg-green-500',
@@ -14,9 +15,9 @@ const STATUS_DOT: Record<string, string> = {
 
 const STATUS_LABEL: Record<string, string> = {
   synced: 'Synced',
-  syncing: 'Syncing…',
-  offline: 'Offline — changes sync when you reconnect',
-  error: 'Sync error — retrying',
+  get syncing() { return t('collab.syncing') },
+  get offline() { return t('collab.offlineChangesSyncWhenYou') },
+  get error() { return t('collab.syncErrorRetrying') },
   idle: '',
 }
 
@@ -38,7 +39,7 @@ export function PresenceAvatars({ noteId }: { noteId: string }) {
       <button
         onClick={() => setOpen(true)}
         className="h-7 flex items-center gap-1.5 px-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
-        title={sharedVault ? `Shared vault · ${STATUS_LABEL[syncStatus]}` : 'Share this vault'}
+        title={sharedVault ? t('collab.sharedVault', { syncStatus: STATUS_LABEL[syncStatus] }) : t('collab.shareThisVault')}
       >
         {shown.length > 0 && (
           <span className="flex -space-x-1.5">
@@ -68,7 +69,7 @@ export function PresenceAvatars({ noteId }: { noteId: string }) {
         <span className="relative">
           <Users className="w-3.5 h-3.5" />
           {sharedVault && (
-            <span className={cn('absolute -right-0.5 -bottom-0.5 w-1.5 h-1.5 rounded-full', STATUS_DOT[syncStatus])} />
+            <span className={cn('absolute -end-0.5 -bottom-0.5 w-1.5 h-1.5 rounded-full', STATUS_DOT[syncStatus])} />
           )}
         </span>
       </button>

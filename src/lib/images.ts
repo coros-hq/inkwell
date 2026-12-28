@@ -1,5 +1,6 @@
 import type { Attachment } from '../types'
 import { runUploads } from './uploads'
+import { t } from '../i18n'
 
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
@@ -19,7 +20,7 @@ const MIME_EXT: Record<string, string> = {
  *  embed widget (plain `![image](url)` markdown is not rendered inline). */
 export async function saveClipboardImages(vaultPath: string, files: File[]): Promise<Attachment[]> {
   if (!isTauri) return []
-  return runUploads(files, (file) => file.name || 'Pasted image', (file, halfway) => saveImage(vaultPath, file, halfway))
+  return runUploads(files, (file) => file.name || t('images.pastedImage'), (file, halfway) => saveImage(vaultPath, file, halfway))
 }
 
 async function saveImage(vaultPath: string, file: File, halfway: () => void): Promise<Attachment> {

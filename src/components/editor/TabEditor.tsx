@@ -15,6 +15,7 @@ import {
   tablePreviewField,
 } from '../../lib/editorExtensions'
 import { applyInlineFormat } from '../../lib/editorFormatting'
+import { t } from '../../i18n'
 
 interface Props {
   value: string
@@ -91,7 +92,7 @@ export function TabEditor({ value, onChange }: Props) {
           tablePreviewField,
           highlightMarkPlugin,
           tablePlugin,
-          placeholderExt('Write markdown for this tab…'),
+          placeholderExt(t('editor.writeMarkdownForThisTab')),
           EditorView.lineWrapping,
           theme,
           EditorView.updateListener.of((update) => {

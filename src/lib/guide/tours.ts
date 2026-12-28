@@ -1,5 +1,6 @@
 import { useAppStore } from '../../store/useAppStore'
 import { openSettingsSection } from './bus'
+import { t, type MessageKey } from '../../i18n'
 
 export interface TourStep {
   /** `data-guide` of the control to point at. Omit for a talk-only step. */
@@ -34,81 +35,81 @@ const settingsOpen = () => useAppStore.getState().settingsOpen
 
 /** The "Settings" button, skipped when Settings is already showing. */
 const goSettings = (): TourStep => ({
-  target: 'settings', title: 'Open Settings', say: 'Everything you can change lives here.', mode: 'click',
+  target: 'settings', get title() { return t('tours.openSettings') }, get say() { return t('tours.everythingYouCanChangeLives') }, mode: 'click',
   prepare: showSidebar, skipIf: settingsOpen,
 })
-const goSection = (id: string, label: string): TourStep => ({
-  target: `settings-nav-${id}`, title: label, say: `Open ${label}.`, mode: 'click',
+const goSection = (id: string, label: MessageKey): TourStep => ({
+  target: `settings-nav-${id}`, get title() { return t(label) }, get say() { return t('tours.open', { label: t(label) }) }, mode: 'click',
   prepare: () => { if (!settingsOpen()) useAppStore.getState().setSettingsOpen(true) },
 })
 
 export const TOURS: Tour[] = [
   {
     id: 'tour:notes',
-    title: 'Write your first note',
-    blurb: 'Create a note, organise it, find it again',
+    get title() { return t('tours.writeYourFirstNote') },
+    get blurb() { return t('tours.createANoteOrganiseIt') },
     steps: [
-      { target: 'new-note', title: 'New note', say: 'Press the pen to start a note in the open folder. Notes are plain Markdown files.', mode: 'click', prepare: showSidebar },
-      { target: 'new-folder', title: 'Folders', say: 'Folders keep related notes together. They are real folders on your disk.', mode: 'next', prepare: showSidebar },
-      { target: 'search', title: 'Find anything', say: 'Search notes, tags and even commands here, or press the shortcut from anywhere.', mode: 'next' },
+      { target: 'new-note', get title() { return t('tours.newNote') }, get say() { return t('tours.pressThePenToStart') }, mode: 'click', prepare: showSidebar },
+      { target: 'new-folder', get title() { return t('tours.folders') }, get say() { return t('tours.foldersKeepRelatedNotesTogether') }, mode: 'next', prepare: showSidebar },
+      { target: 'search', get title() { return t('tours.findAnything') }, get say() { return t('tours.searchNotesTagsAndEven') }, mode: 'next' },
     ],
   },
   {
     id: 'tour:board',
-    title: 'Plan with a board',
-    blurb: 'Kanban columns for your tasks',
+    get title() { return t('tours.planWithABoard') },
+    get blurb() { return t('tours.kanbanColumnsForYourTasks') },
     steps: [
-      { target: 'nav-board', title: 'Open Board', say: 'Boards live in the quick links.', mode: 'click', prepare: showSidebar },
-      { target: 'new-board', title: 'Create a board', say: 'Make a board for a project.', mode: 'click' },
+      { target: 'nav-board', get title() { return t('tours.openBoard') }, get say() { return t('tours.boardsLiveInTheQuick') }, mode: 'click', prepare: showSidebar },
+      { target: 'new-board', get title() { return t('tours.createABoard') }, get say() { return t('tours.makeABoardForA') }, mode: 'click' },
       {
-        target: 'add-task', title: 'Add a task', say: 'Add your first card to a column. Drag cards between columns as work moves along.', mode: 'next',
-        patience: 40000, waitMsg: 'Give your board a name and press Enter. I will wait.',
+        target: 'add-task', get title() { return t('tours.addATask') }, get say() { return t('tours.addYourFirstCardTo') }, mode: 'next',
+        patience: 40000, get waitMsg() { return t('tours.giveYourBoardAName') },
       },
     ],
   },
   {
     id: 'tour:whiteboard',
-    title: 'Turn on the whiteboard',
-    blurb: 'Draw diagrams and sketches on a canvas',
+    get title() { return t('tours.turnOnTheWhiteboard') },
+    get blurb() { return t('tours.drawDiagramsAndSketchesOn') },
     steps: [
       goSettings(),
-      goSection('features', 'Features'),
+      goSection('features', 'catalog.features'),
       {
-        target: 'feature-canvas', title: 'Switch on Canvas', say: 'Turn this on to add Draw to your sidebar.', mode: 'click',
+        target: 'feature-canvas', get title() { return t('tours.switchOnCanvas') }, get say() { return t('tours.turnThisOnToAdd') }, mode: 'click',
         skipIf: () => useAppStore.getState().canvasEnabled,
         prepare: () => openSettingsSection('features'),
       },
-      { target: 'nav-canvas', title: 'Open Draw', say: 'Draw is in your sidebar now. Open it to start sketching.', mode: 'click', prepare: showSidebar, patience: 4000 },
+      { target: 'nav-canvas', get title() { return t('tours.openDraw') }, get say() { return t('tours.drawIsInYourSidebar') }, mode: 'click', prepare: showSidebar, patience: 4000 },
     ],
   },
   {
     id: 'tour:theme',
-    title: 'Change the look',
-    blurb: 'Pick a dark or light theme',
+    get title() { return t('tours.changeTheLook') },
+    get blurb() { return t('tours.pickADarkOrLight') },
     steps: [
       goSettings(),
-      goSection('themes', 'Themes'),
-      { target: 'themes-grid', title: 'Pick a theme', say: 'Click any card and it applies right away. You can also build your own.', mode: 'next', prepare: () => openSettingsSection('themes') },
+      goSection('themes', 'catalog.themes'),
+      { target: 'themes-grid', get title() { return t('tours.pickATheme') }, get say() { return t('tours.clickAnyCardAndIt') }, mode: 'next', prepare: () => openSettingsSection('themes') },
     ],
   },
   {
     id: 'tour:backup',
-    title: 'Back up your notes',
-    blurb: 'Keep a safe copy of your vault',
+    get title() { return t('tours.backUpYourNotes') },
+    get blurb() { return t('tours.keepASafeCopyOf') },
     steps: [
       goSettings(),
-      goSection('backup', 'Backup'),
-      { target: 'backup-now', title: 'Back up now', say: 'Choose a backup folder first if this is greyed out, then press it. You can also turn on automatic backups.', mode: 'next', prepare: () => openSettingsSection('backup') },
+      goSection('backup', 'catalog.backup'),
+      { target: 'backup-now', get title() { return t('tours.backUpNow') }, get say() { return t('tours.chooseABackupFolderFirst') }, mode: 'next', prepare: () => openSettingsSection('backup') },
     ],
   },
   {
     id: 'tour:claude',
-    title: 'Connect Claude',
-    blurb: 'Let Claude Desktop read and write your notes',
+    get title() { return t('tours.connectClaude') },
+    get blurb() { return t('tours.letClaudeDesktopReadAnd') },
     steps: [
       goSettings(),
-      goSection('claude', 'Claude'),
-      { target: 'claude-connect', title: 'Connect', say: 'Switch this on to add Inkwell to Claude Desktop. Nothing leaves your machine.', mode: 'next', prepare: () => openSettingsSection('claude') },
+      goSection('claude', 'catalog.claude'),
+      { target: 'claude-connect', get title() { return t('tours.connect') }, get say() { return t('tours.switchThisOnToAdd') }, mode: 'next', prepare: () => openSettingsSection('claude') },
     ],
   },
 ]

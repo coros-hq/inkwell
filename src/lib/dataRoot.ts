@@ -8,7 +8,13 @@ import { invoke } from '@tauri-apps/api/core'
 
 const inTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
-const slashes = (p: string) => p.replace(/\\/g, '/').replace(/\/+$/, '')
+/** Native path → forward slashes, trailing slashes trimmed. Windows dialogs hand back backslashes. */
+export const slashes = (p: string) => {
+  const n = p.replace(/\\/g, '/')
+  // Keep a bare drive root (`C:/`) or `/` intact; trimming it would make `C:` (drive-relative) or ''.
+  if (/^[A-Za-z]:\/*$/.test(n)) return n.slice(0, 2) + '/'
+  return n.replace(/\/+$/, '') || (n.startsWith('/') ? '/' : n)
+}
 
 let cached: Promise<string | null> | null = null
 
@@ -43,7 +49,7 @@ export async function calendarDir(): Promise<string> {
 const ROOT_KEY = 'inkwell-portable-root'
 const PATH_KEYS = ['inkwell-last-vault', 'inkwell-backup-dir', 'inkwell-canvas-linked-vault']
 const RECENT_KEY = 'inkwell-recent-vaults'
-const PATH_KEY_PREFIXES = ['inkwell-boards:', 'inkwell-backup-last:']
+const PATH_KEY_PREFIXES = ['inkwell-boards:', 'inkwell-backup-last:', 'inkwell-activity:']
 
 const parentOf = (p: string) => p.slice(0, Math.max(p.lastIndexOf('/'), 0))
 

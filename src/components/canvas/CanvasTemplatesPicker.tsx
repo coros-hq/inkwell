@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { TEMPLATES, TEMPLATE_CATEGORIES, type DiagramTemplate, type TemplateCategory } from './canvasTemplates'
 import { cn } from '../../lib/utils'
+import { t as tr } from '../../i18n'
 
 // ── SVG previews ──────────────────────────────────────────────────────────────
 
@@ -418,7 +419,7 @@ function TemplateCard({ tpl, onSelect }: { tpl: DiagramTemplate; onSelect: () =>
   return (
     <button
       onClick={onSelect}
-      className="flex flex-col gap-2 p-2.5 rounded-xl border border-border bg-background hover:bg-surface hover:border-border transition-all group text-left"
+      className="flex flex-col gap-2 p-2.5 rounded-xl border border-border bg-background hover:bg-surface hover:border-border transition-all group text-start"
     >
       <div className="w-full aspect-[4/3] rounded-lg bg-accent/8 border border-accent/15 flex items-center justify-center text-accent/70 group-hover:text-accent transition-colors overflow-hidden p-1.5">
         {Preview && <Preview />}
@@ -469,8 +470,8 @@ export function CanvasTemplatesPicker({ onSelect, onClose }: Props) {
         {/* Header */}
         <div className="flex items-center justify-between px-5 pt-5 pb-3 flex-shrink-0">
           <div>
-            <p className="text-sm font-semibold text-foreground">Templates</p>
-            <p className="text-[10px] text-muted-foreground mt-0.5">Pick a template to add to the canvas</p>
+            <p className="text-sm font-semibold text-foreground">{tr('canvas.templates')}</p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">{tr('canvas.pickATemplateToAdd')}</p>
           </div>
           <button
             onClick={onClose}
@@ -498,8 +499,8 @@ export function CanvasTemplatesPicker({ onSelect, onClose }: Props) {
               </button>
             ))}
           </div>
-          <span className="ml-auto text-[10px] text-tertiary self-center">
-            {filtered.length} template{filtered.length !== 1 ? 's' : ''}
+          <span className="ms-auto text-[10px] text-tertiary self-center">
+            {tr('canvas.templateCount', { count: filtered.length })}
           </span>
         </div>
 

@@ -31,13 +31,14 @@
  * Note.path   = absolute path to the .md file
  */
 
-import { configDir, calendarDir, portableRoot } from './dataRoot'
+import { configDir, calendarDir, portableRoot, slashes } from './dataRoot'
 import type { Folder, Note, Task, Board, BoardColumn, BoardTask, Attachment, LinkedItem, Brainstorm, CalendarEvent } from '../types'
 import { slugifyTitle } from './utils'
 import { genId } from './id'
 import { markSelfWrite, isSelfWrite } from './selfWriteRegistry'
 import { isFileChange } from './fsWatchEvents'
 import { writeFileAtomic, writeJsonAtomic, readJsonResilient, moveToTrash } from './safeFs'
+import { t as tr } from '../i18n'
 
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
@@ -300,6 +301,7 @@ async function readDirectory(
         pinned: meta.pinned ?? false,
         parentId: meta.parent ?? null,
         createdAt: meta.created ? new Date(meta.created) : new Date(),
+        undated: !meta.created,
         updatedAt: meta.updated ? new Date(meta.updated) : new Date(),
         wordCount: body.trim().split(/\s+/).filter(Boolean).length,
         attachments: noteMeta.attachments ?? [],
@@ -371,6 +373,7 @@ export async function readVaultFS(vaultPath: string): Promise<VaultData | null> 
         pinned: meta.pinned ?? false,
         parentId: meta.parent ?? null,
         createdAt: meta.created ? new Date(meta.created) : new Date(),
+        undated: !meta.created,
         updatedAt: meta.updated ? new Date(meta.updated) : new Date(),
         wordCount: body.trim().split(/\s+/).filter(Boolean).length,
         attachments: noteMeta.attachments ?? [],
@@ -858,8 +861,10 @@ async function migrateFromJson(vaultPath: string): Promise<VaultData | null> {
 export async function pickVaultDirectory(): Promise<string | null> {
   if (!isTauri) return null
   const { open } = await import('@tauri-apps/plugin-dialog')
-  const result = await open({ directory: true, multiple: false, title: 'Choose Vault Folder' })
-  if (typeof result === 'string') return result
+  const result = await open({ directory: true, multiple: false, title: tr('vault.chooseVaultFolder') })
+  // Normalize to forward slashes: the rest of vault.ts builds child paths with `/`,
+  // and the fs scope globs match on `/`. A raw Windows path (backslashes) breaks both.
+  if (typeof result === 'string') return slashes(result)
   return null
 }
 
@@ -872,7 +877,7 @@ export async function getSuggestedVaultPath(): Promise<string | null> {
     const root = await portableRoot()
     if (root) return `${root}/Vault`
     const docs = await documentDir().catch(async () => join(await homeDir(), 'Documents'))
-    return await join(docs, 'Inkwell', 'Vault')
+    return slashes(await join(docs, 'Inkwell', 'Vault'))
   } catch { return null }
 }
 
@@ -979,19 +984,19 @@ const isScopeError = (e: unknown) => /forbidden|not allowed|scope|permission/i.t
 
 /** Like readExternalNote, but says *why* a file couldn't be opened instead of returning null. */
 export async function loadExternalNote(absolutePath: string): Promise<ExternalNoteResult> {
-  if (!isTauri) return { error: 'unreadable', message: 'Opening files needs the desktop app.' }
+  if (!isTauri) return { error: 'unreadable', message: tr('vault.openingFilesNeedsTheDesktop') }
   const { readTextFile, exists } = await import('@tauri-apps/plugin-fs')
   try {
-    if (!await exists(absolutePath)) return { error: 'missing', message: 'The file no longer exists.' }
+    if (!await exists(absolutePath)) return { error: 'missing', message: tr('vault.theFileNoLongerExists') }
   } catch (e) {
-    if (isScopeError(e)) return { error: 'denied', message: 'Inkwell is not allowed to read this location.' }
+    if (isScopeError(e)) return { error: 'denied', message: tr('vault.inkwellIsNotAllowedTo') }
     return { error: 'unreadable', message: errText(e) }
   }
   let raw: string
   try {
     raw = await readTextFile(absolutePath)
   } catch (e) {
-    if (isScopeError(e)) return { error: 'denied', message: 'Inkwell is not allowed to read this location.' }
+    if (isScopeError(e)) return { error: 'denied', message: tr('vault.inkwellIsNotAllowedTo') }
     return { error: 'unreadable', message: errText(e) }
   }
   const filename = absolutePath.split('/').pop() ?? absolutePath
@@ -1028,10 +1033,10 @@ export async function pickExternalMarkdownFile(): Promise<string | null> {
   const result = await open({
     directory: false,
     multiple: false,
-    title: 'Open Markdown File',
-    filters: [{ name: 'Markdown & text', extensions: ['md', 'markdown', 'mdx', 'txt'] }],
+    title: tr('vault.openMarkdownFile'),
+    filters: [{ name: tr('vault.markdownText'), extensions: ['md', 'markdown', 'mdx', 'txt'] }],
   })
-  if (typeof result === 'string') return result
+  if (typeof result === 'string') return slashes(result)
   return null
 }
 

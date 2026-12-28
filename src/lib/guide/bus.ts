@@ -10,6 +10,11 @@ export function consumePendingSettingsSection(): string | null {
   return p
 }
 
+/** The section to show when Settings next mounts, without telling an open one. */
+export function rememberSettingsSection(id: string) {
+  pending = id
+}
+
 /** Open Settings on a given section, whether or not the page is already showing. */
 export function openSettingsSection(id: string) {
   pending = id

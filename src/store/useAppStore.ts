@@ -29,6 +29,7 @@ import {
   slugifyTitle,
 } from "../lib/utils";
 import { genId } from "../lib/id";
+import { recordActivity, forgetCompletion, type ActivityAction } from "../lib/userActivity";
 import { TEMPLATES_FOLDER } from "../lib/templates";
 import { canNestUnder, collectDescendantIds } from "../lib/noteTree";
 import { getVaultSession, type Peer, type SyncStatus, type VaultRole } from "../lib/sync/vaultSession";
@@ -196,6 +197,7 @@ import {
   applyCustomThemeVars,
   clearCustomThemeVars,
 } from "../lib/themeUtils";
+import { t as tr } from '../i18n'
 
 export const TOOLBAR_POSITIONS = ["bottom", "top", "left", "right"] as const;
 export type ToolbarPosition = (typeof TOOLBAR_POSITIONS)[number];
@@ -1094,6 +1096,29 @@ function flushBoards(
   getVaultSession(vaultPath)?.pushBoards({ boards, boardColumns, boardTasks });
 }
 
+// ── Activity log (Settings → Activity) ───────────────────────────────────────
+
+function logNote(action: ActivityAction, note: { id: string; title: string }) {
+  recordActivity(useAppStore.getState().vaultPath, { kind: "note", action, id: note.id, title: note.title });
+}
+
+function logTask(action: ActivityAction, task: { id: string; title: string }) {
+  recordActivity(useAppStore.getState().vaultPath, { kind: "task", action, id: task.id, title: task.title });
+}
+
+/** A green column means done, as on a new board. */
+function logTaskMove(before: BoardTask, toColumnId: string, title: string) {
+  if (before.columnId === toColumnId) return;
+  const { boardColumns, vaultPath } = useAppStore.getState();
+  const isDone = (id: string) => boardColumns.find((c) => c.id === id)?.color === "green";
+  if (!isDone(toColumnId)) {
+    forgetCompletion(vaultPath, before.id);
+    logTask("moved", { id: before.id, title });
+  } else if (!isDone(before.columnId)) {
+    logTask("completed", { id: before.id, title });
+  }
+}
+
 export const useAppStore = create<AppState>((set, get) => ({
   ...noteWorkspaceSlice(set, get),
   vaultPath: null,
@@ -1277,9 +1302,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       const shown = unreadable.slice(0, 5).map((p) => p.replace(`${path}/`, "")).join("\n");
       const more = unreadable.length > 5 ? `\n…and ${unreadable.length - 5} more` : "";
       get().openConfirm({
-        title: `${unreadable.length} note${unreadable.length === 1 ? "" : "s"} couldn't be loaded`,
-        description: `These files exist on disk but could not be read, so they are not shown. They have not been modified or deleted:\n${shown}${more}`,
-        confirmLabel: "OK",
+        title: tr('store.notesCouldNotLoad', { count: unreadable.length }),
+        description: tr('store.theseFilesExistOnDisk', { shown, more }),
+        confirmLabel: tr('store.ok'),
         destructive: false,
         onConfirm: () => {},
       });
@@ -1829,6 +1854,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     };
     // Write .md file to disk immediately
     writeNoteFile(newNote).catch(console.error);
+    logNote("created", newNote);
 
     set((s) => ({
       notes: [newNote, ...s.notes],
@@ -1848,10 +1874,10 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (!vaultPath) return;
     const showOpenError = (path: string | null, reason: string) =>
       get().openConfirm({
-        title: "Couldn't open file",
+        title: tr('store.couldntOpenFile'),
         description: path ? `${path}\n\n${reason}` : reason,
-        confirmLabel: "OK",
-        cancelLabel: "Close",
+        confirmLabel: tr('store.ok'),
+        cancelLabel: tr('store.close'),
         onConfirm: () => {},
       });
 
@@ -2161,6 +2187,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     const wordCount = countWords(content);
     const title = extractTitleFromContent(content);
     const updatedAt = new Date();
+    const before = get().notes.find((n) => n.id === id);
+    if (before && before.content !== content && !before.external) logNote("edited", { id, title });
     set((s) => {
       const updatedNotes = s.notes.map((n) =>
         n.id === id ? { ...n, content, title, wordCount, updatedAt } : n,
@@ -2217,6 +2245,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const trimmed = title.trim() || "Untitled";
     const content = setContentTitle(note.content, trimmed);
     const updatedAt = new Date();
+    if (trimmed !== note.title && !note.external) logNote("edited", { id, title: trimmed });
 
     // External files rename in place — they live outside the vault tree, so
     // (unlike regular notes) the new path must stay in the file's own directory,
@@ -2396,6 +2425,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         if (vaultPath) removeExternalFileFromVault(vaultPath, note.path).catch(console.error);
       } else {
         deleteNoteFile(note.path, vaultPath).catch(reportDeleteFailure);
+        logNote("deleted", note);
       }
     }
 
@@ -2447,6 +2477,9 @@ export const useAppStore = create<AppState>((set, get) => ({
     deleteFolderDir(folder.path, get().vaultPath).catch(reportDeleteFailure);
 
     const noteIdsToDelete = new Set(collectNoteIdsFromFolder(folder));
+    for (const note of get().notes) {
+      if (noteIdsToDelete.has(note.id)) logNote("deleted", note);
+    }
 
     set((s) => ({ folderMeta: dropFolderMeta(s.folderMeta, id) }));
     persistFolderMeta(get().vaultPath, get().folderMeta);
@@ -2588,7 +2621,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       return;
     }
     if (!macCalendarSupported) {
-      set({ macCalendarError: "Syncing with Calendar is only available in the macOS app." });
+      set({ macCalendarError: tr('store.syncingWithCalendarIsOnly') });
       return;
     }
     try {
@@ -2599,7 +2632,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
       set({ macCalendarAccess: access });
       if (access !== "authorized") {
-        set({ macCalendarError: "Calendar access wasn't granted. Allow inkwell in System Settings › Privacy & Security › Calendars." });
+        set({ macCalendarError: tr('store.calendarAccessWasntGrantedAllow') });
         return;
       }
       const [calendars, mine] = await Promise.all([macListCalendars(), macEnsureInkwellCalendar()]);
@@ -2950,9 +2983,11 @@ export const useAppStore = create<AppState>((set, get) => ({
     }));
     const { vaultPath, boards, boardColumns, boardTasks } = get();
     flushBoards(vaultPath, boards, boardColumns, boardTasks);
+    logTask("created", task);
   },
 
   updateBoardTask: (taskId, updates) => {
+    const before = get().boardTasks.find((t) => t.id === taskId);
     set((s) => {
       const task = s.boardTasks.find((t) => t.id === taskId);
       if (!task) return {};
@@ -2977,9 +3012,17 @@ export const useAppStore = create<AppState>((set, get) => ({
     });
     const { vaultPath, boards, boardColumns, boardTasks } = get();
     flushBoards(vaultPath, boards, boardColumns, boardTasks);
+    if (!before) return;
+    const after = { ...before, ...updates };
+    logTaskMove(before, after.columnId, after.title);
+    const edited = Object.entries(updates).some(
+      ([k, v]) => k !== "columnId" && JSON.stringify(v) !== JSON.stringify(before[k as keyof BoardTask]),
+    );
+    if (edited) logTask("updated", after);
   },
 
   deleteBoardTask: (taskId) => {
+    const before = get().boardTasks.find((t) => t.id === taskId);
     set((s) => {
       const task = s.boardTasks.find((t) => t.id === taskId);
       if (!task) return {};
@@ -2994,6 +3037,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     });
     const { vaultPath, boards, boardColumns, boardTasks } = get();
     flushBoards(vaultPath, boards, boardColumns, boardTasks);
+    if (before) logTask("deleted", before);
   },
 
   addBoardTaskSubtask: (taskId, title) => {
@@ -3005,6 +3049,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     }));
     const { vaultPath, boards, boardColumns, boardTasks } = get();
     flushBoards(vaultPath, boards, boardColumns, boardTasks);
+    const task = boardTasks.find((t) => t.id === taskId);
+    if (task) logTask("updated", task);
   },
 
   toggleBoardTaskSubtask: (taskId, subtaskId) => {
@@ -3022,6 +3068,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     }));
     const { vaultPath, boards, boardColumns, boardTasks } = get();
     flushBoards(vaultPath, boards, boardColumns, boardTasks);
+    const task = boardTasks.find((t) => t.id === taskId);
+    if (task) logTask("updated", task);
   },
 
   deleteBoardTaskSubtask: (taskId, subtaskId) => {
@@ -3034,6 +3082,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     }));
     const { vaultPath, boards, boardColumns, boardTasks } = get();
     flushBoards(vaultPath, boards, boardColumns, boardTasks);
+    const task = boardTasks.find((t) => t.id === taskId);
+    if (task) logTask("updated", task);
   },
 
   addBoardTaskComment: (taskId, content) => {
@@ -3053,9 +3103,12 @@ export const useAppStore = create<AppState>((set, get) => ({
     }));
     const { vaultPath, boards, boardColumns, boardTasks } = get();
     flushBoards(vaultPath, boards, boardColumns, boardTasks);
+    const task = boardTasks.find((t) => t.id === taskId);
+    if (task) logTask("commented", task);
   },
 
   moveBoardTask: (taskId, toColumnId, beforeTaskId = null) => {
+    const before = get().boardTasks.find((t) => t.id === taskId);
     set((s) => {
       const task = s.boardTasks.find((t) => t.id === taskId);
       if (!task) return {};
@@ -3086,6 +3139,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     });
     const { vaultPath, boards, boardColumns, boardTasks } = get();
     flushBoards(vaultPath, boards, boardColumns, boardTasks);
+    if (before) logTaskMove(before, toColumnId, before.title);
   },
 
   setSharedVault: (shared) =>
@@ -3253,7 +3307,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ gitSyncStatus: "syncing", gitSyncError: null });
     try {
       if (!(await isGitRepo(vaultPath))) {
-        set({ gitSyncStatus: "error", gitSyncError: "Not a git repository yet." });
+        set({ gitSyncStatus: "error", gitSyncError: tr('store.notAGitRepositoryYet') });
         return;
       }
 

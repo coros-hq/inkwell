@@ -10,6 +10,7 @@ import {
   tablePlugin,
   autocompleteTheme,
 } from '../../lib/editorExtensions'
+import { t } from '../../i18n'
 
 export interface QuickNoteEditorHandle {
   focus: () => void
@@ -112,7 +113,7 @@ export const QuickNoteEditor = forwardRef<QuickNoteEditorHandle, QuickNoteEditor
           tablePlugin,
           slashCommandCompletionBasic,
           autocompleteTheme,
-          placeholder('Quick note… (Markdown supported)'),
+          placeholder(t('quicknote.quickNoteMarkdownSupported')),
           EditorView.lineWrapping,
           theme,
           EditorView.updateListener.of(update => {

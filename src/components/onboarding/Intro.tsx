@@ -3,6 +3,7 @@ import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
 import { AnimatedText } from './AnimatedText'
 import { EASE } from './presets'
 import { CONTAINER, FEATHER, SWASH } from './logoPaths'
+import { t as tr } from '../../i18n'
 
 // Where the quill's nib sits in the icon's own coordinates.
 const TIP = { x: 256, y: 788 }
@@ -128,7 +129,7 @@ export function Intro() {
     <div className="flex flex-col items-center gap-9 text-center" data-testid="onboarding-intro">
       <Mark />
       <h1 className="min-h-[3.2rem] text-[44px] font-semibold leading-tight tracking-tight text-foreground">
-        {showText && <AnimatedText text="Welcome to Inkwell" stagger={0.09} />}
+        {showText && <AnimatedText text={tr('onboarding.welcomeToInkwell')} stagger={0.09} />}
       </h1>
     </div>
   )

@@ -42,11 +42,13 @@ test.describe('board backgrounds', () => {
     expect(await disk.exists(`${VAULT}/${path}`)).toBe(true)
   })
 
-  test('the choice is also backed up to localStorage', async ({ app }) => {
+  test('the choice is saved to boards.json and the localStorage backup is cleared once it is on disk', async ({ app, disk }) => {
     await app.getByRole('button', { name: 'Board background' }).click()
     await app.getByRole('button', { name: 'Dusk' }).click()
-    // flushBoards writes a synchronous localStorage copy alongside the disk write.
-    await expect.poll(() => app.evaluate(() => localStorage.getItem('inkwell-boards:/home/e2e/vault'))).toContain('#764ba2')
+    // flushBoards writes a synchronous localStorage copy, then writeBoardsFile drops it
+    // as soon as the disk write lands, so only the disk copy is left to observe.
+    await expect.poll(async () => JSON.stringify((await boardsJson(disk)).background)).toContain('#764ba2')
+    await expect.poll(() => app.evaluate(() => localStorage.getItem('inkwell-boards:/home/e2e/vault'))).toBeNull()
   })
 
   test('the picker is drawn above the columns, not behind them', async ({ app }) => {

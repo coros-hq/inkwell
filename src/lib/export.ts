@@ -115,8 +115,8 @@ ${katexCss}
 
   /* ── Blockquote ─────────────────────────────────────────────── */
   blockquote {
-    border-left: 2px solid var(--accent);
-    padding-left: 1rem;
+    border-inline-start: 2px solid var(--accent);
+    padding-inline-start: 1rem;
     margin: 1rem 0 1rem 0;
     color: var(--muted);
     font-style: italic;
@@ -127,9 +127,9 @@ ${katexCss}
   ${badgeCss}
 
   /* ── Lists ──────────────────────────────────────────────────── */
-  ul, ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+  ul, ol { margin: 0 0 1rem; padding-inline-start: 1.5rem; }
   li { margin-bottom: 0.25rem; line-height: 1.7; }
-  ul.contains-task-list { list-style: none; padding-left: 1rem; }
+  ul.contains-task-list { list-style: none; padding-inline-start: 1rem; }
   li.task-list-item { display: flex; gap: 0.5rem; align-items: flex-start; }
 
   /* ── Tables ─────────────────────────────────────────────────── */
@@ -138,7 +138,7 @@ ${katexCss}
   thead { border-bottom: 1px solid var(--border); }
   th {
     padding: 0.625rem 0.75rem;
-    text-align: left;
+    text-align: start;
     font-size: 0.75rem;
     font-weight: 500;
     color: var(--muted);
@@ -196,11 +196,11 @@ ${katexCss}
   .mt-6 { margin-top: 1.5rem; }
   .my-4 { margin-top: 1rem;    margin-bottom: 1rem; }
   .my-6 { margin-top: 1.5rem;  margin-bottom: 1.5rem; }
-  .px-3   { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .px-3   { padding-inline-start: 0.75rem; padding-inline-end: 0.75rem; }
   .py-2\\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
-  .px-1\\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+  .px-1\\.5 { padding-inline-start: 0.375rem; padding-inline-end: 0.375rem; }
   .py-0\\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
-  .pl-4   { padding-left: 1rem; }
+  .pl-4   { padding-inline-start: 1rem; }
   .p-4    { padding: 1rem; }
 
   .flex       { display: flex; }
@@ -210,20 +210,20 @@ ${katexCss}
   .w-full     { width: 100%; }
   .max-w-full { max-width: 100%; }
   .max-w-\\[720px\\] { max-width: 720px; }
-  .mx-auto    { margin-left: auto; margin-right: auto; }
+  .mx-auto    { margin-inline-start: auto; margin-inline-end: auto; }
   .relative   { position: relative; }
   .overflow-x-auto { overflow-x: auto; }
 
   .border-collapse { border-collapse: collapse; }
   .border-border   { border-color: var(--border); }
   .border-b        { border-bottom-width: 1px; border-bottom-style: solid; }
-  .border-l-2      { border-left-width: 2px; border-left-style: solid; }
+  .border-l-2      { border-inline-start-width: 2px; border-inline-start-style: solid; }
   .border-accent   { border-color: var(--accent); }
 
   .list-disc    { list-style-type: disc; }
   .list-decimal { list-style-type: decimal; }
   .list-inside  { list-style-position: inside; }
-  .list-none    { list-style: none; padding-left: 0; }
+  .list-none    { list-style: none; padding-inline-start: 0; }
   .space-y-1 > * + * { margin-top: 0.25rem; }
 
   .underline           { text-decoration: underline; }

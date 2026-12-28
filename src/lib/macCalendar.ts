@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
 import type { CalendarEvent, MacLink } from '../types'
 import { addDays, toDateKey } from './calendar'
+import { t } from '../i18n'
 
 // Two-way sync with the macOS Calendar app (EventKit, via src-tauri/src/mac_calendar.rs).
 // Events from the calendars the user picks are mirrored into the planner; edits to a
@@ -127,7 +128,7 @@ export async function planSync(
   const byId = new Map(remote.map(m => [m.id, m]))
   const seen = new Set<string>()
   const outside = remote.filter(m => m.calendarId !== mine).length
-  const summary = `Read ${remote.length} event(s) (${outside} from your other calendars) across ${synced.size} calendar(s)`
+  const summary = t('macCalendar.readEventSFromYour', { count: remote.length, outside, count2: synced.size })
   console.info(`[mac-calendar] ${summary}, ${from} → ${to}`)
   const plan: SyncPlan = { remove: new Set(), update: new Map(), add: [], inkwellId: mine, error: null, summary }
   const fail = (e: unknown) => { plan.error ??= String(e) }

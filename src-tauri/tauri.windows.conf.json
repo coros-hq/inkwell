@@ -8,10 +8,12 @@
         "height": 900,
         "minWidth": 900,
         "minHeight": 600,
+        "visible": false,
         "create": false,
         "decorations": false,
         "transparent": false,
-        "acceptFirstMouse": true
+        "acceptFirstMouse": true,
+        "center": true
       }
     ]
   }

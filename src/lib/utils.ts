@@ -1,5 +1,7 @@
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
+import { t } from '../i18n'
+import { formatBytes, formatDate as formatIntlDate, formatRelative, formatTime, sentenceCase } from '../i18n/format'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -10,22 +12,16 @@ export function formatDate(date: Date): string {
   const diff = now.getTime() - date.getTime()
   const days = Math.floor(diff / (1000 * 60 * 60 * 24))
 
-  if (days === 0) {
-    return `Today at ${date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`
-  }
-  if (days === 1) return 'Yesterday'
-  if (days < 7) return `${days} days ago`
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  if (days === 0) return t('utils.todayAt', { time: formatTime(date) })
+  if (days === 1) return sentenceCase(formatRelative(-1, 'day'))
+  if (days < 7) return formatRelative(-days, 'day')
+  return formatIntlDate(date, { month: 'short', day: 'numeric' })
 }
 
-export function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
+export { formatBytes as formatFileSize }
 
 export function formatWordCount(count: number): string {
-  return count.toLocaleString() + ' words'
+  return t('common.wordCount', { count })
 }
 
 export function getInitials(name: string): string {

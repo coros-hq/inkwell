@@ -1,5 +1,6 @@
 import { PenLine } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
+import { t, tParts } from '../../i18n'
 
 /** Centered empty state for the note list: a static stack of pages with a pen. */
 export function NoteListEmpty({ folderName }: { folderName?: string }) {
@@ -35,10 +36,10 @@ export function NoteListEmpty({ folderName }: { folderName?: string }) {
       </div>
 
       <div className="space-y-1">
-        <p className="text-[15px] font-semibold text-foreground">A blank page awaits</p>
+        <p className="text-[15px] font-semibold text-foreground">{t('layout.aBlankPageAwaits')}</p>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          {folderName ? <>Nothing in <span className="text-foreground/80">{folderName}</span> yet.<br /></> : null}
-          Start writing and your notes will live here.
+          {folderName ? <>{tParts('layout.nothingInFolder', { folder: <span key="f" className="text-foreground/80">{folderName}</span> })}<br /></> : null}
+          {t('layout.startWritingAndYourNotes')}
         </p>
       </div>
 
@@ -46,7 +47,7 @@ export function NoteListEmpty({ folderName }: { folderName?: string }) {
         className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-accent text-accent-foreground text-xs font-medium hover:opacity-90 transition-opacity"
         onClick={() => createNote(selectedFolderId)}
       >
-        <PenLine className="w-3.5 h-3.5" /> New note
+        <PenLine className="w-3.5 h-3.5" />{' '} {t('layout.newNote')}
       </button>
     </div>
   )
