@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "inkwell",
-  "version": "3.7.0",
+  "version": "3.7.1",
   "identifier": "com.ayphone.inkwell",
   "build": {
     "beforeDevCommand": "pnpm dev",
@@ -30,7 +30,12 @@
       "assetProtocol": {
         "enable": true,
         "scope": [
-          "$HOME/**"
+          "$HOME/**",
+          "$HOME",
+          "D:/**", "E:/**", "F:/**", "G:/**", "H:/**", "I:/**",
+          "J:/**", "K:/**", "L:/**", "M:/**", "N:/**", "O:/**",
+          "P:/**", "Q:/**", "R:/**", "S:/**", "T:/**", "U:/**",
+          "V:/**", "W:/**", "X:/**", "Y:/**", "Z:/**"
         ]
       }
     }
