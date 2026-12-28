@@ -554,7 +554,15 @@ fn handle_search_notes(vault: &Path, args: &Value) -> Value {
 /// Priority:
 ///   1. ~/.inkwell/active-vault (written by the app on every vault open)
 ///   2. INKWELL_VAULT_PATH env var (static fallback)
+macro_rules! log {
+    ($v:expr, $($arg:tt)*) => { if $v { eprintln!($($arg)*); } };
+}
+
 fn resolve_vault(fallback: Option<&PathBuf>) -> Result<PathBuf, String> {
+    resolve_vault_inner(fallback, true)
+}
+
+fn resolve_vault_inner(fallback: Option<&PathBuf>, verbose: bool) -> Result<PathBuf, String> {
     // Try the app's config folder first: `<portable data>/config`, else `~/.inkwell`.
     let config_dir = std::env::var_os("INKWELL_DATA_DIR")
         .filter(|d| !d.is_empty())
@@ -569,10 +577,10 @@ fn resolve_vault(fallback: Option<&PathBuf>) -> Result<PathBuf, String> {
         if let Ok(contents) = fs::read_to_string(&state_file) {
             let p = PathBuf::from(contents.trim());
             if p.exists() {
-                eprintln!("[inkwell-mcp] vault from active-vault file: {}", p.display());
+                log!(verbose, "[inkwell-mcp] vault from active-vault file: {}", p.display());
                 return Ok(p);
             } else {
-                eprintln!("[inkwell-mcp] active-vault file points to missing path: {}", p.display());
+                log!(verbose, "[inkwell-mcp] active-vault file points to missing path: {}", p.display());
             }
         }
     }
@@ -580,12 +588,93 @@ fn resolve_vault(fallback: Option<&PathBuf>) -> Result<PathBuf, String> {
     // Fall back to the static env var / startup path
     if let Some(p) = fallback {
         if p.exists() {
-            eprintln!("[inkwell-mcp] vault from env var: {}", p.display());
+            log!(verbose, "[inkwell-mcp] vault from env var: {}", p.display());
             return Ok(p.clone());
         }
     }
 
     Err("No valid vault path found. Open a vault in Inkwell first.".to_string())
+}
+
+// ── Public API (used by inkwell-cli) ──────────────────────────────────────────
+
+/// Run any tool (notes, boards, calendar) against `vault`. Returns the MCP
+/// result object; use `result_text` to unpack it. Shared by the server and the CLI.
+pub fn call_tool(name: &str, args: &Value, vault: &Path) -> Value {
+    if let Some(result) = calendar::call(name, args) {
+        return result;
+    }
+    if let Some(result) = boards::call(name, args, vault) {
+        return result;
+    }
+    match name {
+        "get_vault_info" => handle_get_vault_info(vault),
+        "list_notes"     => handle_list_notes(vault, args),
+        "read_note"      => handle_read_note(vault, args),
+        "create_note"    => handle_create_note(vault, args),
+        "update_note"    => handle_update_note(vault, args),
+        "move_note"      => handle_move_note(vault, args),
+        "search_notes"   => handle_search_notes(vault, args),
+        unknown => error_content(format!("Unknown tool: {unknown}")),
+    }
+}
+
+/// Move a note to `<vault>/.inkwell/trash/`, the same layout the app uses, so it
+/// can be restored from the app's Trash view. Deliberately not an MCP tool:
+/// only the CLI (a person typing) can delete notes. Returns the note's full path.
+pub fn trash_note(vault: &Path, path: &str) -> Result<PathBuf, String> {
+    let src = resolve_in_vault(vault, path)?;
+    if !src.is_file() {
+        return Err(format!("'{}' does not exist or is not a note.", src.display()));
+    }
+    let trash = vault.join(".inkwell").join("trash");
+    fs::create_dir_all(&trash).map_err(|e| format!("Could not create trash folder: {e}"))?;
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e| e.to_string())?;
+    let iso = iso_utc(now.as_secs(), now.subsec_millis());
+    let base = src.file_name().and_then(|n| n.to_str()).unwrap_or("note").to_string();
+    let stamp = iso.replace([':', '.'], "-");
+    let mut dest = trash.join(format!("{stamp}__{base}"));
+    let mut i = 1;
+    while dest.exists() {
+        dest = trash.join(format!("{stamp}-{i}__{base}"));
+        i += 1;
+    }
+    fs::rename(&src, &dest).map_err(|e| format!("Could not move '{}' to trash: {e}", src.display()))?;
+    let rel = src.strip_prefix(vault).ok().and_then(|r| r.to_str()).map(str::to_string);
+    let info = json!({ "kind": "note", "originalRelPath": rel, "deletedAt": iso });
+    let sidecar = format!("{}.trashinfo.json", dest.display());
+    // Without the sidecar the note is still in trash and restorable to the vault root.
+    let _ = fs::write(sidecar, info.to_string());
+    Ok(src)
+}
+
+/// `2026-12-20T14:03:09.123Z` from unix seconds (civil-from-days, no date crate).
+fn iso_utc(secs: u64, millis: u32) -> String {
+    let (days, rem) = ((secs / 86_400) as i64, secs % 86_400);
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}.{millis:03}Z", rem / 3600, rem % 3600 / 60, rem % 60)
+}
+
+/// The vault the app last opened (or `INKWELL_VAULT_PATH`). Silent, unlike the server.
+pub fn active_vault() -> Result<PathBuf, String> {
+    resolve_vault_inner(fallback_vault().as_ref(), false)
+}
+
+/// Unpack an MCP tool result into (text, is_error).
+pub fn result_text(result: &Value) -> (String, bool) {
+    let text = result["content"]
+        .as_array()
+        .map(|parts| parts.iter().filter_map(|p| p["text"].as_str()).collect::<Vec<_>>().join("\n"))
+        .unwrap_or_default();
+    (text, result["isError"] == true)
 }
 
 // ── Server instructions ───────────────────────────────────────────────────────
@@ -647,23 +736,7 @@ fn handle(request: Request, fallback_vault: Option<&PathBuf>) -> Option<Response
                 Err(e) => return Some(Response::ok(id, error_content(e))),
             };
 
-            // Boards live in the vault's .inkwell/boards.json.
-            if let Some(result) = boards::call(tool_name, &args, &vault) {
-                return Some(Response::ok(id, result));
-            }
-
-            let result = match tool_name {
-                "get_vault_info" => handle_get_vault_info(&vault),
-                "list_notes"     => handle_list_notes(&vault, &args),
-                "read_note"      => handle_read_note(&vault, &args),
-                "create_note"    => handle_create_note(&vault, &args),
-                "update_note"    => handle_update_note(&vault, &args),
-                "move_note"      => handle_move_note(&vault, &args),
-                "search_notes"   => handle_search_notes(&vault, &args),
-                unknown => error_content(format!("Unknown tool: {unknown}")),
-            };
-
-            Some(Response::ok(id, result))
+            Some(Response::ok(id, call_tool(tool_name, &args, &vault)))
         }
 
         // Ignore any other notifications (no id = notification, not a request)
@@ -762,6 +835,24 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn trash_moves_note_with_sidecar_and_formats_time() {
+        assert_eq!(super::iso_utc(0, 0), "1970-01-01T00:00:00.000Z");
+        assert_eq!(super::iso_utc(1_782_000_000, 7), "2026-06-21T00:00:00.007Z");
+        let v = std::env::temp_dir().join(format!("inkwell-trash-{}", std::process::id()));
+        std::fs::create_dir_all(v.join("d")).unwrap();
+        std::fs::write(v.join("d/a.md"), "x").unwrap();
+        super::trash_note(&v, "d/a.md").unwrap();
+        assert!(!v.join("d/a.md").exists());
+        let names: Vec<String> = std::fs::read_dir(v.join(".inkwell/trash")).unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+        assert!(names.iter().any(|n| n.ends_with("__a.md")));
+        assert!(names.iter().any(|n| n.ends_with("__a.md.trashinfo.json")));
+        assert!(super::trash_note(&v, "d/a.md").is_err());
+        assert!(super::trash_note(&v, "../x.md").is_err());
+        let _ = std::fs::remove_dir_all(&v);
+    }
+
     use super::*;
 
     #[test]
