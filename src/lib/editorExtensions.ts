@@ -551,11 +551,27 @@ function noteMentionCompletion(context: CompletionContext): CompletionResult | n
 }
 
 
+// Local calendar date, so the date matches the user's clock around midnight
+// (toISOString() would give the UTC date).
+function localISODate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+// One month ahead, clamped to the end of the next month (Jan 31 -> Feb 28/29, not Mar 3).
+function nextMonthDate(): Date {
+  const d = new Date()
+  const day = d.getDate()
+  d.setDate(1)
+  d.setMonth(d.getMonth() + 1)
+  d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()))
+  return d
+}
+
 const BUILT_IN_ABBREVIATIONS: Record<string, () => string> = {
-  today: () => new Date().toISOString().split('T')[0],
-  tomorrow: () => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toISOString().split('T')[0] },
-  nextweek: () => { const d = new Date(); d.setDate(d.getDate() + 7); return d.toISOString().split('T')[0] },
-  nextmonth: () => { const d = new Date(); d.setMonth(d.getMonth() + 1); return d.toISOString().split('T')[0] },
+  today: () => localISODate(new Date()),
+  tomorrow: () => { const d = new Date(); d.setDate(d.getDate() + 1); return localISODate(d) },
+  nextweek: () => { const d = new Date(); d.setDate(d.getDate() + 7); return localISODate(d) },
+  nextmonth: () => localISODate(nextMonthDate()),
   now: () => new Date().toTimeString().split(' ')[0].substring(0, 5),
 }
 
