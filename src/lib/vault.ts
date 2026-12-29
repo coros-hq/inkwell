@@ -65,6 +65,10 @@ const IGNORED_DIR_NAMES = new Set([
   '.vscode', '.idea', '.vs', 'vendor', 'Pods', '.gradle', '.dart_tool', 'DerivedData',
 ])
 
+// Root folders the app creates for uploaded media. The sidebar only lists notes,
+// so these look empty there — hidden unless the user keeps notes inside one.
+const MEDIA_DIR_NAMES = new Set(['assets', 'attachments'])
+
 // ── Public types ──────────────────────────────────────────────────────────────
 
 export interface AppData {
@@ -384,6 +388,7 @@ export async function readVaultFS(vaultPath: string): Promise<VaultData | null> 
 
   for (const dir of dirs) {
     const { folder, notes: childNotes } = await readDirectory(dir.path, dir.name, null, appData, unreadable)
+    if (MEDIA_DIR_NAMES.has(dir.name) && childNotes.length === 0) continue
     rootFolders.push(folder)
     allNotes.push(...childNotes)
   }
