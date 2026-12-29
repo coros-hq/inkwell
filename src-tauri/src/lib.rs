@@ -1,9 +1,11 @@
 #[cfg(target_os = "macos")]
-use window_vibrancy::{apply_vibrancy, clear_vibrancy, NSVisualEffectMaterial, NSVisualEffectState};
+use window_vibrancy::{
+    apply_vibrancy, clear_vibrancy, NSVisualEffectMaterial, NSVisualEffectState,
+};
 
-mod claude_mcp;
 mod app_icon;
 mod chatgpt_mcp;
+mod claude_mcp;
 mod mac_calendar;
 
 use std::path::{Path, PathBuf};
@@ -26,13 +28,31 @@ const WIDGET_SIZE: f64 = 360.0;
 fn is_portable() -> bool {
     #[cfg(windows)]
     {
-        let Some(dir) = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.to_path_buf())) else {
+        let Some(dir) = std::env::current_exe()
+            .ok()
+            .and_then(|p| p.parent().map(|d| d.to_path_buf()))
+        else {
             return false;
         };
         return looks_portable(&dir);
     }
     #[cfg(not(windows))]
     false
+}
+
+/// Grant the asset protocol read access to a vault folder at runtime.
+///
+/// Images are served into the webview via `convertFileSrc()` → the `asset:`
+/// protocol, which only serves paths inside its scope. The static scope in
+/// tauri.conf.json can't reliably cover an external-drive vault (`E:\…`) on
+/// Windows — the glob matching differs from the fs plugin's. The dialog plugin
+/// grants the picked folder this way on first open, which is why images show
+/// then; but a vault reopened from disk on restart never goes through the
+/// dialog. Calling this on every vault open restores that grant, so previously
+/// and newly inserted images display after a restart too.
+#[tauri::command]
+fn allow_asset_path(app: tauri::AppHandle, path: String) {
+    let _ = app.asset_protocol_scope().allow_directory(&path, true);
 }
 
 /// A folder that holds a bare, uninstalled `inkwell.exe`.
@@ -68,7 +88,10 @@ fn portable_data_dir(exe_dir: &Path, portable: bool) -> Option<PathBuf> {
     match std::fs::create_dir_all(dir.join("config")) {
         Ok(()) => Some(dir),
         Err(e) => {
-            eprintln!("[inkwell] portable data folder {} is not writable ({e}); using the system profile", dir.display());
+            eprintln!(
+                "[inkwell] portable data folder {} is not writable ({e}); using the system profile",
+                dir.display()
+            );
             None
         }
     }
@@ -82,7 +105,9 @@ pub fn data_root() -> Option<PathBuf> {
     ROOT.get_or_init(|| {
         if let Some(forced) = std::env::var_os("INKWELL_DATA_DIR").filter(|p| !p.is_empty()) {
             let dir = PathBuf::from(forced);
-            return std::fs::create_dir_all(dir.join("config")).ok().map(|_| dir);
+            return std::fs::create_dir_all(dir.join("config"))
+                .ok()
+                .map(|_| dir);
         }
         if cfg!(debug_assertions) {
             return None;
@@ -140,7 +165,11 @@ fn set_vibrancy(window: tauri::WebviewWindow, enabled: bool, dark: bool) {
     #[cfg(target_os = "macos")]
     {
         if enabled {
-            let theme = if dark { tauri::Theme::Dark } else { tauri::Theme::Light };
+            let theme = if dark {
+                tauri::Theme::Dark
+            } else {
+                tauri::Theme::Light
+            };
             if let Err(e) = window.set_theme(Some(theme)) {
                 eprintln!("[inkwell] set_theme failed: {e}");
             }
@@ -208,7 +237,10 @@ fn native_labels(app: &tauri::AppHandle) -> NativeLabels {
 }
 
 #[cfg(desktop)]
-fn tray_menu(app: &tauri::AppHandle, labels: &NativeLabels) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
+fn tray_menu(
+    app: &tauri::AppHandle,
+    labels: &NativeLabels,
+) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
     use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem};
     let open = MenuItemBuilder::with_id("open", &labels.open).build(app)?;
     let widget = MenuItemBuilder::with_id("widget", &labels.quick_actions)
@@ -404,8 +436,14 @@ fn toggle_widget(app: &tauri::AppHandle) {
         let (mut x, mut y) = (cursor.x - size / 2.0, cursor.y - size / 2.0);
         if let Ok(Some(mon)) = app.monitor_from_point(cursor.x, cursor.y) {
             let (mp, ms) = (mon.position(), mon.size());
-            x = x.clamp(mp.x as f64, (mp.x as f64 + ms.width as f64 - size).max(mp.x as f64));
-            y = y.clamp(mp.y as f64, (mp.y as f64 + ms.height as f64 - size).max(mp.y as f64));
+            x = x.clamp(
+                mp.x as f64,
+                (mp.x as f64 + ms.width as f64 - size).max(mp.x as f64),
+            );
+            y = y.clamp(
+                mp.y as f64,
+                (mp.y as f64 + ms.height as f64 - size).max(mp.y as f64),
+            );
         }
         let _ = win.set_position(PhysicalPosition::new(x.round() as i32, y.round() as i32));
     }
@@ -518,7 +556,29 @@ pub fn run() {
 
     builder
         .manage(NativeLabelState::default())
-        .invoke_handler(tauri::generate_handler![set_native_labels, open_quick_note, set_widget_shortcut, data_root_path, set_vibrancy, app_icon::set_app_icon, list_system_fonts, is_portable, claude_mcp_status, claude_mcp_set_enabled, chatgpt_mcp_status, chatgpt_mcp_set_enabled, chatgpt_mcp_regenerate_token, mac_calendar::mac_calendar_status, mac_calendar::mac_calendar_request_access, mac_calendar::mac_calendar_list, mac_calendar::mac_calendar_ensure_inkwell, mac_calendar::mac_calendar_fetch, mac_calendar::mac_calendar_upsert, mac_calendar::mac_calendar_delete])
+        .invoke_handler(tauri::generate_handler![
+            set_native_labels,
+            open_quick_note,
+            set_widget_shortcut,
+            data_root_path,
+            set_vibrancy,
+            app_icon::set_app_icon,
+            list_system_fonts,
+            is_portable,
+            allow_asset_path,
+            claude_mcp_status,
+            claude_mcp_set_enabled,
+            chatgpt_mcp_status,
+            chatgpt_mcp_set_enabled,
+            chatgpt_mcp_regenerate_token,
+            mac_calendar::mac_calendar_status,
+            mac_calendar::mac_calendar_request_access,
+            mac_calendar::mac_calendar_list,
+            mac_calendar::mac_calendar_ensure_inkwell,
+            mac_calendar::mac_calendar_fetch,
+            mac_calendar::mac_calendar_upsert,
+            mac_calendar::mac_calendar_delete
+        ])
         .setup(|app| {
             // A portable copy must not write into Claude Desktop's config (outside its folder)
             // unprompted; the Claude settings toggle still works if the user wants it.
@@ -637,7 +697,8 @@ mod portable_tests {
     use super::*;
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("inkwell-portable-{name}-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("inkwell-portable-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -648,7 +709,10 @@ mod portable_tests {
         let exe_dir = scratch("portable");
         let data = portable_data_dir(&exe_dir, true).expect("portable");
         assert_eq!(data, exe_dir.join("data"));
-        assert!(data.join("config").is_dir(), "config subfolder is created up front");
+        assert!(
+            data.join("config").is_dir(),
+            "config subfolder is created up front"
+        );
         std::fs::remove_dir_all(&exe_dir).unwrap();
     }
 
@@ -656,7 +720,10 @@ mod portable_tests {
     fn an_installed_copy_gets_no_data_folder() {
         let exe_dir = scratch("installed");
         assert_eq!(portable_data_dir(&exe_dir, false), None);
-        assert!(!exe_dir.join("data").exists(), "nothing is created for an installed copy");
+        assert!(
+            !exe_dir.join("data").exists(),
+            "nothing is created for an installed copy"
+        );
         std::fs::remove_dir_all(&exe_dir).unwrap();
     }
 
@@ -673,7 +740,10 @@ mod portable_tests {
     fn the_nsis_installer_is_recognised_as_installed() {
         let dir = scratch("nsis");
         std::fs::write(dir.join("uninstall.exe"), "").unwrap();
-        assert!(!looks_portable(&dir), "uninstall.exe beside the app means it was installed");
+        assert!(
+            !looks_portable(&dir),
+            "uninstall.exe beside the app means it was installed"
+        );
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

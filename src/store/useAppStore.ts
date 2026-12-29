@@ -1,4 +1,11 @@
-import { noteWorkspaceSlice, reconcileNoteWorkspace, activeEditorTarget, type NoteWorkspaceState, type NotePaneId, type EditorTarget } from './noteWorkspace'
+import {
+  noteWorkspaceSlice,
+  reconcileNoteWorkspace,
+  activeEditorTarget,
+  type NoteWorkspaceState,
+  type NotePaneId,
+  type EditorTarget,
+} from "./noteWorkspace";
 import { configDir } from "../lib/dataRoot";
 import { APP_FONT_KEY, applyAppFont, savedAppFont } from "../lib/appFont";
 import { create } from "zustand";
@@ -32,7 +39,12 @@ import { genId } from "../lib/id";
 import { recordActivity, forgetCompletion, type ActivityAction } from "../lib/userActivity";
 import { TEMPLATES_FOLDER } from "../lib/templates";
 import { canNestUnder, collectDescendantIds } from "../lib/noteTree";
-import { getVaultSession, type Peer, type SyncStatus, type VaultRole } from "../lib/sync/vaultSession";
+import {
+  getVaultSession,
+  type Peer,
+  type SyncStatus,
+  type VaultRole,
+} from "../lib/sync/vaultSession";
 import {
   writeNoteFile,
   deleteNoteFile,
@@ -123,6 +135,19 @@ function syncVibrancy(enabled: boolean, dark: boolean): void {
   }
 }
 
+// Grant the asset protocol access to the vault folder so images (served via
+// convertFileSrc) display. The dialog plugin does this for the picked folder on
+// first open, but a vault reopened from disk on restart never touches the dialog
+// and the static tauri.conf.json scope doesn't reliably cover external drives on
+// Windows — so re-grant on every open. See allow_asset_path in src-tauri/lib.rs.
+function allowAssetPath(vaultPath: string): void {
+  if (typeof window !== "undefined" && "__TAURI_INTERNALS__" in window) {
+    import("@tauri-apps/api/core").then(({ invoke }) => {
+      invoke("allow_asset_path", { path: vaultPath }).catch(console.error);
+    });
+  }
+}
+
 async function writeActiveVaultFile(vaultPath: string): Promise<void> {
   try {
     const { writeTextFile, mkdir } = await import("@tauri-apps/plugin-fs");
@@ -192,12 +217,8 @@ import {
   persistCustomThemes,
   type CustomTheme,
 } from "../lib/themes";
-import {
-  deriveThemeVars,
-  applyCustomThemeVars,
-  clearCustomThemeVars,
-} from "../lib/themeUtils";
-import { t as tr } from '../i18n'
+import { deriveThemeVars, applyCustomThemeVars, clearCustomThemeVars } from "../lib/themeUtils";
+import { t as tr } from "../i18n";
 
 export const TOOLBAR_POSITIONS = ["bottom", "top", "left", "right"] as const;
 export type ToolbarPosition = (typeof TOOLBAR_POSITIONS)[number];
@@ -217,8 +238,8 @@ export interface NamePromptConfig {
 }
 
 export interface Abbreviation {
-  key: string
-  value: string
+  key: string;
+  value: string;
 }
 
 // ─── Editor mode (Normal / Markdown) ───────────────────────────────────────────
@@ -290,7 +311,13 @@ export interface AppState extends NoteWorkspaceState {
    * block's "Edit with chart builder" action) replaces that block's range with
    * the edited data. Null when the dialog is closed.
    */
-  chartInsertRequest: (({ mode: "insert"; pos: number } | { mode: "edit"; from: number; to: number; spec: string }) & EditorTarget) | null;
+  chartInsertRequest:
+    | ((
+        | { mode: "insert"; pos: number }
+        | { mode: "edit"; from: number; to: number; spec: string }
+      ) &
+        EditorTarget)
+    | null;
   openChartInsertDialog: (pos: number) => void;
   openChartEditDialog: (from: number, to: number, spec: string) => void;
   closeChartInsertDialog: () => void;
@@ -370,8 +397,8 @@ export interface AppState extends NoteWorkspaceState {
   searchOpen: boolean;
   searchQuery: string;
   /** Which tab the search overlay (⌘K) / command palette (⌘⇧P) opens on. */
-  searchMode: 'notes' | 'commands' | 'tags';
-  setSearchMode: (mode: 'notes' | 'commands' | 'tags') => void;
+  searchMode: "notes" | "commands" | "tags";
+  setSearchMode: (mode: "notes" | "commands" | "tags") => void;
   activeTaskId: string | null;
   saveStatus: "saved" | "saving" | "idle";
   /** Set when a disk write failed; cleared by the next successful save. */
@@ -520,21 +547,10 @@ export interface AppState extends NoteWorkspaceState {
   renameBoardColumn: (columnId: string, name: string) => void;
   deleteBoardColumn: (columnId: string) => void;
   reorderBoardColumns: (boardId: string, columnIds: string[]) => void;
-  createBoardTask: (
-    columnId: string,
-    title: string,
-    priority?: BoardTask["priority"],
-  ) => void;
-  updateBoardTask: (
-    taskId: string,
-    updates: Partial<Omit<BoardTask, "id" | "boardId">>,
-  ) => void;
+  createBoardTask: (columnId: string, title: string, priority?: BoardTask["priority"]) => void;
+  updateBoardTask: (taskId: string, updates: Partial<Omit<BoardTask, "id" | "boardId">>) => void;
   deleteBoardTask: (taskId: string) => void;
-  moveBoardTask: (
-    taskId: string,
-    toColumnId: string,
-    beforeTaskId?: string | null,
-  ) => void;
+  moveBoardTask: (taskId: string, toColumnId: string, beforeTaskId?: string | null) => void;
   addBoardTaskSubtask: (taskId: string, title: string) => void;
   toggleBoardTaskSubtask: (taskId: string, subtaskId: string) => void;
   deleteBoardTaskSubtask: (taskId: string, subtaskId: string) => void;
@@ -617,39 +633,53 @@ function findFolderById(folders: Folder[], id: string): Folder | null {
   return null;
 }
 
-function remapFolderMeta(meta: Record<string, FolderMeta>, oldId: string, newId: string): Record<string, FolderMeta> {
-  const out: Record<string, FolderMeta> = {}
+function remapFolderMeta(
+  meta: Record<string, FolderMeta>,
+  oldId: string,
+  newId: string,
+): Record<string, FolderMeta> {
+  const out: Record<string, FolderMeta> = {};
   for (const [k, v] of Object.entries(meta)) {
-    if (k === oldId) out[newId] = v
-    else if (k.startsWith(`${oldId}/`)) out[newId + k.slice(oldId.length)] = v
-    else out[k] = v
+    if (k === oldId) out[newId] = v;
+    else if (k.startsWith(`${oldId}/`)) out[newId + k.slice(oldId.length)] = v;
+    else out[k] = v;
   }
-  return out
+  return out;
 }
 
 function dropFolderMeta(meta: Record<string, FolderMeta>, id: string): Record<string, FolderMeta> {
-  const out: Record<string, FolderMeta> = {}
+  const out: Record<string, FolderMeta> = {};
   for (const [k, v] of Object.entries(meta)) {
-    if (k !== id && !k.startsWith(`${id}/`)) out[k] = v
+    if (k !== id && !k.startsWith(`${id}/`)) out[k] = v;
   }
-  return out
+  return out;
 }
 
 function isMetaEmpty(e: FolderMeta): boolean {
-  return !e.icon && !e.groupByTags && !e.tags?.length
+  return !e.icon && !e.groupByTags && !e.tags?.length;
 }
 
 let revealTimer: ReturnType<typeof setTimeout> | null = null;
 
-function persistFolderMeta(vaultPath: string | null, meta: Record<string, FolderMeta>, tags: TagDef[] = useAppStore.getState().tagDefs) {
-  if (vaultPath) writeFoldersFile(vaultPath, meta, tags)
+function persistFolderMeta(
+  vaultPath: string | null,
+  meta: Record<string, FolderMeta>,
+  tags: TagDef[] = useAppStore.getState().tagDefs,
+) {
+  if (vaultPath) writeFoldersFile(vaultPath, meta, tags);
 }
 
-function renameFolderInTree(folders: Folder[], id: string, newName: string, newId: string, newPath: string): Folder[] {
+function renameFolderInTree(
+  folders: Folder[],
+  id: string,
+  newName: string,
+  newId: string,
+  newPath: string,
+): Folder[] {
   return folders.map((f) => {
-    if (f.id === id) return { ...f, id: newId, name: newName, path: newPath }
-    return { ...f, children: renameFolderInTree(f.children, id, newName, newId, newPath) }
-  })
+    if (f.id === id) return { ...f, id: newId, name: newName, path: newPath };
+    return { ...f, children: renameFolderInTree(f.children, id, newName, newId, newPath) };
+  });
 }
 
 function toggleFolderById(folders: Folder[], id: string): Folder[] {
@@ -676,11 +706,7 @@ function insertFolderIntoTree(
   });
 }
 
-function addNoteToFolderTree(
-  folders: Folder[],
-  folderId: string,
-  note: Note,
-): Folder[] {
+function addNoteToFolderTree(folders: Folder[], folderId: string, note: Note): Folder[] {
   return folders.map((f) => {
     if (f.id === folderId) {
       return {
@@ -713,20 +739,12 @@ function insertNoteIntoFolderAt(
       const idx = rest.findIndex((n) => n.id === insertBeforeId);
       return {
         ...f,
-        notes:
-          idx === -1
-            ? [...rest, note]
-            : [...rest.slice(0, idx), note, ...rest.slice(idx)],
+        notes: idx === -1 ? [...rest, note] : [...rest.slice(0, idx), note, ...rest.slice(idx)],
       };
     }
     return {
       ...f,
-      children: insertNoteIntoFolderAt(
-        f.children,
-        folderId,
-        note,
-        insertBeforeId,
-      ),
+      children: insertNoteIntoFolderAt(f.children, folderId, note, insertBeforeId),
     };
   });
 }
@@ -741,23 +759,18 @@ function insertFolderAt(
     const rest = folders.filter((f) => f.id !== folder.id);
     if (insertBeforeId === null) return [...rest, folder];
     const idx = rest.findIndex((f) => f.id === insertBeforeId);
-    return idx === -1
-      ? [...rest, folder]
-      : [...rest.slice(0, idx), folder, ...rest.slice(idx)];
+    return idx === -1 ? [...rest, folder] : [...rest.slice(0, idx), folder, ...rest.slice(idx)];
   }
   return folders.map((f) => {
     if (f.id === parentId) {
       const rest = f.children.filter((c) => c.id !== folder.id);
-      if (insertBeforeId === null)
-        return { ...f, children: [...rest, folder], expanded: true };
+      if (insertBeforeId === null) return { ...f, children: [...rest, folder], expanded: true };
       const idx = rest.findIndex((c) => c.id === insertBeforeId);
       return {
         ...f,
         expanded: true,
         children:
-          idx === -1
-            ? [...rest, folder]
-            : [...rest.slice(0, idx), folder, ...rest.slice(idx)],
+          idx === -1 ? [...rest, folder] : [...rest.slice(0, idx), folder, ...rest.slice(idx)],
       };
     }
     return {
@@ -800,11 +813,7 @@ function rekeySubtree(
   vaultPath: string | null,
 ): Folder {
   const swapId = (id: string): string =>
-    id === oldId
-      ? newId
-      : id.startsWith(`${oldId}/`)
-        ? newId + id.slice(oldId.length)
-        : id;
+    id === oldId ? newId : id.startsWith(`${oldId}/`) ? newId + id.slice(oldId.length) : id;
 
   const walk = (f: Folder, parentId: string | null): Folder => {
     const id = swapId(f.id);
@@ -833,10 +842,7 @@ function collectNoteIdsFromFolder(folder: Folder): string[] {
   return ids;
 }
 
-function removeNotesFromFolderTree(
-  folders: Folder[],
-  noteIds: Set<string>,
-): Folder[] {
+function removeNotesFromFolderTree(folders: Folder[], noteIds: Set<string>): Folder[] {
   return folders.map((f) => ({
     ...f,
     notes: f.notes.filter((n) => !noteIds.has(n.id)),
@@ -844,11 +850,7 @@ function removeNotesFromFolderTree(
   }));
 }
 
-function findFolderPath(
-  folders: Folder[],
-  id: string,
-  path: string[] = [],
-): string[] | null {
+function findFolderPath(folders: Folder[], id: string, path: string[] = []): string[] | null {
   for (const f of folders) {
     if (f.id === id) return [...path, f.id];
     const found = findFolderPath(f.children, id, [...path, f.id]);
@@ -873,7 +875,9 @@ function isFolderInsideDeleted(
 let brainstormSaveTimer: ReturnType<typeof setTimeout> | null = null;
 function reportDeleteFailure(e: unknown) {
   console.error("[inkwell] delete failed:", e);
-  useAppStore.getState().setSaveError("Couldn't move the item to trash — it was not deleted from disk.");
+  useAppStore
+    .getState()
+    .setSaveError("Couldn't move the item to trash — it was not deleted from disk.");
 }
 
 function saveBrainstorms(immediate = false) {
@@ -896,22 +900,23 @@ const LARGE_NOTE_CHARS = 100_000;
 const LARGE_NOTE_WRITE_DELAY_MS = 500;
 const pendingNoteWrites = new Map<string, ReturnType<typeof setTimeout>>();
 
-type StoreSet = (partial: Partial<AppState> | ((s: AppState) => Partial<AppState>)) => void
+type StoreSet = (partial: Partial<AppState> | ((s: AppState) => Partial<AppState>)) => void;
 // Rewrites each note's tags through `next`, updating both the flat list and the folder
 // tree, and saving only the notes whose tags actually changed.
 function applyNoteTags(set: StoreSet, get: () => AppState, next: (n: Note) => string[]) {
-  const changed = new Map<string, Note>()
+  const changed = new Map<string, Note>();
   for (const n of get().notes) {
-    const tags = next(n)
-    if (tags.length !== n.tags.length || tags.some((t, i) => t !== n.tags[i])) changed.set(n.id, { ...n, tags })
+    const tags = next(n);
+    if (tags.length !== n.tags.length || tags.some((t, i) => t !== n.tags[i]))
+      changed.set(n.id, { ...n, tags });
   }
-  if (!changed.size) return
+  if (!changed.size) return;
   set((s) => {
-    let folders = s.folders
-    for (const [id, n] of changed) folders = updateFolderNotes(folders, id, () => n)
-    return { notes: s.notes.map((n) => changed.get(n.id) ?? n), folders }
-  })
-  for (const n of changed.values()) persistNote(n)
+    let folders = s.folders;
+    for (const [id, n] of changed) folders = updateFolderNotes(folders, id, () => n);
+    return { notes: s.notes.map((n) => changed.get(n.id) ?? n), folders };
+  });
+  for (const n of changed.values()) persistNote(n);
 }
 
 function persistNote(n: Note) {
@@ -998,7 +1003,9 @@ function loadCalendarOnce(legacyVaultPath: string) {
       const early = useAppStore.getState().calendarEvents;
       const loaded = data?.events ?? [];
       const seen = new Set(loaded.map((e) => e.id));
-      useAppStore.setState({ calendarEvents: [...loaded, ...early.filter((e) => !seen.has(e.id))] });
+      useAppStore.setState({
+        calendarEvents: [...loaded, ...early.filter((e) => !seen.has(e.id))],
+      });
     })
     .catch(console.error);
   return calendarLoad;
@@ -1013,7 +1020,8 @@ function watchCalendarOnce() {
     if (calendarSaveTimer) return;
     readCalendarFile()
       .then((data) => {
-        if (data?.events && !calendarSaveTimer) useAppStore.setState({ calendarEvents: data.events });
+        if (data?.events && !calendarSaveTimer)
+          useAppStore.setState({ calendarEvents: data.events });
       })
       .catch(console.error);
   });
@@ -1022,7 +1030,8 @@ function saveCalendar(immediate = false) {
   if (calendarSaveTimer) clearTimeout(calendarSaveTimer);
   const run = () => {
     calendarSaveTimer = null;
-    const write = () => writeCalendarFile({ version: 1, events: useAppStore.getState().calendarEvents });
+    const write = () =>
+      writeCalendarFile({ version: 1, events: useAppStore.getState().calendarEvents });
     (calendarLoad ? calendarLoad.then(write) : write()).catch(console.error);
   };
   if (immediate) run();
@@ -1047,7 +1056,12 @@ function saveMacCalendarConfig(cfg: MacCalendarConfig) {
 }
 // A sync that never answers (Calendar not responding) must not block every later one.
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
-  return Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("Calendar didn't respond — try Sync again.")), ms))]);
+  return Promise.race([
+    p,
+    new Promise<never>((_, rej) =>
+      setTimeout(() => rej(new Error("Calendar didn't respond — try Sync again.")), ms),
+    ),
+  ]);
 }
 let macSyncRunning = false;
 let macSyncAgain = false;
@@ -1064,7 +1078,9 @@ let macAutoSyncStarted = false;
 function startMacAutoSync() {
   if (macAutoSyncStarted || !macCalendarSupported) return;
   macAutoSyncStarted = true;
-  macStatus().then((macCalendarAccess) => useAppStore.setState({ macCalendarAccess })).catch(console.error);
+  macStatus()
+    .then((macCalendarAccess) => useAppStore.setState({ macCalendarAccess }))
+    .catch(console.error);
   scheduleMacSync(0);
   setInterval(() => scheduleMacSync(0), 5 * 60_000);
   window.addEventListener("focus", () => scheduleMacSync(500));
@@ -1099,11 +1115,21 @@ function flushBoards(
 // ── Activity log (Settings → Activity) ───────────────────────────────────────
 
 function logNote(action: ActivityAction, note: { id: string; title: string }) {
-  recordActivity(useAppStore.getState().vaultPath, { kind: "note", action, id: note.id, title: note.title });
+  recordActivity(useAppStore.getState().vaultPath, {
+    kind: "note",
+    action,
+    id: note.id,
+    title: note.title,
+  });
 }
 
 function logTask(action: ActivityAction, task: { id: string; title: string }) {
-  recordActivity(useAppStore.getState().vaultPath, { kind: "task", action, id: task.id, title: task.title });
+  recordActivity(useAppStore.getState().vaultPath, {
+    kind: "task",
+    action,
+    id: task.id,
+    title: task.title,
+  });
 }
 
 /** A green column means done, as on a new board. */
@@ -1130,7 +1156,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   lastSelectedNoteId: null,
   selectedFolderId: null,
   openTabs: [],
-  defaultEditorMode: (localStorage.getItem("inkwell-default-editor-mode") as EditorMode | null) ?? "normal",
+  defaultEditorMode:
+    (localStorage.getItem("inkwell-default-editor-mode") as EditorMode | null) ?? "normal",
   noteEditorModes: loadNoteEditorModes(),
   markdownSplitRatio: Number(localStorage.getItem("inkwell-markdown-split-ratio")) || 0.5,
   chartInsertRequest: null,
@@ -1144,7 +1171,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   editorLineHeight: localStorage.getItem("inkwell-editor-lineHeight") ?? "1.7",
   editorWidth: localStorage.getItem("inkwell-editor-width") ?? "740px",
   toolbarVisible: localStorage.getItem("inkwell-toolbar-visible") !== "false",
-  toolbarPosition: (TOOLBAR_POSITIONS as readonly string[]).includes(localStorage.getItem("inkwell-toolbar-position") ?? "")
+  toolbarPosition: (TOOLBAR_POSITIONS as readonly string[]).includes(
+    localStorage.getItem("inkwell-toolbar-position") ?? "",
+  )
     ? (localStorage.getItem("inkwell-toolbar-position") as ToolbarPosition)
     : "bottom",
   sidebarGlass: localStorage.getItem("inkwell-sidebar-glass") === "true",
@@ -1220,12 +1249,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     // Flush boards to boards.json before switching vaults
     const current = get();
     if (current.vaultPath && current.vaultPath !== path) {
-      flushBoards(
-        current.vaultPath,
-        current.boards,
-        current.boardColumns,
-        current.boardTasks,
-      );
+      flushBoards(current.vaultPath, current.boards, current.boardColumns, current.boardTasks);
     }
 
     let folders = data?.folders ?? [];
@@ -1299,12 +1323,15 @@ export const useAppStore = create<AppState>((set, get) => ({
 
     const unreadable = data?.unreadable ?? [];
     if (unreadable.length > 0) {
-      const shown = unreadable.slice(0, 5).map((p) => p.replace(`${path}/`, "")).join("\n");
+      const shown = unreadable
+        .slice(0, 5)
+        .map((p) => p.replace(`${path}/`, ""))
+        .join("\n");
       const more = unreadable.length > 5 ? `\n…and ${unreadable.length - 5} more` : "";
       get().openConfirm({
-        title: tr('store.notesCouldNotLoad', { count: unreadable.length }),
-        description: tr('store.theseFilesExistOnDisk', { shown, more }),
-        confirmLabel: tr('store.ok'),
+        title: tr("store.notesCouldNotLoad", { count: unreadable.length }),
+        description: tr("store.theseFilesExistOnDisk", { shown, more }),
+        confirmLabel: tr("store.ok"),
         destructive: false,
         onConfirm: () => {},
       });
@@ -1314,30 +1341,40 @@ export const useAppStore = create<AppState>((set, get) => ({
     // on the correct path rather than the stale env-var value.
     writeActiveVaultFile(path);
 
+    // Re-grant asset-protocol access so images display after a restart (the
+    // dialog only grants it on first open — a reopen from disk doesn't).
+    allowAssetPath(path);
+
     // Brainstorms live in their own file (local-only), loaded separately.
-    readBrainstormsFile(path).then((data) => {
-      if (get().vaultPath !== path) return;
-      const brainstorms = data?.brainstorms ?? [];
-      set({ brainstorms, activeBrainstormId: brainstorms[0]?.id ?? null });
-    }).catch(console.error);
+    readBrainstormsFile(path)
+      .then((data) => {
+        if (get().vaultPath !== path) return;
+        const brainstorms = data?.brainstorms ?? [];
+        set({ brainstorms, activeBrainstormId: brainstorms[0]?.id ?? null });
+      })
+      .catch(console.error);
 
     loadCalendarOnce(path).then(watchCalendarOnce).then(startMacAutoSync);
 
     set({ folderMeta: {}, tagDefs: [], selectedFolderIds: [] });
-    readFoldersFile(path).then(({ folders: folderMeta, tags: tagDefs }) => {
-      if (get().vaultPath !== path) return;
-      set({ folderMeta, tagDefs });
-    }).catch(console.error);
+    readFoldersFile(path)
+      .then(({ folders: folderMeta, tags: tagDefs }) => {
+        if (get().vaultPath !== path) return;
+        set({ folderMeta, tagDefs });
+      })
+      .catch(console.error);
 
     // Git sync settings live in this vault's own app.json, not the VaultData
     // shape passed in above — fetch them separately once the vault is open.
-    readAppData(path).then((appData) => {
-      if (get().vaultPath !== path) return; // vault switched again before this resolved
-      set({
-        gitSyncEnabled: appData?.gitSyncEnabled ?? false,
-        gitAutoCommit: appData?.gitAutoCommit ?? false,
-      });
-    }).catch(console.error);
+    readAppData(path)
+      .then((appData) => {
+        if (get().vaultPath !== path) return; // vault switched again before this resolved
+        set({
+          gitSyncEnabled: appData?.gitSyncEnabled ?? false,
+          gitAutoCommit: appData?.gitAutoCommit ?? false,
+        });
+      })
+      .catch(console.error);
   },
 
   closeVault: () => {
@@ -1403,8 +1440,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   closeTab: (id) => get().closePaneTab(get().activeNotePaneId, id),
 
-  clearNoteSelection: () =>
-    set({ selectedNoteIds: [], lastSelectedNoteId: null }),
+  clearNoteSelection: () => set({ selectedNoteIds: [], lastSelectedNoteId: null }),
   clearFolderSelection: () =>
     set({
       selectedFolderId: null,
@@ -1428,8 +1464,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
   },
 
-  toggleFolder: (id) =>
-    set((s) => ({ folders: toggleFolderById(s.folders, id) })),
+  toggleFolder: (id) => set((s) => ({ folders: toggleFolderById(s.folders, id) })),
 
   setDefaultEditorMode: (mode) => {
     localStorage.setItem("inkwell-default-editor-mode", mode);
@@ -1439,9 +1474,19 @@ export const useAppStore = create<AppState>((set, get) => ({
   setNoteEditorMode: (noteId, mode, paneId = get().activeNotePaneId) => {
     set((s) => {
       const noteEditorModes = { ...s.noteEditorModes, [noteId]: mode };
-      localStorage.setItem("inkwell-note-editor-modes", JSON.stringify(persistableModes(noteEditorModes)));
-      const notePanes = s.notePanes.map(p => ({
-        ...p, modes: { ...p.modes, [noteId]: p.id === paneId ? mode : (p.modes[noteId] ?? s.noteEditorModes[noteId] ?? s.defaultEditorMode) },
+      localStorage.setItem(
+        "inkwell-note-editor-modes",
+        JSON.stringify(persistableModes(noteEditorModes)),
+      );
+      const notePanes = s.notePanes.map((p) => ({
+        ...p,
+        modes: {
+          ...p.modes,
+          [noteId]:
+            p.id === paneId
+              ? mode
+              : (p.modes[noteId] ?? s.noteEditorModes[noteId] ?? s.defaultEditorMode),
+        },
       }));
       return { noteEditorModes, notePanes };
     });
@@ -1449,22 +1494,33 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   toggleNoteViewMode: (noteId, paneId = get().activeNotePaneId) => {
     const current = get().getEditorMode(noteId, paneId);
-    const pane = get().notePanes.find(p => p.id === paneId);
+    const pane = get().notePanes.find((p) => p.id === paneId);
     if (!pane) return;
     if (current === "view") {
       get().setNoteEditorMode(noteId, pane.beforeView[noteId] ?? "normal", paneId);
     } else {
       modeBeforeView.set(noteId, current);
-      set(s => ({ notePanes: s.notePanes.map(p => p.id === paneId ? {
-        ...p, beforeView: { ...p.beforeView, [noteId]: current },
-      } : p) }));
+      set((s) => ({
+        notePanes: s.notePanes.map((p) =>
+          p.id === paneId
+            ? {
+                ...p,
+                beforeView: { ...p.beforeView, [noteId]: current },
+              }
+            : p,
+        ),
+      }));
       get().setNoteEditorMode(noteId, "view", paneId);
     }
   },
 
   getEditorMode: (noteId, paneId = get().activeNotePaneId) => {
     const s = get();
-    return s.notePanes.find(p => p.id === paneId)?.modes[noteId] ?? s.noteEditorModes[noteId] ?? s.defaultEditorMode;
+    return (
+      s.notePanes.find((p) => p.id === paneId)?.modes[noteId] ??
+      s.noteEditorModes[noteId] ??
+      s.defaultEditorMode
+    );
   },
 
   setMarkdownSplitRatio: (ratio) => {
@@ -1473,10 +1529,13 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ markdownSplitRatio: clamped });
   },
 
-  openChartInsertDialog: (pos) => set({ chartInsertRequest: { mode: "insert", pos, ...activeEditorTarget(get()) } }),
-  openChartEditDialog: (from, to, spec) => set({ chartInsertRequest: { mode: "edit", from, to, spec, ...activeEditorTarget(get()) } }),
+  openChartInsertDialog: (pos) =>
+    set({ chartInsertRequest: { mode: "insert", pos, ...activeEditorTarget(get()) } }),
+  openChartEditDialog: (from, to, spec) =>
+    set({ chartInsertRequest: { mode: "edit", from, to, spec, ...activeEditorTarget(get()) } }),
   closeChartInsertDialog: () => set({ chartInsertRequest: null }),
-  openBoardRefDialog: (pos, kind = "board") => set({ boardRefRequest: { pos, kind, ...activeEditorTarget(get()) } }),
+  openBoardRefDialog: (pos, kind = "board") =>
+    set({ boardRefRequest: { pos, kind, ...activeEditorTarget(get()) } }),
   closeBoardRefDialog: () => set({ boardRefRequest: null }),
 
   setTheme: (name: string) => {
@@ -1558,12 +1617,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       applyAppFont(settings.editorFontFamily);
     }
     if (settings.editorLineHeight)
-      localStorage.setItem(
-        "inkwell-editor-lineHeight",
-        settings.editorLineHeight,
-      );
-    if (settings.editorWidth)
-      localStorage.setItem("inkwell-editor-width", settings.editorWidth);
+      localStorage.setItem("inkwell-editor-lineHeight", settings.editorLineHeight);
+    if (settings.editorWidth) localStorage.setItem("inkwell-editor-width", settings.editorWidth);
     set(settings);
   },
 
@@ -1615,7 +1670,9 @@ export const useAppStore = create<AppState>((set, get) => ({
     try {
       const { invoke } = await import("@tauri-apps/api/core");
       set({ isPortable: await invoke<boolean>("is_portable") });
-    } catch { /* not running in Tauri */ }
+    } catch {
+      /* not running in Tauri */
+    }
     const update = await checkForAppUpdate();
     if (update) set({ updateInfo: update, updateInstallState: "idle" });
   },
@@ -1645,7 +1702,11 @@ export const useAppStore = create<AppState>((set, get) => ({
       if ((update as unknown as { __simulated?: boolean }).__simulated) {
         // Preview only: there is nothing to relaunch into.
         await new Promise((r) => setTimeout(r, 2600));
-        set({ updateInfo: null, updateInstallState: "idle", updateProgress: { downloaded: 0, total: null } });
+        set({
+          updateInfo: null,
+          updateInstallState: "idle",
+          updateProgress: { downloaded: 0, total: null },
+        });
         return;
       }
       const { relaunch } = await import("@tauri-apps/plugin-process");
@@ -1670,7 +1731,10 @@ export const useAppStore = create<AppState>((set, get) => ({
         let sent = 0;
         while (sent < total) {
           await sleep(90);
-          const chunk = Math.min(total - sent, Math.round(total / 55 * (0.6 + Math.random() * 0.8)));
+          const chunk = Math.min(
+            total - sent,
+            Math.round((total / 55) * (0.6 + Math.random() * 0.8)),
+          );
           sent += chunk;
           cb?.({ event: "Progress", data: { chunkLength: chunk } });
         }
@@ -1678,14 +1742,20 @@ export const useAppStore = create<AppState>((set, get) => ({
         await sleep(1800);
       },
     } as unknown as Update;
-    set({ updateInfo: fake, updateInstallState: "idle", updateProgress: { downloaded: 0, total: null } });
+    set({
+      updateInfo: fake,
+      updateInstallState: "idle",
+      updateProgress: { downloaded: 0, total: null },
+    });
   },
 
   // Session-only — the Update resource is closed and forgotten, so a
   // still-outdated app shows the notice again on the next launch rather than
   // staying silenced forever.
   dismissUpdateNotice: () => {
-    get().updateInfo?.close().catch(() => {});
+    get()
+      .updateInfo?.close()
+      .catch(() => {});
     set({ updateInfo: null, updateInstallState: "idle" });
   },
 
@@ -1745,9 +1815,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   pinNote: (id) => {
     set((s) => ({
-      notes: s.notes.map((n) =>
-        n.id === id ? { ...n, pinned: !n.pinned } : n,
-      ),
+      notes: s.notes.map((n) => (n.id === id ? { ...n, pinned: !n.pinned } : n)),
       folders: updateFolderNotes(s.folders, id, (n) => ({
         ...n,
         pinned: !n.pinned,
@@ -1762,9 +1830,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const { vaultPath } = get();
 
     // Folder ID = vault-relative path (e.g. "Projects" or "Projects/Research")
-    const parentFolder = parentId
-      ? findFolderById(get().folders, parentId)
-      : null;
+    const parentFolder = parentId ? findFolderById(get().folders, parentId) : null;
     const id = parentFolder ? `${parentFolder.id}/${trimmed}` : trimmed;
     const absolutePath = vaultPath ? `${vaultPath}/${id}` : id;
 
@@ -1834,9 +1900,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   createNote: (folderId, parentId = null, content = "") => {
     const id = genId("note");
     const { vaultPath } = get();
-    const folderAbsPath = folderId
-      ? buildFolderPath(vaultPath, folderId)
-      : (vaultPath ?? ".");
+    const folderAbsPath = folderId ? buildFolderPath(vaultPath, folderId) : (vaultPath ?? ".");
     const newNote: Note = {
       id,
       title: content ? extractTitleFromContent(content) : "Untitled",
@@ -1862,9 +1926,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       lastSelectedNoteId: id,
       selectedFolderId: folderId,
       openTabs: [...s.openTabs, id],
-      folders: folderId
-        ? addNoteToFolderTree(s.folders, folderId, newNote)
-        : s.folders,
+      folders: folderId ? addNoteToFolderTree(s.folders, folderId, newNote) : s.folders,
       activeView: "notes",
     }));
   },
@@ -1874,10 +1936,10 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (!vaultPath) return;
     const showOpenError = (path: string | null, reason: string) =>
       get().openConfirm({
-        title: tr('store.couldntOpenFile'),
+        title: tr("store.couldntOpenFile"),
         description: path ? `${path}\n\n${reason}` : reason,
-        confirmLabel: tr('store.ok'),
-        cancelLabel: tr('store.close'),
+        confirmLabel: tr("store.ok"),
+        cancelLabel: tr("store.close"),
         onConfirm: () => {},
       });
 
@@ -1897,9 +1959,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         selectedNoteIds: [existing.id],
         lastSelectedNoteId: existing.id,
         selectedFolderId: null,
-        openTabs: s.openTabs.includes(existing.id)
-          ? s.openTabs
-          : [...s.openTabs, existing.id],
+        openTabs: s.openTabs.includes(existing.id) ? s.openTabs : [...s.openTabs, existing.id],
         activeView: "notes",
       }));
       return;
@@ -2019,10 +2079,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           if (insertBeforeNoteId === null) return { notes: [...rest, note] };
           const idx = rest.findIndex((n) => n.id === insertBeforeNoteId);
           return {
-            notes:
-              idx === -1
-                ? [...rest, note]
-                : [...rest.slice(0, idx), note, ...rest.slice(idx)],
+            notes: idx === -1 ? [...rest, note] : [...rest.slice(0, idx), note, ...rest.slice(idx)],
           };
         }
         return {
@@ -2094,8 +2151,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     // Can't drop a folder into itself or one of its own descendants.
     if (
       targetParentId &&
-      (targetParentId === folderId ||
-        targetParentId.startsWith(`${folderId}/`))
+      (targetParentId === folderId || targetParentId.startsWith(`${folderId}/`))
     )
       return;
     const folder = findFolderById(folders, folderId);
@@ -2103,9 +2159,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
     // New vault-relative ID = targetParentId/folderName or just folderName
     const folderName = folderId.split("/").pop()!;
-    const newId = targetParentId
-      ? `${targetParentId}/${folderName}`
-      : folderName;
+    const newId = targetParentId ? `${targetParentId}/${folderName}` : folderName;
 
     // Same parent → this is a reorder, not a relocation. Reposition in place
     // without touching ids or the filesystem.
@@ -2127,9 +2181,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
     // Refuse to clobber an existing folder of the same name at the destination.
     const destSiblings =
-      targetParentId === null
-        ? folders
-        : (findFolderById(folders, targetParentId)?.children ?? []);
+      targetParentId === null ? folders : (findFolderById(folders, targetParentId)?.children ?? []);
     if (destSiblings.some((f) => f.id === newId)) {
       console.warn(`moveFolder: "${newId}" already exists at the destination`);
       return;
@@ -2141,13 +2193,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
 
     // Rebuild the subtree with corrected ids/paths/parentIds and note pointers.
-    const rekeyed = rekeySubtree(
-      folder,
-      folderId,
-      newId,
-      targetParentId,
-      vaultPath,
-    );
+    const rekeyed = rekeySubtree(folder, folderId, newId, targetParentId, vaultPath);
 
     // Every note inside the moved subtree needs its flat-list entry updated too.
     const noteMoves = new Map<string, { folder: string; path: string }>();
@@ -2161,8 +2207,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       let selectedFolderId = s.selectedFolderId;
       if (
         selectedFolderId &&
-        (selectedFolderId === folderId ||
-          selectedFolderId.startsWith(`${folderId}/`))
+        (selectedFolderId === folderId || selectedFolderId.startsWith(`${folderId}/`))
       ) {
         selectedFolderId = newId + selectedFolderId.slice(folderId.length);
       }
@@ -2173,9 +2218,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           rekeyed,
           insertBeforeFolderId,
         ),
-        notes: s.notes.map((n) =>
-          noteMoves.has(n.id) ? { ...n, ...noteMoves.get(n.id)! } : n,
-        ),
+        notes: s.notes.map((n) => (noteMoves.has(n.id) ? { ...n, ...noteMoves.get(n.id)! } : n)),
         selectedFolderId,
         folderMeta: remapFolderMeta(s.folderMeta, folderId, newId),
       };
@@ -2267,9 +2310,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
     set((s) => ({
       notes: s.notes.map((n) =>
-        n.id === id
-          ? { ...n, title: trimmed, content, path: newPath, updatedAt }
-          : n,
+        n.id === id ? { ...n, title: trimmed, content, path: newPath, updatedAt } : n,
       ),
       folders: updateFolderNotes(s.folders, id, (n) => ({
         ...n,
@@ -2282,88 +2323,95 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   setFolderIcon: (folderId, icon) => {
-    const { vaultPath, folderMeta } = get()
-    const next = { ...folderMeta }
-    const entry = { ...next[folderId] }
-    if (icon) entry.icon = icon
-    else delete entry.icon
-    if (!isMetaEmpty(entry)) next[folderId] = entry
-    else delete next[folderId]
-    set({ folderMeta: next })
-    persistFolderMeta(vaultPath, next)
+    const { vaultPath, folderMeta } = get();
+    const next = { ...folderMeta };
+    const entry = { ...next[folderId] };
+    if (icon) entry.icon = icon;
+    else delete entry.icon;
+    if (!isMetaEmpty(entry)) next[folderId] = entry;
+    else delete next[folderId];
+    set({ folderMeta: next });
+    persistFolderMeta(vaultPath, next);
   },
 
   toggleFolderGroupByTags: (folderId) => {
-    const { vaultPath, folderMeta } = get()
-    const next = { ...folderMeta }
-    const entry = { ...next[folderId] }
-    if (entry.groupByTags) delete entry.groupByTags
-    else entry.groupByTags = true
-    if (!isMetaEmpty(entry)) next[folderId] = entry
-    else delete next[folderId]
-    set({ folderMeta: next })
-    persistFolderMeta(vaultPath, next)
+    const { vaultPath, folderMeta } = get();
+    const next = { ...folderMeta };
+    const entry = { ...next[folderId] };
+    if (entry.groupByTags) delete entry.groupByTags;
+    else entry.groupByTags = true;
+    if (!isMetaEmpty(entry)) next[folderId] = entry;
+    else delete next[folderId];
+    set({ folderMeta: next });
+    persistFolderMeta(vaultPath, next);
   },
 
   createTag: (name, color) => {
-    const trimmed = name.trim().replace(/^#+/, '')
-    if (!trimmed || get().tagDefs.some((t) => t.name.toLowerCase() === trimmed.toLowerCase())) return
-    const tagDefs = [...get().tagDefs, { name: trimmed, color }]
-    set({ tagDefs })
-    persistFolderMeta(get().vaultPath, get().folderMeta, tagDefs)
+    const trimmed = name.trim().replace(/^#+/, "");
+    if (!trimmed || get().tagDefs.some((t) => t.name.toLowerCase() === trimmed.toLowerCase()))
+      return;
+    const tagDefs = [...get().tagDefs, { name: trimmed, color }];
+    set({ tagDefs });
+    persistFolderMeta(get().vaultPath, get().folderMeta, tagDefs);
   },
 
   updateTag: (oldName, name, color) => {
-    const trimmed = name.trim().replace(/^#+/, '')
-    const { tagDefs, folderMeta, vaultPath } = get()
-    if (!trimmed || (trimmed.toLowerCase() !== oldName.toLowerCase() && tagDefs.some((t) => t.name.toLowerCase() === trimmed.toLowerCase()))) return
-    const nextDefs = tagDefs.map((t) => (t.name === oldName ? { name: trimmed, color } : t))
-    const nextMeta: Record<string, FolderMeta> = {}
+    const trimmed = name.trim().replace(/^#+/, "");
+    const { tagDefs, folderMeta, vaultPath } = get();
+    if (
+      !trimmed ||
+      (trimmed.toLowerCase() !== oldName.toLowerCase() &&
+        tagDefs.some((t) => t.name.toLowerCase() === trimmed.toLowerCase()))
+    )
+      return;
+    const nextDefs = tagDefs.map((t) => (t.name === oldName ? { name: trimmed, color } : t));
+    const nextMeta: Record<string, FolderMeta> = {};
     for (const [k, v] of Object.entries(folderMeta)) {
-      nextMeta[k] = v.tags ? { ...v, tags: v.tags.map((t) => (t === oldName ? trimmed : t)) } : v
+      nextMeta[k] = v.tags ? { ...v, tags: v.tags.map((t) => (t === oldName ? trimmed : t)) } : v;
     }
-    set({ tagDefs: nextDefs, folderMeta: nextMeta })
-    persistFolderMeta(vaultPath, nextMeta, nextDefs)
-    if (trimmed !== oldName) applyNoteTags(set, get, (n) => n.tags.map((t) => (t === oldName ? trimmed : t)))
+    set({ tagDefs: nextDefs, folderMeta: nextMeta });
+    persistFolderMeta(vaultPath, nextMeta, nextDefs);
+    if (trimmed !== oldName)
+      applyNoteTags(set, get, (n) => n.tags.map((t) => (t === oldName ? trimmed : t)));
   },
 
   deleteTag: (name) => {
-    const { tagDefs, folderMeta, vaultPath } = get()
-    const nextDefs = tagDefs.filter((t) => t.name !== name)
-    const nextMeta: Record<string, FolderMeta> = {}
+    const { tagDefs, folderMeta, vaultPath } = get();
+    const nextDefs = tagDefs.filter((t) => t.name !== name);
+    const nextMeta: Record<string, FolderMeta> = {};
     for (const [k, v] of Object.entries(folderMeta)) {
-      const entry = v.tags ? { ...v, tags: v.tags.filter((t) => t !== name) } : v
-      if (!entry.tags?.length) delete entry.tags
-      if (!isMetaEmpty(entry)) nextMeta[k] = entry
+      const entry = v.tags ? { ...v, tags: v.tags.filter((t) => t !== name) } : v;
+      if (!entry.tags?.length) delete entry.tags;
+      if (!isMetaEmpty(entry)) nextMeta[k] = entry;
     }
-    set({ tagDefs: nextDefs, folderMeta: nextMeta })
-    persistFolderMeta(vaultPath, nextMeta, nextDefs)
-    applyNoteTags(set, get, (n) => n.tags.filter((t) => t !== name))
+    set({ tagDefs: nextDefs, folderMeta: nextMeta });
+    persistFolderMeta(vaultPath, nextMeta, nextDefs);
+    applyNoteTags(set, get, (n) => n.tags.filter((t) => t !== name));
   },
 
   setNotesTag: (noteIds, tag, on) => {
-    const ids = new Set(noteIds)
+    const ids = new Set(noteIds);
     applyNoteTags(set, get, (n) => {
-      if (!ids.has(n.id)) return n.tags
-      const rest = n.tags.filter((t) => t !== tag)
-      return on ? [...rest, tag] : rest
-    })
+      if (!ids.has(n.id)) return n.tags;
+      const rest = n.tags.filter((t) => t !== tag);
+      return on ? [...rest, tag] : rest;
+    });
   },
 
   setFoldersTag: (folderIds, tag, on) => {
-    const { folderMeta, vaultPath } = get()
-    const next = { ...folderMeta }
+    const { folderMeta, vaultPath } = get();
+    const next = { ...folderMeta };
     for (const id of folderIds) {
-      const entry = { ...next[id] }
-      const tags = (entry.tags ?? []).filter((t) => t !== tag)
-      if (on) tags.push(tag)
-      if (tags.length) entry.tags = tags
-      else delete entry.tags
-      if (!isMetaEmpty(entry)) next[id] = entry
-      else delete next[id]
+      const entry = { ...next[id] };
+      const tags = (entry.tags ?? []).filter((t) => t !== tag);
+      if (on) tags.push(tag);
+      if (tags.length) entry.tags = tags;
+      else delete entry.tags;
+      if (!isMetaEmpty(entry)) next[id] = entry;
+      else delete next[id];
     }
-    set({ folderMeta: next })
-    persistFolderMeta(vaultPath, next)
+    set({ folderMeta: next });
+    persistFolderMeta(vaultPath, next);
   },
 
   revealFolder: (id) => {
@@ -2383,27 +2431,27 @@ export const useAppStore = create<AppState>((set, get) => ({
   clearSelectedFolders: () => set({ selectedFolderIds: [] }),
 
   renameFolder: (id, newName) => {
-    const { folders, vaultPath } = get()
-    const folder = findFolderById(folders, id)
-    if (!folder) return
+    const { folders, vaultPath } = get();
+    const folder = findFolderById(folders, id);
+    if (!folder) return;
 
-    const trimmed = newName.trim() || folder.name
-    if (trimmed === folder.name) return
+    const trimmed = newName.trim() || folder.name;
+    if (trimmed === folder.name) return;
 
     // New id = parent prefix + new slug
-    const parentPrefix = folder.parentId ? `${folder.parentId}/` : ''
-    const newId = `${parentPrefix}${trimmed}`
-    const newPath = vaultPath ? `${vaultPath}/${newId}` : newId
+    const parentPrefix = folder.parentId ? `${folder.parentId}/` : "";
+    const newId = `${parentPrefix}${trimmed}`;
+    const newPath = vaultPath ? `${vaultPath}/${newId}` : newId;
 
     if (folder.path !== newPath) {
-      renameItem(folder.path, newPath).catch(console.error)
+      renameItem(folder.path, newPath).catch(console.error);
     }
 
     set((s) => ({
       folders: renameFolderInTree(s.folders, id, trimmed, newId, newPath),
       folderMeta: remapFolderMeta(s.folderMeta, id, newId),
-    }))
-    persistFolderMeta(vaultPath, get().folderMeta)
+    }));
+    persistFolderMeta(vaultPath, get().folderMeta);
   },
 
   deleteNotes: (requestedIds) => {
@@ -2438,8 +2486,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       let selectedFolderId = s.selectedFolderId;
 
       if (lastSelectedNoteId && idSet.has(lastSelectedNoteId)) {
-        lastSelectedNoteId =
-          selectedNoteIds[selectedNoteIds.length - 1] ?? null;
+        lastSelectedNoteId = selectedNoteIds[selectedNoteIds.length - 1] ?? null;
       }
 
       if (selectedNoteIds.length === 0) {
@@ -2488,9 +2535,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       const folders = removeFolderFromTree(s.folders, id);
       const notes = s.notes.filter((n) => !noteIdsToDelete.has(n.id));
 
-      let selectedNoteIds = s.selectedNoteIds.filter(
-        (id) => !noteIdsToDelete.has(id),
-      );
+      let selectedNoteIds = s.selectedNoteIds.filter((id) => !noteIdsToDelete.has(id));
       let lastSelectedNoteId = s.lastSelectedNoteId;
       let selectedFolderId = s.selectedFolderId;
 
@@ -2534,10 +2579,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const now = new Date().toISOString();
     const first: BrainstormNode = { id: genId("bn"), text: "", children: [] };
     set((s) => ({
-      brainstorms: [
-        ...s.brainstorms,
-        { id, title, createdAt: now, updatedAt: now, root: [first] },
-      ],
+      brainstorms: [...s.brainstorms, { id, title, createdAt: now, updatedAt: now, root: [first] }],
       activeBrainstormId: id,
     }));
     saveBrainstorms(true);
@@ -2595,7 +2637,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     }));
     saveCalendar();
     // Ticking off, reordering and recolouring never leave the planner.
-    if (Object.keys(patch).some((k) => k !== "done" && k !== "order" && k !== "color")) scheduleMacSync();
+    if (Object.keys(patch).some((k) => k !== "done" && k !== "order" && k !== "color"))
+      scheduleMacSync();
   },
   deleteCalendarEvent: (id) => {
     const link = get().calendarEvents.find((e) => e.id === id)?.mac;
@@ -2621,7 +2664,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       return;
     }
     if (!macCalendarSupported) {
-      set({ macCalendarError: tr('store.syncingWithCalendarIsOnly') });
+      set({ macCalendarError: tr("store.syncingWithCalendarIsOnly") });
       return;
     }
     try {
@@ -2632,7 +2675,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
       set({ macCalendarAccess: access });
       if (access !== "authorized") {
-        set({ macCalendarError: tr('store.calendarAccessWasntGrantedAllow') });
+        set({ macCalendarError: tr("store.calendarAccessWasntGrantedAllow") });
         return;
       }
       const [calendars, mine] = await Promise.all([macListCalendars(), macEnsureInkwellCalendar()]);
@@ -2672,12 +2715,21 @@ export const useAppStore = create<AppState>((set, get) => ({
       const applyUpdate = (e: CalendarEvent, u: SyncUpdate): CalendarEvent => {
         // Edited since the plan was made: keep the edit and let the next sync send it.
         const untouched = signature(e) === u.base;
-        return { ...e, ...(untouched && { ...u.fields, ...(u.color && { color: u.color }) }), mac: u.mac };
+        return {
+          ...e,
+          ...(untouched && { ...u.fields, ...(u.color && { color: u.color }) }),
+          mac: u.mac,
+        };
       };
-      const plan = await withTimeout(planSync(get().calendarEvents, cfg, (id, u) => {
-        set((s) => ({ calendarEvents: s.calendarEvents.map((e) => (e.id === id ? applyUpdate(e, u) : e)) }));
-        saveCalendar(true);
-      }), 60_000);
+      const plan = await withTimeout(
+        planSync(get().calendarEvents, cfg, (id, u) => {
+          set((s) => ({
+            calendarEvents: s.calendarEvents.map((e) => (e.id === id ? applyUpdate(e, u) : e)),
+          }));
+          saveCalendar(true);
+        }),
+        60_000,
+      );
       // Turned off while syncing: still record the links of events just pushed, but import nothing.
       if (!get().macCalendar.enabled) {
         plan.add = [];
@@ -2690,7 +2742,9 @@ export const useAppStore = create<AppState>((set, get) => ({
             const u = plan.update.get(e.id);
             return [u ? applyUpdate(e, u) : e];
           });
-          return { calendarEvents: [...kept, ...plan.add.map((a) => ({ ...a, id: genId("cal") }))] };
+          return {
+            calendarEvents: [...kept, ...plan.add.map((a) => ({ ...a, id: genId("cal") }))],
+          };
         });
         saveCalendar(true);
       }
@@ -2699,7 +2753,11 @@ export const useAppStore = create<AppState>((set, get) => ({
         saveMacCalendarConfig(next);
         set({ macCalendar: next });
       }
-      set({ macCalendarError: plan.error, macCalendarLastSync: Date.now(), macCalendarSummary: `${plan.summary}; added ${plan.add.length}, removed ${plan.remove.size}` });
+      set({
+        macCalendarError: plan.error,
+        macCalendarLastSync: Date.now(),
+        macCalendarSummary: `${plan.summary}; added ${plan.add.length}, removed ${plan.remove.size}`,
+      });
     } catch (e) {
       set({ macCalendarError: String(e) });
     } finally {
@@ -2711,7 +2769,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
     }
   },
-  openBrainstormRefDialog: (pos) => set({ brainstormRefRequest: { pos, ...activeEditorTarget(get()) } }),
+  openBrainstormRefDialog: (pos) =>
+    set({ brainstormRefRequest: { pos, ...activeEditorTarget(get()) } }),
   closeBrainstormRefDialog: () => set({ brainstormRefRequest: null }),
 
   setActiveView: (view) => set({ activeView: view }),
@@ -2724,11 +2783,11 @@ export const useAppStore = create<AppState>((set, get) => ({
       tasks: s.tasks.map((t) =>
         t.id === taskId
           ? {
-            ...t,
-            subtasks: t.subtasks.map((st: Subtask) =>
-              st.id === subtaskId ? { ...st, completed: !st.completed } : st,
-            ),
-          }
+              ...t,
+              subtasks: t.subtasks.map((st: Subtask) =>
+                st.id === subtaskId ? { ...st, completed: !st.completed } : st,
+              ),
+            }
           : t,
       ),
     }));
@@ -2750,9 +2809,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   addNoteLink: (noteId, item) => {
     const updateNote = (n: Note) => {
       if (n.id !== noteId) return n;
-      const already = (n.linkedItems ?? []).some(
-        (l) => l.id === item.id && l.type === item.type,
-      );
+      const already = (n.linkedItems ?? []).some((l) => l.id === item.id && l.type === item.type);
       if (already) return n;
       return { ...n, linkedItems: [...(n.linkedItems ?? []), item] };
     };
@@ -2777,9 +2834,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       n.id !== noteId
         ? n
         : {
-          ...n,
-          linkedItems: (n.linkedItems ?? []).filter((l) => l.id !== itemId),
-        };
+            ...n,
+            linkedItems: (n.linkedItems ?? []).filter((l) => l.id !== itemId),
+          };
     set((s) => {
       const notes = s.notes.map(updateNote);
       const updated = notes.find((n) => n.id === noteId);
@@ -2798,9 +2855,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   addAttachment: (noteId, attachment) => {
     const updateNote = (n: Note) =>
-      n.id !== noteId
-        ? n
-        : { ...n, attachments: [...(n.attachments ?? []), attachment] };
+      n.id !== noteId ? n : { ...n, attachments: [...(n.attachments ?? []), attachment] };
     set((s) => {
       const notes = s.notes.map(updateNote);
       const updated = notes.find((n) => n.id === noteId);
@@ -2822,11 +2877,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       n.id !== noteId
         ? n
         : {
-          ...n,
-          attachments: (n.attachments ?? []).filter(
-            (a) => a.id !== attachmentId,
-          ),
-        };
+            ...n,
+            attachments: (n.attachments ?? []).filter((a) => a.id !== attachmentId),
+          };
     set((s) => {
       const notes = s.notes.map(updateNote);
       const updated = notes.find((n) => n.id === noteId);
@@ -2925,9 +2978,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   renameBoardColumn: (columnId, name) => {
     set((s) => ({
-      boardColumns: s.boardColumns.map((c) =>
-        c.id === columnId ? { ...c, name } : c,
-      ),
+      boardColumns: s.boardColumns.map((c) => (c.id === columnId ? { ...c, name } : c)),
     }));
     const { vaultPath, boards, boardColumns, boardTasks } = get();
     flushBoards(vaultPath, boards, boardColumns, boardTasks);
@@ -2997,8 +3048,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         const columns = s.boardColumns.map((c) => {
           if (c.id === task.columnId)
             return { ...c, taskIds: c.taskIds.filter((id) => id !== taskId) };
-          if (c.id === updates.columnId)
-            return { ...c, taskIds: [...c.taskIds, taskId] };
+          if (c.id === updates.columnId) return { ...c, taskIds: [...c.taskIds, taskId] };
           return c;
         });
         return {
@@ -3016,7 +3066,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     const after = { ...before, ...updates };
     logTaskMove(before, after.columnId, after.title);
     const edited = Object.entries(updates).some(
-      ([k, v]) => k !== "columnId" && JSON.stringify(v) !== JSON.stringify(before[k as keyof BoardTask]),
+      ([k, v]) =>
+        k !== "columnId" && JSON.stringify(v) !== JSON.stringify(before[k as keyof BoardTask]),
     );
     if (edited) logTask("updated", after);
   },
@@ -3029,9 +3080,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       return {
         boardTasks: s.boardTasks.filter((t) => t.id !== taskId),
         boardColumns: s.boardColumns.map((c) =>
-          c.id === task.columnId
-            ? { ...c, taskIds: c.taskIds.filter((id) => id !== taskId) }
-            : c,
+          c.id === task.columnId ? { ...c, taskIds: c.taskIds.filter((id) => id !== taskId) } : c,
         ),
       };
     });
@@ -3058,11 +3107,11 @@ export const useAppStore = create<AppState>((set, get) => ({
       boardTasks: s.boardTasks.map((t) =>
         t.id === taskId
           ? {
-            ...t,
-            subtasks: t.subtasks.map((st) =>
-              st.id === subtaskId ? { ...st, completed: !st.completed } : st,
-            ),
-          }
+              ...t,
+              subtasks: t.subtasks.map((st) =>
+                st.id === subtaskId ? { ...st, completed: !st.completed } : st,
+              ),
+            }
           : t,
       ),
     }));
@@ -3075,9 +3124,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   deleteBoardTaskSubtask: (taskId, subtaskId) => {
     set((s) => ({
       boardTasks: s.boardTasks.map((t) =>
-        t.id === taskId
-          ? { ...t, subtasks: t.subtasks.filter((st) => st.id !== subtaskId) }
-          : t,
+        t.id === taskId ? { ...t, subtasks: t.subtasks.filter((st) => st.id !== subtaskId) } : t,
       ),
     }));
     const { vaultPath, boards, boardColumns, boardTasks } = get();
@@ -3096,9 +3143,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     };
     set((s) => ({
       boardTasks: s.boardTasks.map((t) =>
-        t.id === taskId
-          ? { ...t, comments: [...(t.comments ?? []), comment] }
-          : t,
+        t.id === taskId ? { ...t, comments: [...(t.comments ?? []), comment] } : t,
       ),
     }));
     const { vaultPath, boards, boardColumns, boardTasks } = get();
@@ -3119,8 +3164,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         }
         if (c.id === toColumnId) {
           const filtered = c.taskIds.filter((id) => id !== taskId);
-          if (beforeTaskId === null)
-            return { ...c, taskIds: [...filtered, taskId] };
+          if (beforeTaskId === null) return { ...c, taskIds: [...filtered, taskId] };
           const idx = filtered.indexOf(beforeTaskId);
           const inserted =
             idx === -1
@@ -3132,9 +3176,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       });
       return {
         boardColumns: columns,
-        boardTasks: s.boardTasks.map((t) =>
-          t.id === taskId ? { ...t, columnId: toColumnId } : t,
-        ),
+        boardTasks: s.boardTasks.map((t) => (t.id === taskId ? { ...t, columnId: toColumnId } : t)),
       };
     });
     const { vaultPath, boards, boardColumns, boardTasks } = get();
@@ -3172,7 +3214,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       // (e.g. the window-focus rescan fires while the Open File dialog is still
       // closing, before the new entry is written). Don't let a rescan drop a
       // file that's currently open in memory.
-      const missingExternal = s.notes.filter((n) => n.external && !read.notes.some((m) => m.id === n.id));
+      const missingExternal = s.notes.filter(
+        (n) => n.external && !read.notes.some((m) => m.id === n.id),
+      );
       if (missingExternal.length) data = { ...data, notes: [...data.notes, ...missingExternal] };
       const adopt = opts?.adoptContentFor;
       if (adopt) {
@@ -3183,7 +3227,13 @@ export const useAppStore = create<AppState>((set, get) => ({
         const keep = (n: Note): Note => {
           const cur = current.get(n.id);
           if (!cur || adopt.has(n.path)) return n;
-          return { ...n, content: cur.content, title: cur.title, wordCount: cur.wordCount, updatedAt: cur.updatedAt };
+          return {
+            ...n,
+            content: cur.content,
+            title: cur.title,
+            wordCount: cur.wordCount,
+            updatedAt: cur.updatedAt,
+          };
         };
         const remap = (fs: Folder[]): Folder[] =>
           fs.map((f) => ({ ...f, notes: f.notes.map(keep), children: remap(f.children) }));
@@ -3192,10 +3242,18 @@ export const useAppStore = create<AppState>((set, get) => ({
 
       // A rescan reads every folder as collapsed; carry over what the user has open.
       const expanded = new Map<string, boolean>();
-      const collect = (fs: Folder[]) => fs.forEach((f) => { expanded.set(f.id, f.expanded); collect(f.children); });
+      const collect = (fs: Folder[]) =>
+        fs.forEach((f) => {
+          expanded.set(f.id, f.expanded);
+          collect(f.children);
+        });
       collect(s.folders);
       const restoreExpanded = (fs: Folder[]): Folder[] =>
-        fs.map((f) => ({ ...f, expanded: expanded.get(f.id) ?? f.expanded, children: restoreExpanded(f.children) }));
+        fs.map((f) => ({
+          ...f,
+          expanded: expanded.get(f.id) ?? f.expanded,
+          children: restoreExpanded(f.children),
+        }));
       data = { ...data, folders: restoreExpanded(data.folders) };
 
       const primaryId = s.lastSelectedNoteId ?? s.selectedNoteIds[0] ?? null;
@@ -3261,7 +3319,12 @@ export const useAppStore = create<AppState>((set, get) => ({
         }
       }
       const existing = (await readAppData(vaultPath)) ?? {
-        version: 1, tasks: [], boards: [], boardColumns: [], boardTasks: [], noteMeta: {},
+        version: 1,
+        tasks: [],
+        boards: [],
+        boardColumns: [],
+        boardTasks: [],
+        noteMeta: {},
       };
       await writeAppData(vaultPath, { ...existing, gitSyncEnabled: enabled });
     } catch (e) {
@@ -3295,10 +3358,19 @@ export const useAppStore = create<AppState>((set, get) => ({
     const { vaultPath } = get();
     set({ gitAutoCommit: enabled });
     if (!vaultPath) return;
-    readAppData(vaultPath).then((existing) => {
-      const base = existing ?? { version: 1, tasks: [], boards: [], boardColumns: [], boardTasks: [], noteMeta: {} };
-      writeAppData(vaultPath, { ...base, gitAutoCommit: enabled }).catch(console.error);
-    }).catch(console.error);
+    readAppData(vaultPath)
+      .then((existing) => {
+        const base = existing ?? {
+          version: 1,
+          tasks: [],
+          boards: [],
+          boardColumns: [],
+          boardTasks: [],
+          noteMeta: {},
+        };
+        writeAppData(vaultPath, { ...base, gitAutoCommit: enabled }).catch(console.error);
+      })
+      .catch(console.error);
   },
 
   syncNow: async () => {
@@ -3307,7 +3379,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ gitSyncStatus: "syncing", gitSyncError: null });
     try {
       if (!(await isGitRepo(vaultPath))) {
-        set({ gitSyncStatus: "error", gitSyncError: tr('store.notAGitRepositoryYet') });
+        set({ gitSyncStatus: "error", gitSyncError: tr("store.notAGitRepositoryYet") });
         return;
       }
 
@@ -3376,9 +3448,11 @@ export const useAppStore = create<AppState>((set, get) => ({
 useAppStore.subscribe((state, previous) => {
   const patch = reconcileNoteWorkspace(state, previous) ?? {};
   const panes = patch.notePanes ?? state.notePanes;
-  const owns = (target: EditorTarget) => panes.some(p => p.id === target.paneId && p.activeNoteId === target.noteId);
+  const owns = (target: EditorTarget) =>
+    panes.some((p) => p.id === target.paneId && p.activeNoteId === target.noteId);
   if (state.chartInsertRequest && !owns(state.chartInsertRequest)) patch.chartInsertRequest = null;
   if (state.boardRefRequest && !owns(state.boardRefRequest)) patch.boardRefRequest = null;
-  if (state.brainstormRefRequest && !owns(state.brainstormRefRequest)) patch.brainstormRefRequest = null;
+  if (state.brainstormRefRequest && !owns(state.brainstormRefRequest))
+    patch.brainstormRefRequest = null;
   if (Object.keys(patch).length) useAppStore.setState(patch);
 });
