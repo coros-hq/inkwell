@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.7.1 - 2026-12-29
+
+- `:today`, `:tomorrow`, `:nextweek` and `:nextmonth` now use your local date instead of the UTC date, and `:nextmonth` no longer skips past a shorter month.
+- The `assets` and `attachments` folders are hidden from the sidebar unless they contain notes.
+
 ## 3.7.0 - 2026-12-28
 
 - Settings → Activity: analytics for your notes and board tasks over a date range you choose, with totals compared to the period before, an ink stroke over time, and a square for every task on each board. The history is kept on this device.
