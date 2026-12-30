@@ -65,11 +65,16 @@ const IGNORED_DIR_NAMES = new Set([
   '.vscode', '.idea', '.vs', 'vendor', 'Pods', '.gradle', '.dart_tool', 'DerivedData',
 ])
 
+
 // inkwell-internal asset storage — images (paste → assets, incl. assets/board-backgrounds)
 // and files (picker → attachments). Hidden from the note tree/sidebar so they read as
 // internal dirs, not user folders. NOT added to IGNORED_DIR_NAMES: findFileInVault must
 // still descend into them to resolve embeds whose direct path check misses.
 const HIDDEN_ASSET_DIRS = new Set(['assets', 'attachments'])
+
+// Root folders the app creates for uploaded media. The sidebar only lists notes,
+// so these look empty there — hidden unless the user keeps notes inside one.
+const MEDIA_DIR_NAMES = new Set(['assets', 'attachments'])
 
 // ── Public types ──────────────────────────────────────────────────────────────
 
@@ -390,6 +395,7 @@ export async function readVaultFS(vaultPath: string): Promise<VaultData | null> 
 
   for (const dir of dirs) {
     const { folder, notes: childNotes } = await readDirectory(dir.path, dir.name, null, appData, unreadable)
+    if (MEDIA_DIR_NAMES.has(dir.name) && childNotes.length === 0) continue
     rootFolders.push(folder)
     allNotes.push(...childNotes)
   }
