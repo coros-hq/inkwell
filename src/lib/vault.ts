@@ -65,6 +65,12 @@ const IGNORED_DIR_NAMES = new Set([
   '.vscode', '.idea', '.vs', 'vendor', 'Pods', '.gradle', '.dart_tool', 'DerivedData',
 ])
 
+// inkwell-internal asset storage — images (paste → assets, incl. assets/board-backgrounds)
+// and files (picker → attachments). Hidden from the note tree/sidebar so they read as
+// internal dirs, not user folders. NOT added to IGNORED_DIR_NAMES: findFileInVault must
+// still descend into them to resolve embeds whose direct path check misses.
+const HIDDEN_ASSET_DIRS = new Set(['assets', 'attachments'])
+
 // ── Public types ──────────────────────────────────────────────────────────────
 
 export interface AppData {
@@ -275,7 +281,7 @@ async function readDirectory(
   const folderNotes: Note[] = []
   const allNotes: Note[] = []
 
-  const dirs  = entries.filter(e => e.isDirectory && !e.name.startsWith('.') && !IGNORED_DIR_NAMES.has(e.name))
+  const dirs  = entries.filter(e => e.isDirectory && !e.name.startsWith('.') && !IGNORED_DIR_NAMES.has(e.name) && !HIDDEN_ASSET_DIRS.has(e.name))
   const files = entries.filter(e => !e.isDirectory && e.name.endsWith('.md'))
 
   for (const dir of dirs) {
@@ -354,7 +360,7 @@ export async function readVaultFS(vaultPath: string): Promise<VaultData | null> 
   const allNotes: Note[] = []
   const unreadable: string[] = []
 
-  const dirs  = entries.filter(e => e.isDirectory && !e.name.startsWith('.') && !IGNORED_DIR_NAMES.has(e.name))
+  const dirs  = entries.filter(e => e.isDirectory && !e.name.startsWith('.') && !IGNORED_DIR_NAMES.has(e.name) && !HIDDEN_ASSET_DIRS.has(e.name))
   const files = entries.filter(e => !e.isDirectory && e.name.endsWith('.md'))
 
   for (const file of files) {
